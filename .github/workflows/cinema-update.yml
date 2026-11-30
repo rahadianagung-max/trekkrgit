@@ -2,9 +2,9 @@ name: cinema-update
 
 # Tambah hari-hari baru film #1 harian (Cinepoint) ke cinema/data/ lalu push ke branch default.
 # Push memicu deploy Vercel. Hanya menyentuh cinema/data/.
+# Sengaja TANPA jadwal: hanya dijalankan manual (Actions → cinema-update → Run workflow)
+# supaya akses ke Cinepoint jarang dan tidak berpola, untuk menghindari pemblokiran IP.
 on:
-  schedule:
-    - cron: '13 3 * * 1' # Senin 03:13 UTC = 10:13 WIB
   workflow_dispatch:
     inputs:
       dry_run:

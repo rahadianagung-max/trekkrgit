@@ -263,7 +263,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
     <div class="sum" id="sumData"></div>
     <div class="two" style="margin-top:8px">
       <div id="dMeta" class="note"></div>
-      <div class="note"><p><strong style="color:var(--ink)">Cara kerja.</strong> Halaman membaca file data mentah (film #1 harian dan daftar film dengan PH/sutradara) lalu menghitung semua angka, indeks, dan peringkat di browser. Setiap minggu tugas terjadwal menambahkan hari-hari baru dari Cinepoint ke file data, sehingga semua angka ikut berubah tanpa perlu mengedit halaman.</p><p><strong style="color:var(--ink)">Batasan.</strong> Cinepoint versi gratis hanya menampilkan film #1 per hari. Data PH dan sutradara dari Wikipedia mencakup 2023, Jan–Sep 2024, dan Jan–Jun 2025 (periode lain belum lengkap angkanya). Bukan nasihat keuangan.</p></div>
+      <div class="note"><p><strong style="color:var(--ink)">Cara kerja.</strong> Halaman membaca file data mentah (film #1 harian dan daftar film dengan PH/sutradara) lalu menghitung semua angka, indeks, dan peringkat di browser. Saat pembaruan dijalankan (manual, lewat GitHub Actions), hari-hari baru dari Cinepoint ditambahkan ke file data, sehingga semua angka ikut berubah tanpa perlu mengedit halaman.</p><p><strong style="color:var(--ink)">Batasan.</strong> Cinepoint versi gratis hanya menampilkan film #1 per hari. Data PH dan sutradara dari Wikipedia mencakup 2023, Jan–Sep 2024, dan Jan–Jun 2025 (periode lain belum lengkap angkanya). Bukan nasihat keuangan.</p></div>
     </div>
   </div>
 </section>
@@ -666,7 +666,7 @@ function setup(){
 }
 
 /* ---------- Ringkasan per bagian ---------- */
-// Dihitung dari seluruh data (tidak ikut saringan), jadi berubah sendiri setiap data mingguan masuk.
+// Dihitung dari seluruh data (tidak ikut saringan), jadi berubah sendiri setiap data baru masuk.
 const sumBox=(id,items,title='Ringkasan')=>{const L=items.filter(Boolean);$(id).innerHTML=L.length?`<strong>${title}</strong><ul>${L.map(t=>`<li>${t}</li>`).join('')}</ul>`:''};
 const natTag=n=>n===1?' (nasional)':n===0?' (asing)':'';
 const tgl=d=>new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
@@ -726,7 +726,7 @@ function summaries(){
  }
  // Data
  sumBox('#sumData',[`${fmt(D.length)} hari film #1 (${tgl(D[0].date)} – ${tgl(last.date)}), ${fmt(F.length)} film dengan PH/sutradara, ${fmt(SEQ.length)} pasangan sekuel, ${fmt(HOL.size)} tanggal merah.`,
-  `Diperbarui otomatis setiap Senin dari Cinepoint; terakhir ${esc(META.updated||'–')}. Semua ringkasan di halaman ini ikut dihitung ulang.`]);
+  `Data harian ditarik dari Cinepoint secara manual (bukan terjadwal); pembaruan terakhir ${esc(META.updated||'–')}, data sampai ${tgl(last.date)}. Semua ringkasan di halaman ini ikut dihitung ulang.`]);
 }
 
 const ro=new ResizeObserver(drawMonthly);ro.observe($('#monthly'));
