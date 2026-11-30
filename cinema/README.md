@@ -10,9 +10,10 @@ Halaman statis. `index.html` membaca `data/*.json` dan menghitung semua angka di
 - `data/films.json` — film nasional dengan sutradara & rumah produksi (Wikipedia, statis).
 - `data/meta.json` — `updated`, `daily_last`, sumber.
 
-## Pembaruan otomatis
-`.github/workflows/cinema-update.yml` jalan tiap Senin 10:13 WIB (bisa juga manual lewat
-"Run workflow", opsi `dry_run` untuk uji). Workflow menjalankan `scripts/update-daily.mjs`
+## Pembaruan data (manual)
+`.github/workflows/cinema-update.yml` **tidak terjadwal**; jalankan sendiri lewat tab Actions →
+`cinema-update` → "Run workflow" (opsi `dry_run` untuk uji). Sengaja manual agar akses ke Cinepoint
+jarang dan tidak berpola, untuk menghindari pemblokiran IP. Workflow menjalankan `scripts/update-daily.mjs`
 (Playwright Chromium), menambah hari baru dari Cinepoint, lalu commit `cinema: update data YYYY-MM-DD`
 ke branch default — push itu memicu deploy Vercel. Judul yang asalnya tidak ketemu diisi `null`
 dan dicantumkan di ringkasan job untuk dikoreksi manual.
