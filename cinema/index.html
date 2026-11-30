@@ -169,7 +169,7 @@ let D=[],F=[],META={};
 function load(){return Promise.all(['daily','films','meta'].map(n=>fetch('/cinema/data/'+n+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()})))}
 
 function prep([d,f,m]){
- D=d.rows.map(r=>({date:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7)-1,dow:(new Date(r[0]+'T00:00:00Z').getUTCDay()+6)%7,title:String(r[1]),genre:String(r[2]),adm:+r[3],total:+r[4],nat:+r[7]}));
+ D=d.rows.map(r=>({date:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7)-1,dow:(new Date(r[0]+'T00:00:00Z').getUTCDay()+6)%7,title:String(r[1]),genre:String(r[2]),adm:+r[3],total:+r[4],nat:r[7]==null?null:+r[7]}));// nat null = asal belum diketahui
  F=f.rows.map(r=>({year:+r[0],title:String(r[1]),genre:String(r[2]),dirs:(r[3]||[]).map(String),ph:(r[4]||[]).map(String),adm:+r[5]}));
  META=m;
 }
@@ -178,7 +178,9 @@ function kpis(){
  const last=D[D.length-1],Y=last.y,cut=last.date.slice(5);
  const ytd=y=>D.filter(r=>r.y===y&&r.date.slice(5)<=cut);
  const a=ytd(Y),b=ytd(Y-1),sum=x=>x.reduce((s,r)=>s+r.adm,0);
- const natShare=a.filter(r=>r.nat).length/a.length,natPrev=b.length?b.filter(r=>r.nat).length/b.length:NaN;
+ // porsi nasional dihitung dari hari yang asal filmnya diketahui (nat null dikecualikan)
+ const share=x=>{const k=x.filter(r=>r.nat!==null);return k.length?k.filter(r=>r.nat===1).length/k.length:NaN};
+ const natShare=share(a),natPrev=share(b);
  const chg=sum(a)/sum(b)-1;
  const best={};D.filter(r=>r.y===Y).forEach(r=>{best[r.title]=Math.max(best[r.title]||0,r.total)});
  const top=Object.entries(best).sort((x,y)=>y[1]-x[1])[0];
@@ -192,7 +194,7 @@ function kpis(){
 }
 
 function monthly(){
- const g={};D.forEach(r=>{const k=r.date.slice(0,7);(g[k]||(g[k]={k,sum:0,n:0,nat:0})).sum+=r.adm;g[k].n++;g[k].nat+=r.nat});
+ const g={};D.forEach(r=>{const k=r.date.slice(0,7);(g[k]||(g[k]={k,sum:0,n:0,nat:0,known:0})).sum+=r.adm;g[k].n++;if(r.nat!==null){g[k].known++;g[k].nat+=r.nat}});
  return Object.values(g).sort((a,b)=>a.k<b.k?-1:1);
 }
 function drawMonthly(){
@@ -202,7 +204,7 @@ function drawMonthly(){
  let g='';const step=mx>4e7?2e7:mx>2e7?1e7:mx>8e6?4e6:mx>2e6?1e6:5e5;
  for(let v=0;v<=mx;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--grey)">${v?jt(v).replace(' ',''):'0'}</text>`;
  g+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${M.map((m,i)=>`${x(i)},${y(val(m))}`).join(' ')}"/>`;
- const by=T+ph+14;M.forEach((m,i)=>{const h1=m.nat/m.n*barH;g+=`<rect x="${L+i*bw+1}" y="${by}" width="${Math.max(1,bw-2)}" height="${barH-h1}" fill="var(--grey)" opacity=".45"/><rect x="${L+i*bw+1}" y="${by+barH-h1}" width="${Math.max(1,bw-2)}" height="${h1}" fill="var(--red)"/>`;
+ const by=T+ph+14;M.forEach((m,i)=>{const h1=m.known?m.nat/m.known*barH:0;g+=`<rect x="${L+i*bw+1}" y="${by}" width="${Math.max(1,bw-2)}" height="${m.known?barH-h1:0}" fill="var(--grey)" opacity=".45"/><rect x="${L+i*bw+1}" y="${by+barH-h1}" width="${Math.max(1,bw-2)}" height="${h1}" fill="var(--red)"/>`;
   if(m.k.endsWith('-01'))g+=`<text x="${L+i*bw}" y="${H-8}" font-size="12" fill="var(--grey)">${m.k.slice(0,4)}</text><line x1="${L+i*bw}" x2="${L+i*bw}" y1="${T}" y2="${by+barH}" stroke="var(--line)"/>`});
  const peak=M.reduce((a,b)=>val(b)>val(a)?b:a);
  g+=`<circle cx="${x(M.indexOf(peak))}" cy="${y(val(peak))}" r="4" fill="var(--red)"/>`;
@@ -225,7 +227,7 @@ function topFilms(){
  const yr=$('#tYear').value,nat=$('#tNat').value,g={};
  D.filter(r=>(yr==='all'||r.y===+yr)&&(nat==='all'||r.nat===+nat)).forEach(r=>{const o=g[r.title]||(g[r.title]={t:r.title,genre:r.genre,nat:r.nat,total:0,days:0,first:r.date});o.total=Math.max(o.total,r.total);o.days++});
  const L=Object.values(g).sort((a,b)=>b.total-a.total).slice(0,20);
- $('#tTable').innerHTML=L.length?`<thead><tr><th>#</th><th>Film</th><th>Genre</th><th class="n">Hari jadi #1</th><th class="n">Total penonton (min.)</th></tr></thead><tbody>`+L.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.t)}<span class="tag ${o.nat?'nat':''}">${o.nat?'Nasional':'Asing'}</span></td><td>${esc(o.genre)}</td><td class="n">${o.days}</td><td class="n">${fmt(o.total)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">Tidak ada film untuk saringan ini.</td></tr></tbody>';
+ $('#tTable').innerHTML=L.length?`<thead><tr><th>#</th><th>Film</th><th>Genre</th><th class="n">Hari jadi #1</th><th class="n">Total penonton (min.)</th></tr></thead><tbody>`+L.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.t)}${o.nat===null?'<span class="tag" title="Asal film belum diketahui">?</span>':`<span class="tag ${o.nat?'nat':''}">${o.nat?'Nasional':'Asing'}</span>`}</td><td>${esc(o.genre)}</td><td class="n">${o.days}</td><td class="n">${fmt(o.total)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">Tidak ada film untuk saringan ini.</td></tr></tbody>';
 }
 
 let pBy='ph',pSort={k:'adj',d:-1};
