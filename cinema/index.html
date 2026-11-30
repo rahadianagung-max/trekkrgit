@@ -164,8 +164,10 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
         <label>Genre<select id="fGenre"><option>Horor</option><option>Komedi</option><option>Drama</option><option>Laga</option><option>Animasi</option><option>Lainnya</option></select></label>
         <label>Asal cerita<select id="fIp"><option value="Orisinal">Orisinal</option><option value="Viral/kisah nyata">Viral / kisah nyata</option><option value="Sekuel/franchise">Sekuel / franchise</option><option value="Novel/komik">Novel / komik</option><option value="Remake">Remake</option><option value="Biopik">Biopik</option><option value="Legenda/game">Legenda / game</option></select></label>
         <fieldset class="full" id="seqBox" hidden><legend>Data film sebelumnya (untuk sekuel)</legend>
+          <label>Judul film sebelumnya <small>pilih dari daftar, penonton terisi otomatis</small><input id="fPrevT" type="text" list="prevList" placeholder="mis. Agak Laen"></label>
           <label>Penonton film sebelumnya<input id="fPrev" type="number" step="10000" min="0" placeholder="mis. 2500000" inputmode="numeric"></label>
           <label>Pemain utama / sutradara inti sama?<select id="fSame"><option value="1">Ya, sebagian besar sama</option><option value="0">Tidak, ganti pemain / cerita baru</option></select></label>
+          <p class="note" id="fPrevSrc" style="grid-column:1/-1;margin:0"></p>
         </fieldset>
         <label>Total budget (Rp miliar)<input id="fBudget" type="number" step="0.5" min="0" value="12" inputmode="decimal"></label>
         <label>Rp bersih per penonton<input id="fNpa" type="number" step="100" min="0" value="14450" inputmode="numeric"></label>
@@ -457,12 +459,58 @@ function predict(){
  LAST={name:v('#fTitle').trim()||'Proyek baru',budget,pre,p50,p90,npa,ym,inv,bep:bep*100,share:share*100};
  try{const o={};PF.forEach(id=>o[id]=$(id).value);localStorage.setItem('filmpred',JSON.stringify(o))}catch(e){}
 }
-const PF=['#fTitle','#fPh','#fDir','#fGenre','#fIp','#fPrev','#fSame','#fBudget','#fNpa','#fOtt','#fSpon','#fTv','#fIntl','#fReal','#fMonth','#fWin','#fInv','#fBep','#fShare'];
+const PF=['#fTitle','#fPh','#fDir','#fGenre','#fIp','#fPrevT','#fPrev','#fSame','#fBudget','#fNpa','#fOtt','#fSpon','#fTv','#fIntl','#fReal','#fMonth','#fWin','#fInv','#fBep','#fShare'];
+/* ---------- Cari penonton film sebelumnya (sekuel) ---------- */
+// Sumber, urut prioritas: films.json (total Wikipedia) → sequels.json → daily.json (total saat terakhir #1 = batas bawah).
+let PREV=new Map();
+const tkey=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,' ').trim();
+function prevIndex(){
+ const m=new Map(),put=(t,adm,year,src,lb)=>{const k=tkey(t);if(!k||!(adm>0)||m.has(k))return;m.set(k,{title:t,adm,year,src,lb})};
+ F.forEach(f=>put(f.title,f.adm,f.year,'daftar film (Wikipedia)'));
+ SEQ.forEach(o=>{put(o.first,o.a1,o.y1,'data sekuel');put(o.second,o.a2,o.y2,'data sekuel')});
+ const best={};D.forEach(r=>{const o=best[r.title];if(!o||r.total>o.total)best[r.title]={total:r.total,y:r.y}});
+ Object.entries(best).forEach(([t,o])=>put(t,o.total,o.y,'Cinepoint harian',true));
+ PREV=m;
+}
+// "Agak Laen 3" / "Qodrat 2: …" → judul dasar, lalu film paling baru yang cocok.
+function guessPrev(title){
+ const base=tkey(String(title).split(/[:–—]| - /)[0]).replace(/\b(part|vol|volume|chapter|bagian|jilid)\b.*$/,'').replace(/\b(\d+|ii|iii|iv|v)\s*$/,'').trim();
+ if(base.length<4)return null;
+ let pick=null;PREV.forEach(o=>{const k=tkey(o.title);if((k===base||k.startsWith(base+' '))&&(!pick||o.year>pick.year||(o.year===pick.year&&o.adm>pick.adm)))pick=o});
+ return pick;
+}
+function prevFill(o,how){
+ const src=$('#fPrevSrc');
+ // angka hasil isi otomatis ditandai, supaya bisa dikosongkan lagi; angka ketikan sendiri tidak disentuh
+ if(!o){if($('#fPrev').dataset.auto){$('#fPrev').value='';delete $('#fPrev').dataset.auto}src.textContent=how;return}
+ $('#fPrev').value=Math.round(o.adm);$('#fPrev').dataset.auto='1';
+ src.textContent=`${how}${o.title} (${o.year}): ${fmt(o.adm)} penonton, sumber ${o.src}${o.lb?' — batas bawah, angka akhir bisa lebih besar':''}.`;
+}
+function prevSetup(){
+ prevIndex();
+ const d=document.createElement('datalist');d.id='prevList';
+ [...PREV.values()].sort((a,c)=>c.adm-a.adm).forEach(o=>{const op=document.createElement('option');op.value=o.title;op.label=`${o.year} · ${jt(o.adm)}`;d.appendChild(op)});
+ document.body.appendChild(d);
+ $('#fPrevT').addEventListener('input',()=>{
+  const t=$('#fPrevT').value.trim();if(!t){$('#fPrevSrc').textContent='';return}
+  const o=PREV.get(tkey(t));prevFill(o,o?'Terisi otomatis: ':'Judul belum ada di data — isi jumlah penonton secara manual.');
+ });
+ // tebak dari judul proyek saat asal cerita = sekuel dan judul film sebelumnya masih kosong
+ $('#fPrev').addEventListener('input',()=>{delete $('#fPrev').dataset.auto});
+ const auto=()=>{
+  if($('#fIp').value!=='Sekuel/franchise'||$('#fPrevT').value.trim())return;
+  const o=guessPrev($('#fTitle').value);if(!o)return;
+  $('#fPrevT').value=o.title;prevFill(o,'Ditebak dari judul proyek: ');
+ };
+ ['#fTitle','#fIp'].forEach(id=>$(id).addEventListener('input',auto));
+ const saved=PREV.get(tkey($('#fPrevT').value));if(saved&&+$('#fPrev').value===Math.round(saved.adm))prevFill(saved,'Terisi otomatis: ');
+}
 function predSetup(){
  const phs=[...new Set(F.flatMap(f=>f.ph))].sort(),drs=[...new Set(F.flatMap(f=>f.dirs))].sort();
  const dl=(id,arr)=>{const d=document.createElement('datalist');d.id=id;arr.forEach(n=>{const o=document.createElement('option');o.value=n;d.appendChild(o)});document.body.appendChild(d)};
  dl('phList',phs);dl('dirList',drs);
  try{const o=JSON.parse(localStorage.getItem('filmpred')||'null');if(o)PF.forEach(id=>{if(o[id]!=null)$(id).value=o[id]})}catch(e){}
+ prevSetup();
  PF.forEach(id=>$(id).addEventListener('input',predict));predict();
 }
 $('#pf').addEventListener('submit',e=>e.preventDefault());
