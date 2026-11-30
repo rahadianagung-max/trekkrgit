@@ -22,7 +22,7 @@ h1{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(28px,4.4vw
 h2{font-variation-settings:"wdth" 112;font-weight:800;font-size:26px;line-height:1.1;margin:0 0 6px}
 .lede{color:var(--grey);max-width:70ch;margin:0}
 nav.scroll{display:flex;gap:6px 20px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;max-width:1340px;margin:0 auto}
-nav a{color:var(--ink);text-decoration:none;white-space:nowrap;padding:8px 0}nav a:hover{color:var(--red)}
+nav a{flex:none;color:var(--ink);text-decoration:none;white-space:nowrap;padding:8px 0}nav a:hover{color:var(--red)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
 html{scroll-padding-top:72px}
 .top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);margin-top:24px}
@@ -49,6 +49,7 @@ td{border-bottom:1px solid var(--line);padding:7px 8px}
 .ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--grey);gap:4px}
 select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px}
 input[type=number]{width:9rem}
+.ctl label{max-width:100%}.ctl select{max-width:100%}
 button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:1px}
