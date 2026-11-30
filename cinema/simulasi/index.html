@@ -124,7 +124,7 @@ button.x{min-height:40px;padding:0 10px;border-width:1px;border-color:var(--line
     <div class="notes">
       <p><strong>Penonton.</strong> Tiap film diundi dari distribusi lognormal yang dikalibrasi dari P50 dan P90 Anda, sehingga ada ekor panjang: kebanyakan film biasa, sedikit yang meledak. Satu faktor pasar bersama membuat film-film dalam satu tahun bisa sama-sama naik atau turun.</p>
       <p><strong>Pendapatan.</strong> Penonton × Rp bersih per penonton (setelah pajak tontonan, bagian bioskop 50% dan fee distribusi), ditambah pra-jual (OTT, TV, sponsor, internasional) yang sudah dikontrak × tingkat realisasi.</p>
-      <p><strong>Waterfall.</strong> Investor menerima seluruh pendapatan sampai modal + imbal hasil prioritas kembali; sisanya dibagi sesuai porsi laba investor. Porsi Anda di tiap film = investasi Anda ÷ budget film. Dengan cross-collateralization, pendapatan semua film digabung dulu sebelum laba dibagi.</p>
+      <p><strong>Waterfall.</strong> Investor menerima seluruh porsi pendapatannya sampai titik BEP tercapai (mis. 100% = modal kembali, 110% = modal + 10%); setelah itu laba dibagi dengan produser sesuai porsi investor (umumnya 50–70%). Titik BEP dan porsi bisa berbeda per film sesuai negosiasi; kolom kosong memakai nilai default. Porsi Anda di tiap film = investasi Anda ÷ budget film. Dengan cross-collateralization, pendapatan semua film digabung dulu sebelum laba dibagi.</p>
       <p><strong>Nilai waktu uang.</strong> Dana disetor di bulan 0 (atau bertahap), film tayang di bulan yang Anda isi, uang bioskop masuk beberapa bulan setelah tayang, pra-jual setelahnya. Semua arus kas didiskonto dengan tingkat diskonto tahunan; IRR dihitung dari arus kas bulanan.</p>
       <p><strong>Kalibrasi.</strong> Dari data Cinepoint 2024–2025: hanya 28% film nasional yang sempat #1 harian tembus 1 juta penonton; median horor yang sempat #1 sekitar 400 ribu. Untuk film rata-rata P50 jauh lebih rendah. Gunakan P50 yang konservatif.</p>
       <p><strong>Batasan.</strong> Model tidak menghitung risiko film tidak selesai, keterlambatan pembayaran, pajak investor, atau biaya P&A tambahan. Ini alat bantu negosiasi, bukan nasihat keuangan.</p>
@@ -140,7 +140,7 @@ const fmt=(v,d=0)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFrac
 const pct=v=>fmt(v*100,0)+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const G0={r:12,pref:10,share:50,lagTh:3,lagNt:6,real:90,sm:15,adj:0,call:'awal',cross:true};
+const G0={r:12,bep:110,share:60,lagTh:3,lagNt:6,real:90,sm:15,adj:0,call:'awal',cross:true};
 const SLATE_A=[
  {name:'Horor — rumah produksi A (Lebaran)',budget:10,alloc:2.5,presale:5,p50:500,p90:1800,npa:14450,rel:12},
  {name:'Horor — rumah produksi B',budget:8,alloc:2,presale:3.5,p50:350,p90:1300,npa:14450,rel:11},
@@ -154,12 +154,13 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S;
 try{S=JSON.parse(localStorage.getItem('filmsim27'))}catch(e){}
 if(!S||!S.g||!S.films)S={g:clone(G0),films:clone(SLATE_A)};
+if(S.g.bep==null){S.g.bep=100+(S.g.pref??10);delete S.g.pref}if(S.g.share==null)S.g.share=60;
 const save=()=>{try{localStorage.setItem('filmsim27',JSON.stringify(S))}catch(e){}};
 
 const AS=[
  ['r','Tingkat diskonto (% per tahun)','Imbal hasil alternatif atau target minimum Anda, mis. deposito, obligasi, atau hurdle rate.'],
- ['pref','Imbal hasil prioritas investor (%)','Dibayar ke investor bersama modal sebelum laba dibagi.'],
- ['share','Porsi laba investor setelah prioritas (%)','Mis. 50 untuk pembagian 50:50 dengan produser.'],
+ ['bep','Titik BEP default (% modal investor)','Bagi hasil baru dimulai setelah investor menerima sekian persen modalnya. 100 = langsung setelah modal kembali; 110 = setelah modal + 10%. Bisa diganti per film di tabel slate.'],
+ ['share','Porsi laba investor setelah BEP default (%)','Umumnya 50–70%, tergantung negosiasi dan penawaran PH. Bisa diganti per film di tabel slate.'],
  ['lagTh','Uang bioskop masuk (bulan setelah tayang)','Settlement bioskop dan distributor biasanya 2–4 bulan.'],
  ['lagNt','Uang pra-jual masuk (bulan setelah tayang)','OTT, TV, sponsor: sering dibayar saat materi diserahkan.'],
  ['real','Realisasi pra-jual (%)','Berapa persen kontrak pra-jual yang benar-benar dibayar.'],
@@ -176,13 +177,13 @@ function renderAssump(){
  $('#g_cross').addEventListener('change',e=>{S.g.cross=e.target.checked;go()});
 }
 
-const COLS=[['name','Film','t'],['budget','Budget film'],['alloc','Investasi Anda'],['presale','Pra-jual dikontrak'],['p50','P50 penonton (rb)'],['p90','P90 penonton (rb)'],['npa','Rp bersih / penonton'],['rel','Bulan tayang']];
+const COLS=[['name','Film','t'],['budget','Budget film'],['alloc','Investasi Anda'],['presale','Pra-jual dikontrak'],['p50','P50 penonton (rb)'],['p90','P90 penonton (rb)'],['npa','Rp bersih / penonton'],['rel','Bulan tayang'],['bep','BEP (% modal)'],['share','Porsi investor (%)']];
 function renderSlate(){
  const tot=S.films.reduce((a,f)=>a+(+f.alloc||0),0);
  $('#slate').innerHTML=`<thead><tr>${COLS.map(c=>`<th class="${c[2]?'':'n'}">${c[1]}</th>`).join('')}<th class="n">% portofolio</th><th></th></tr></thead><tbody>`+
- S.films.map((f,i)=>{const share=tot?f.alloc/tot:0;return `<tr>${COLS.map(([k,,t])=>`<td class="${k==='alloc'&&share>0.3?'warn':''}"><input class="${t||''}" data-i="${i}" data-k="${k}" ${t?'type="text"':'type="number" step="any" inputmode="decimal"'} value="${esc(f[k])}" aria-label="${COLS.find(c=>c[0]===k)[1]} ${esc(f.name)}"></td>`).join('')}<td class="n ${share>0.3?'flag':''}" id="sh${i}">${pct(share)}</td><td><button class="x" data-del="${i}" aria-label="Hapus ${esc(f.name)}">Hapus</button></td></tr>`}).join('')+`</tbody>`;
+ S.films.map((f,i)=>{const share=tot?f.alloc/tot:0;return `<tr>${COLS.map(([k,,t])=>`<td class="${k==='alloc'&&share>0.3?'warn':''}"><input class="${t||''}" data-i="${i}" data-k="${k}" ${t?'type="text"':'type="number" step="any" inputmode="decimal"'} value="${esc(f[k]??'')}" ${k==='bep'||k==='share'?`placeholder="${S.g[k]}"`:''} aria-label="${COLS.find(c=>c[0]===k)[1]} ${esc(f.name)}"></td>`).join('')}<td class="n ${share>0.3?'flag':''}" id="sh${i}">${pct(share)}</td><td><button class="x" data-del="${i}" aria-label="Hapus ${esc(f.name)}">Hapus</button></td></tr>`}).join('')+`</tbody>`;
 }
-$('#slate').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const f=S.films[+t.dataset.i];if(t.dataset.k==='name')f.name=t.value;else{const v=parseFloat(t.value);if(!isFinite(v))return;f[t.dataset.k]=v}
+$('#slate').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const f=S.films[+t.dataset.i];if(t.dataset.k==='name')f.name=t.value;else{const v=parseFloat(t.value);if(!isFinite(v)){if(t.dataset.k==='bep'||t.dataset.k==='share'){delete f[t.dataset.k];go(true)}return}f[t.dataset.k]=v}
  const tot=S.films.reduce((a,f)=>a+(+f.alloc||0),0);S.films.forEach((f,i)=>{const sh=tot?f.alloc/tot:0,c=$('#sh'+i);if(c){c.textContent=pct(sh);c.classList.toggle('flag',sh>0.3)}const inp=document.querySelector(`input[data-i="${i}"][data-k="alloc"]`);if(inp)inp.parentElement.classList.toggle('warn',sh>0.3)});go(true)});
 $('#slate').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;S.films.splice(+d,1);renderSlate();go()});
 $('#add').addEventListener('click',()=>{S.films.push({name:'Film baru',budget:10,alloc:1,presale:4,p50:300,p90:1100,npa:14450,rel:12});renderSlate();go()});
@@ -199,13 +200,14 @@ const q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.floor(p*(a.length-1))))];
 function model(){
  const g=S.g,films=S.films.filter(f=>f.alloc>0&&f.budget>0&&f.p50>0&&f.npa>0);
  if(!films.length)return null;
- const rm=Math.pow(1+g.r/100,1/12)-1,sm=Math.max(0,g.sm/100),adj=Math.max(0.05,1+g.adj/100),pref=g.pref/100,share=g.share/100;
+ const rm=Math.pow(1+g.r/100,1/12)-1,sm=Math.max(0,g.sm/100),adj=Math.max(0.05,1+g.adj/100);
  const sched=g.call==='bertahap'?[[0,.4],[4,.4],[8,.2]]:[[0,1]];
  const P=films.map(f=>{const s=Math.max(0.05,Math.log(Math.max(f.p90,f.p50*1.01)/f.p50)/1.2816);const rel=Math.max(0,Math.round(f.rel));
-  return{f,stake:Math.min(1,f.alloc/f.budget),si:Math.sqrt(Math.max(s*s-sm*sm,0.0025)),nt:f.presale*g.real/100,tTh:rel+Math.max(0,Math.round(g.lagTh)),tNt:rel+Math.max(0,Math.round(g.lagNt)),p50:f.p50*1000*adj}});
+  return{f,bep:Math.max(0,(f.bep??g.bep))/100,share:Math.min(1,Math.max(0,(f.share??g.share)/100)),stake:Math.min(1,f.alloc/f.budget),si:Math.sqrt(Math.max(s*s-sm*sm,0.0025)),nt:f.presale*g.real/100,tTh:rel+Math.max(0,Math.round(g.lagTh)),tNt:rel+Math.max(0,Math.round(g.lagNt)),p50:f.p50*1000*adj}});
  const H=Math.max(9,...P.map(p=>Math.max(p.tTh,p.tNt)))+1;
  const df=Array.from({length:H},(_,t)=>Math.pow(1+rm,-t));
  const inv=new Float64Array(H);P.forEach(p=>sched.forEach(([m,w])=>inv[m]+=p.f.alloc*w));
+ const poolCap=P.reduce((a,p)=>a+p.f.alloc*p.bep,0),poolShare=P.reduce((a,p)=>a+p.f.alloc*p.share,0)/P.reduce((a,p)=>a+p.f.alloc,0);
  const Tin=P.reduce((a,p)=>a+p.f.alloc,0),pvIn=inv.reduce((a,v,t)=>a+v*df[t],0);
  const filmPvIn=P.map(p=>sched.reduce((a,[m,w])=>a+p.f.alloc*w*df[m],0));
  const r=rng(20270101),moic=new Float64Array(N),npv=new Float64Array(N),ir=new Float64Array(N);
@@ -215,19 +217,19 @@ function model(){
   const zm=gauss(r),out=new Float64Array(H),pool=[];
   P.forEach((p,j)=>{const adm=p.p50*Math.exp(sm*zm+p.si*gauss(r));const th=adm*p.f.npa/1e9;
    const ev=[[p.tTh,p.stake*th],[p.tNt,p.stake*p.nt]];
-   const fo=new Float64Array(H);const tot=waterfall(ev.map(e=>e.slice()),p.f.alloc*(1+pref),share,fo);
+   const fo=new Float64Array(H);const tot=waterfall(ev.map(e=>e.slice()),p.f.alloc*p.bep,p.share,fo);
    let pv=0;for(let t=0;t<H;t++)pv+=fo[t]*df[t];
    if(tot>=p.f.alloc-1e-9)fOk[j]++;if(pv>=filmPvIn[j])fNpv[j]++;fRec[j].push(tot/p.f.alloc);
    if(g.cross)pool.push(...ev);else for(let t=0;t<H;t++)out[t]+=fo[t]});
-  if(g.cross)waterfall(pool,Tin*(1+pref),share,out);
+  if(g.cross)waterfall(pool,poolCap,poolShare,out);
   let o=0,pv=0;const cf=new Array(H);for(let t=0;t<H;t++){o+=out[t];pv+=out[t]*df[t];meanOut[t]+=out[t]/N;cf[t]=out[t]-inv[t]}
   sumOut+=o;sumPvOut+=pv;moic[i]=o/Tin;npv[i]=pv-pvIn;ir[i]=irr(cf)}
  const k=sumOut>0?sumPvOut/sumOut:df[H-1];
  // impas per film (berdiri sendiri, deterministik)
- const be=P.map((p,j)=>{const nom=Math.max(0,(p.f.budget-p.nt)/p.f.npa*1e9);
-  const pvAt=adm=>{const fo=new Float64Array(H);waterfall([[p.tTh,p.stake*adm*p.f.npa/1e9],[p.tNt,p.stake*p.nt]],p.f.alloc*(1+pref),share,fo);let s=0;for(let t=0;t<H;t++)s+=fo[t]*df[t];return s-filmPvIn[j]};
+ const be=P.map((p,j)=>{const nom=Math.max(0,(p.f.budget-p.nt)/p.f.npa*1e9),bepAdm=Math.max(0,(p.f.budget*p.bep-p.nt)/p.f.npa*1e9);
+  const pvAt=adm=>{const fo=new Float64Array(H);waterfall([[p.tTh,p.stake*adm*p.f.npa/1e9],[p.tNt,p.stake*p.nt]],p.f.alloc*p.bep,p.share,fo);let s=0;for(let t=0;t<H;t++)s+=fo[t]*df[t];return s-filmPvIn[j]};
   let lo=0,hi=5e7,pvb;if(pvAt(0)>=0)pvb=0;else if(pvAt(hi)<0)pvb=Infinity;else{for(let it=0;it<60;it++){const m=(lo+hi)/2;pvAt(m)>=0?hi=m:lo=m}pvb=hi}
-  return{nom,pvb}});
+  return{nom,pvb,bepAdm}});
  const sorted=a=>Float64Array.from(a).sort();
  return{P,H,Tin,pvIn,inv,meanOut,moic,npv,ir,ms:sorted(moic),is:sorted(ir),ns:sorted(npv),hurdle:pvIn/(Tin*k),fOk,fNpv,fRec:fRec.map(a=>a.sort((x,y)=>x-y)),be,g};
 }
@@ -276,8 +278,8 @@ new ResizeObserver(drawCf).observe($('#cf'));
 
 function perFilm(R){
  const k=v=>v===Infinity?'tidak tercapai':fmt(Math.round(v/1000))+' rb';
- $('#perfilm').innerHTML=`<thead><tr><th>Film</th><th class="n">Porsi portofolio</th><th class="n">Porsi budget film</th><th class="n">Impas nominal</th><th class="n">Impas nilai kini</th><th class="n">P50 penonton</th><th class="n">Peluang balik modal</th><th class="n">Peluang NPV ≥ 0</th><th class="n">Median kembali</th></tr></thead><tbody>`+
- R.P.map((p,j)=>{const sh=p.f.alloc/R.Tin;return `<tr><td>${esc(p.f.name)}</td><td class="n ${sh>0.3?'flag':''}">${pct(sh)}</td><td class="n">${pct(p.stake)}</td><td class="n">${k(R.be[j].nom)}</td><td class="n">${k(R.be[j].pvb)}</td><td class="n">${fmt(Math.round(p.p50/1000))} rb</td><td class="n">${pct(R.fOk[j]/N)}</td><td class="n">${pct(R.fNpv[j]/N)}</td><td class="n">${fmt(q(R.fRec[j],.5),2)}x</td></tr>`}).join('')+`</tbody>`;
+ $('#perfilm').innerHTML=`<thead><tr><th>Film</th><th class="n">Porsi portofolio</th><th class="n">Porsi budget film</th><th class="n">BEP</th><th class="n">Porsi investor</th><th class="n">Impas nominal</th><th class="n">Bagi hasil mulai</th><th class="n">Impas nilai kini</th><th class="n">P50 penonton</th><th class="n">Peluang balik modal</th><th class="n">Peluang NPV ≥ 0</th><th class="n">Median kembali</th></tr></thead><tbody>`+
+ R.P.map((p,j)=>{const sh=p.f.alloc/R.Tin;return `<tr><td>${esc(p.f.name)}</td><td class="n ${sh>0.3?'flag':''}">${pct(sh)}</td><td class="n">${pct(p.stake)}</td><td class="n">${fmt(p.bep*100)}%</td><td class="n">${fmt(p.share*100)}%</td><td class="n">${k(R.be[j].nom)}</td><td class="n">${k(R.be[j].bepAdm)}</td><td class="n">${k(R.be[j].pvb)}</td><td class="n">${fmt(Math.round(p.p50/1000))} rb</td><td class="n">${pct(R.fOk[j]/N)}</td><td class="n">${pct(R.fNpv[j]/N)}</td><td class="n">${fmt(q(R.fRec[j],.5),2)}x</td></tr>`}).join('')+`</tbody>`;
 }
 
 function slateMsg(){const tot=S.films.reduce((a,f)=>a+(+f.alloc||0),0);const over=S.films.filter(f=>tot&&f.alloc/tot>0.3);const bad=S.films.filter(f=>f.alloc>f.budget);

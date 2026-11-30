@@ -180,7 +180,11 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
         </fieldset>
         <label>Bulan tayang<input id="fMonth" type="month" value="2027-06"></label>
         <label>Periode tayang<select id="fWin"><option value="auto">Otomatis dari bulan</option><option value="Lebaran">Lebaran</option><option value="Natal–Tahun Baru">Natal–Tahun Baru</option><option value="Libur sekolah">Libur sekolah</option><option value="Idul Adha">Idul Adha</option><option value="Reguler">Reguler</option><option value="Ramadan">Ramadan</option></select></label>
-        <label>Investasi Anda (Rp miliar)<input id="fInv" type="number" step="0.5" min="0" value="2" inputmode="decimal"></label>
+        <fieldset><legend>Struktur bagi hasil investor</legend>
+          <label>Investasi Anda (Rp miliar)<input id="fInv" type="number" step="0.5" min="0" value="2" inputmode="decimal"></label>
+          <label>Titik BEP<select id="fBep"><option value="100">100% — bagi hasil langsung setelah modal kembali</option><option value="105">105%</option><option value="110" selected>110% — modal + 10% dulu</option><option value="115">115%</option><option value="120">120%</option></select></label>
+          <label>Porsi laba investor setelah BEP (%)<input id="fShare" type="number" step="5" min="0" max="100" value="60" inputmode="decimal"><span class="note">Umumnya 50–70%, tergantung negosiasi dan penawaran PH.</span></label>
+        </fieldset>
       </form>
       <div class="pout" aria-live="polite">
         <div class="note" id="oHead">Perkiraan penonton (median)</div>
@@ -188,6 +192,10 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
         <p id="oRange" class="note" style="font-size:15px"></p>
         <div class="rows" id="oProb"></div>
         <div id="oMoney" class="money"></div>
+        <h3 style="margin:22px 0 6px">Hasil untuk investor</h3>
+        <div class="rows" id="oInvProb"></div>
+        <div id="oInv" class="money"></div>
+        <div class="scroll"><table id="oGrid"></table></div>
         <h3 style="margin:22px 0 6px">Apa yang membentuk angka ini</h3>
         <div class="rows fac" id="oFac"></div>
         <p class="note" id="oConf"></p>
@@ -437,10 +445,21 @@ function predict(){
  const pw=new Set(ph),dw=new Set(dr);
  const C=F.map(f=>({f,s:(f.ph.some(p=>pw.has(norm(p)))?3:0)+(f.dirs.some(d=>dw.has(norm(d)))?2:0)+(f.genre===genre?1:0)+(f.ip===ip?1:0)})).filter(o=>o.s>=2).sort((a,c)=>c.s-a.s||c.f.adm-a.f.adm).slice(0,8);
  $('#oComp').innerHTML=C.length?`<thead><tr><th>Film</th><th>Tahun</th><th>PH</th><th>Sutradara</th><th>Genre</th><th>Asal cerita</th><th class="n">Penonton</th></tr></thead><tbody>`+C.map(({f})=>`<tr><td>${esc(f.title)}</td><td>${f.year}</td><td>${esc(f.ph.join(', '))}</td><td>${esc(f.dirs.join(', '))}</td><td>${esc(f.genre)}</td><td>${esc(f.ip)}</td><td class="n">${fmt(f.adm)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">Belum ada film yang cukup mirip di data.</td></tr></tbody>';
- LAST={name:v('#fTitle').trim()||'Proyek baru',budget,pre,p50,p90,npa,ym,inv:num('#fInv')};
+ const inv=num('#fInv'),bep=(+v('#fBep')||100)/100,share=Math.min(100,Math.max(0,num('#fShare')))/100,stake=budget>0?Math.min(1,inv/budget):0;
+ const Rv=a=>a*npa/1e9+pre,pay=(a,bp,sh)=>{const r=stake*Rv(a),c=inv*bp;return Math.min(r,c)+Math.max(0,r-c)*sh},mult=(a,bp=bep,sh=share)=>inv>0?pay(a,bp,sh)/inv:NaN;
+ const exp=(bp,sh)=>dist.reduce((t,a)=>t+mult(a,bp,sh),0)/dist.length;
+ const needBep=npa>0?Math.max(0,(budget*bep-pre)*1e9/npa):Infinity;
+ if(inv>0&&budget>0){
+  const ip2=[[`Modal kembali (≥${need===0?'0':jt(need)} penonton)`,need===0?1:P(need),true],[`Bagi hasil mulai, BEP ${fmt(bep*100)}% (≥${needBep===0?'0':jt(needBep)} penonton)`,needBep===0?1:P(needBep)],['Investor dapat ≥1,5x',dist.filter(a=>mult(a)>=1.5).length/dist.length],['Investor dapat ≥2x',dist.filter(a=>mult(a)>=2).length/dist.length]];
+  $('#oInvProb').innerHTML=ip2.map(([l,p,hi])=>`<div class="r"><span>${l}</span><div class="bar ${hi?'hi':''}" style="width:${p*100}%"></div><span class="v">${pct(p)}</span></div>`).join('');
+  $('#oInv').innerHTML=`<p>Porsi Anda ${pct(stake)} dari film (Rp ${fmt(inv,1)} M dari ${fmt(budget,1)} M). Sampai BEP ${fmt(bep*100)}% (Rp ${fmt(inv*bep,2)} M) seluruh porsi pendapatan Anda masuk ke Anda; setelah itu Anda menerima ${pct(share)} dan produser ${pct(1-share)}.</p><p><strong>Pengembalian ke Anda (nominal, sebelum nilai waktu uang):</strong> skenario bawah ${fmt(mult(p10),2)}x (Rp ${fmt(pay(p10,bep,share),2)} M) · tengah ${fmt(mult(p50),2)}x (Rp ${fmt(pay(p50,bep,share),2)} M) · atas ${fmt(mult(p90),2)}x (Rp ${fmt(pay(p90,bep,share),2)} M). Rata-rata semua skenario ${fmt(exp(bep,share),2)}x.</p>`;
+  const BE=[100,110,120],SH=[50,60,70];
+  $('#oGrid').innerHTML=`<caption class="note" style="text-align:left;caption-side:top;padding-bottom:6px">Rata-rata pengembalian investor untuk tiap kombinasi (bahan negosiasi dengan PH)</caption><thead><tr><th>Titik BEP</th>${SH.map(x=>`<th class="n">Porsi ${x}%</th>`).join('')}</tr></thead><tbody>`+BE.map(bb=>`<tr><td>${bb}%</td>${SH.map(x=>{const cur=bb===Math.round(bep*100)&&x===Math.round(share*100);return `<td class="n"${cur?' style="font-weight:700"':''}>${fmt(exp(bb/100,x/100),2)}x</td>`}).join('')}</tr>`).join('')+'</tbody>';
+ }else{$('#oInvProb').innerHTML='';$('#oInv').innerHTML='<p class="note">Isi budget dan investasi Anda untuk melihat hasil bagi investor.</p>';$('#oGrid').innerHTML='';}
+ LAST={name:v('#fTitle').trim()||'Proyek baru',budget,pre,p50,p90,npa,ym,inv,bep:bep*100,share:share*100};
  try{const o={};PF.forEach(id=>o[id]=$(id).value);localStorage.setItem('filmpred',JSON.stringify(o))}catch(e){}
 }
-const PF=['#fTitle','#fPh','#fDir','#fGenre','#fIp','#fPrevT','#fPrev','#fSame','#fBudget','#fNpa','#fOtt','#fSpon','#fTv','#fIntl','#fReal','#fMonth','#fWin','#fInv'];
+const PF=['#fTitle','#fPh','#fDir','#fGenre','#fIp','#fPrevT','#fPrev','#fSame','#fBudget','#fNpa','#fOtt','#fSpon','#fTv','#fIntl','#fReal','#fMonth','#fWin','#fInv','#fBep','#fShare'];
 /* ---------- Cari penonton film sebelumnya (sekuel) ---------- */
 // Sumber, urut prioritas: films.json (total Wikipedia) → sequels.json → daily.json (total saat terakhir #1 = batas bawah).
 let PREV=new Map();
@@ -498,11 +517,11 @@ $('#pf').addEventListener('submit',e=>e.preventDefault());
 $('#toSim').addEventListener('click',()=>{
  if(!LAST)return;
  const [y,m]=LAST.ym.split('-').map(Number),now=new Date(),rel=Math.max(1,(y-now.getFullYear())*12+(m-1-now.getMonth()));
- const film={name:LAST.name,budget:+LAST.budget.toFixed(2),alloc:+(LAST.inv||Math.min(LAST.budget*.2,2)).toFixed(2),presale:+(LAST.pre/0.9).toFixed(2),p50:Math.round(LAST.p50/1000),p90:Math.round(LAST.p90/1000),npa:Math.round(LAST.npa),rel};
+ const film={name:LAST.name,budget:+LAST.budget.toFixed(2),alloc:+(LAST.inv||Math.min(LAST.budget*.2,2)).toFixed(2),presale:+(LAST.pre/0.9).toFixed(2),p50:Math.round(LAST.p50/1000),p90:Math.round(LAST.p90/1000),npa:Math.round(LAST.npa),rel,bep:LAST.bep,share:LAST.share};
  try{let S=JSON.parse(localStorage.getItem('filmsim27')||'null');
-  if(!S||!S.g||!Array.isArray(S.films))S={g:{r:12,pref:10,share:50,lagTh:3,lagNt:6,real:90,sm:15,adj:0,call:'awal',cross:true},films:[]};
+  if(!S||!S.g||!Array.isArray(S.films))S={g:{r:12,bep:110,share:60,lagTh:3,lagNt:6,real:90,sm:15,adj:0,call:'awal',cross:true},films:[]};
   S.films=S.films.filter(f=>f.name!==film.name);S.films.push(film);localStorage.setItem('filmsim27',JSON.stringify(S));
-  $('#simMsg').innerHTML=`“${esc(film.name)}” ditambahkan ke simulator (P50 ${fmt(film.p50)} rb, P90 ${fmt(film.p90)} rb, tayang ${rel} bulan lagi). <a href="${location.pathname.includes('/cinema')?'/cinema/simulasi/':'simulasi/'}">Buka simulator →</a>`;
+  $('#simMsg').innerHTML=`“${esc(film.name)}” ditambahkan ke simulator (P50 ${fmt(film.p50)} rb, P90 ${fmt(film.p90)} rb, tayang ${rel} bulan lagi, BEP ${fmt(film.bep)}%, porsi investor ${fmt(film.share)}%). <a href="${location.pathname.includes('/cinema')?'/cinema/simulasi/':'simulasi/'}">Buka simulator →</a>`;
  }catch(e){$('#simMsg').textContent='Browser ini tidak mengizinkan penyimpanan lokal, jadi film tidak bisa dikirim ke simulator. Salin angka P50 dan P90 secara manual.'}
 });
 
