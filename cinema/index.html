@@ -59,6 +59,20 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 a{color:var(--ink)}
 .empty{padding:24px;color:var(--grey)}
 .home{display:block;max-width:1340px;margin:0 auto;padding:10px max(5vw,16px) 0;font-size:13px;color:var(--grey);text-decoration:none}.home:hover{color:var(--red)}
+.pred{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 48px;margin-top:16px}
+.pform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;align-content:start}
+.pform label{display:flex;flex-direction:column;font-size:13px;color:var(--grey);gap:4px}.pform label small{font-size:12px}
+.pform .full{grid-column:1/-1}.pform input,.pform select{width:100%}
+fieldset{border:1px solid var(--line);padding:10px 12px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px 14px;margin:0}
+legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
+.pout{border-top:1px solid var(--line);padding-top:6px}
+.money{margin-top:10px;font-size:15px}
+.rows .bar.neg{background:var(--grey)}
+.rows.fac .r{grid-template-columns:minmax(0,14rem) minmax(0,1fr) 4.5rem}
+#oProb .r{grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4rem;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:900px){.pred{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pform{grid-template-columns:minmax(0,1fr)}.rows.fac .r{grid-template-columns:minmax(0,9rem) minmax(0,1fr) 4rem}}
 @media(max-width:900px){.top,.calc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpi{grid-template-columns:minmax(0,7rem) minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}.rows .r{grid-template-columns:4.5rem minmax(0,1fr) 4rem}}
 @media(prefers-reduced-motion:no-preference){.rows .bar{transition:width .3s}}
@@ -67,7 +81,7 @@ a{color:var(--ink)}
 </head>
 <body>
 <a class="home" href="/">← trekkr.online</a>
-<nav class="scroll" aria-label="Bagian"><a href="#pasar">Pasar</a><a href="#musim">Musim &amp; hari</a><a href="#terlaris">Terlaris</a><a href="#ph">PH &amp; sutradara</a><a href="#impas">Hitung impas</a><a href="#data">Data</a></nav>
+<nav class="scroll" aria-label="Bagian"><a href="#pasar">Pasar</a><a href="#musim">Musim &amp; hari</a><a href="#terlaris">Terlaris</a><a href="#ph">PH &amp; sutradara</a><a href="#ip">Jenis IP</a><a href="#prediksi">Prediksi film</a><a href="#impas">Hitung impas</a><a href="#data">Data</a></nav>
 
 <section class="band" id="pasar">
   <div class="rule">
@@ -114,6 +128,7 @@ a{color:var(--ink)}
       <span role="group" aria-label="Kelompok"><button id="byPh" aria-pressed="true">Rumah produksi</button> <button id="byDir" aria-pressed="false">Sutradara</button></span>
       <label>Tahun<select id="pYear"><option value="all">2023–2025</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option></select></label>
       <label>Genre<select id="pGenre"><option value="all">Semua</option></select></label>
+      <label>Jenis IP<select id="pIp"><option value="all">Semua</option></select></label>
       <label>Minimal film<input id="pMin" type="number" min="1" max="20" value="3" inputmode="numeric"></label>
       <label>Cari<input id="pQ" type="search" placeholder="mis. MD Pictures"></label>
     </div>
@@ -122,6 +137,71 @@ a{color:var(--ink)}
     <h3 style="margin:28px 0 6px">Apakah rekam jejak tahun lalu memprediksi tahun berikutnya?</h3>
     <p class="note">Film 2024–2025 dikelompokkan menurut rekam jejak 2023 rumah produksinya.</p>
     <div class="scroll"><table class="stack" id="oos"></table></div>
+  </div>
+</section>
+
+<section class="band" id="ip">
+  <div class="rule">
+    <h2>Asal cerita: IP yang sudah dikenal vs orisinal</h2>
+    <p class="lede">Film ditandai menurut asal ceritanya: viral atau kisah nyata (thread, TikTok, podcast, kasus nyata), sekuel atau franchise, novel atau komik, remake, biopik, legenda atau game, dan orisinal. Label disusun manual, jadi film kecil yang sebenarnya adaptasi bisa tercatat sebagai orisinal.</p>
+    <div class="ctl"><label>Tahun<select id="iYear"><option value="all">2023–2025</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option></select></label><label>Genre<select id="iGenre"><option value="all">Semua</option></select></label></div>
+    <div class="scroll"><table class="stack" id="iTable"></table></div>
+    <h3 style="margin:28px 0 6px">Sekuel dibanding film pertamanya</h3>
+    <p class="note" id="sqLede"></p>
+    <div class="scroll"><table class="stack" id="sqTable"></table></div>
+  </div>
+</section>
+
+<section class="band" id="prediksi">
+  <div class="rule">
+    <h2>Prediksi penonton sebuah proyek film</h2>
+    <p class="lede">Isi data proyek. Mesin membandingkannya dengan 262 film nasional 2023–2025 lalu memberi kisaran penonton, peluang balik modal, dan faktor yang paling berpengaruh. Model dilatih ulang di browser setiap kali data film berubah.</p>
+    <div class="pred">
+      <form id="pf" class="pform" autocomplete="off">
+        <label class="full">Judul film<input id="fTitle" type="text" placeholder="mis. Proyek Horor 2027"></label>
+        <label class="full">Rumah produksi <small>pisahkan dengan koma jika lebih dari satu</small><input id="fPh" type="text" list="phList" placeholder="mis. MD Pictures"></label>
+        <label class="full">Sutradara<input id="fDir" type="text" list="dirList" placeholder="mis. Awi Suryadi"></label>
+        <label>Genre<select id="fGenre"><option>Horor</option><option>Komedi</option><option>Drama</option><option>Laga</option><option>Animasi</option><option>Lainnya</option></select></label>
+        <label>Asal cerita<select id="fIp"><option value="Orisinal">Orisinal</option><option value="Viral/kisah nyata">Viral / kisah nyata</option><option value="Sekuel/franchise">Sekuel / franchise</option><option value="Novel/komik">Novel / komik</option><option value="Remake">Remake</option><option value="Biopik">Biopik</option><option value="Legenda/game">Legenda / game</option></select></label>
+        <fieldset class="full" id="seqBox" hidden><legend>Data film sebelumnya (untuk sekuel)</legend>
+          <label>Penonton film sebelumnya<input id="fPrev" type="number" step="10000" min="0" placeholder="mis. 2500000" inputmode="numeric"></label>
+          <label>Pemain utama / sutradara inti sama?<select id="fSame"><option value="1">Ya, sebagian besar sama</option><option value="0">Tidak, ganti pemain / cerita baru</option></select></label>
+        </fieldset>
+        <label>Total budget (Rp miliar)<input id="fBudget" type="number" step="0.5" min="0" value="12" inputmode="decimal"></label>
+        <label>Rp bersih per penonton<input id="fNpa" type="number" step="100" min="0" value="14450" inputmode="numeric"></label>
+        <fieldset class="full"><legend>Target pendapatan pra-jual (Rp miliar)</legend>
+          <label>OTT<input id="fOtt" type="number" step="0.5" min="0" value="3" inputmode="decimal"></label>
+          <label>Sponsor / brand<input id="fSpon" type="number" step="0.5" min="0" value="1.5" inputmode="decimal"></label>
+          <label>TV<input id="fTv" type="number" step="0.5" min="0" value="0.5" inputmode="decimal"></label>
+          <label>Internasional / lain<input id="fIntl" type="number" step="0.5" min="0" value="0" inputmode="decimal"></label>
+          <label>Status<select id="fReal"><option value="1">Sudah dikontrak (100%)</option><option value="0.75" selected>Sebagian / LOI (75%)</option><option value="0.5">Masih target (50%)</option></select></label>
+        </fieldset>
+        <label>Bulan tayang<input id="fMonth" type="month" value="2027-06"></label>
+        <label>Periode tayang<select id="fWin"><option value="auto">Otomatis dari bulan</option><option value="Lebaran">Lebaran</option><option value="Natal–Tahun Baru">Natal–Tahun Baru</option><option value="Libur sekolah">Libur sekolah</option><option value="Idul Adha">Idul Adha</option><option value="Reguler">Reguler</option><option value="Ramadan">Ramadan</option></select></label>
+        <label>Investasi Anda (Rp miliar)<input id="fInv" type="number" step="0.5" min="0" value="2" inputmode="decimal"></label>
+      </form>
+      <div class="pout" aria-live="polite">
+        <div class="note" id="oHead">Perkiraan penonton (median)</div>
+        <div class="big" id="oMed">–</div>
+        <p id="oRange" class="note" style="font-size:15px"></p>
+        <div class="rows" id="oProb"></div>
+        <div id="oMoney" class="money"></div>
+        <h3 style="margin:22px 0 6px">Apa yang membentuk angka ini</h3>
+        <div class="rows fac" id="oFac"></div>
+        <p class="note" id="oConf"></p>
+        <div class="btns"><button type="button" id="toSim">Masukkan ke simulator portofolio</button></div>
+        <p class="note" id="simMsg"></p>
+      </div>
+    </div>
+    <h3 style="margin:26px 0 6px">Film pembanding</h3>
+    <p class="note">Film dengan PH, sutradara, genre, dan asal cerita yang paling mirip.</p>
+    <div class="scroll"><table class="stack" id="oComp"></table></div>
+    <details class="note" style="margin-top:18px"><summary style="cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center">Cara kerja dan akurasi model</summary>
+      <p>Regresi linear pada log penonton dengan variabel: skor rekam jejak PH dan sutradara (rata-rata log penonton film mereka yang lain, ditarik ke rata-rata pasar setara 3 film agar sampel kecil tidak berlebihan), genre, dan asal cerita. Kisaran dan peluang memakai sebaran sisa (residual) dari 80 film yang prediksinya paling dekat, bukan asumsi kurva normal, sehingga ketidakpastian proyek besar dan kecil dibedakan. Prediksi dibatasi pada profil terkuat yang ada di data agar gabungan banyak faktor positif tidak menghasilkan angka di luar pengalaman pasar.</p>
+      <p>Uji silang 10 lipatan pada data 2023–2025: korelasi peringkat prediksi vs penonton sebenarnya sekitar 0,60. Saat model memberi peluang tembus 1 juta di atas 50%, kenyataannya sekitar 50% tercapai; di bawah 10%, sekitar 7%. Model cenderung sedikit terlalu yakin di sisi atas.</p>
+      <p>Penyesuaian periode tayang adalah asumsi dari data harian Cinepoint (mis. hari Lebaran ≈2,6x hari biasa), dilunakkan dengan pangkat 0,35 karena penonton sebuah film tersebar di beberapa minggu. Model tidak mengetahui kualitas naskah, pemain, promosi, jumlah layar, atau pesaing pada minggu rilis, dan rentangnya memang lebar: film Indonesia sangat sulit ditebak.</p>
+      <p id="oModel"></p>
+    </details>
   </div>
 </section>
 
@@ -167,11 +247,13 @@ const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length
 const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],DOW=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 let D=[],F=[],META={};
 
-function load(){return Promise.all(['daily','films','meta'].map(n=>fetch('/cinema/data/'+n+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()})))}
+function load(){return Promise.all(['daily','films','meta','sequels'].map(n=>fetch('/cinema/data/'+n+'.json',{cache:'no-store'}).then(r=>{if(!r.ok){if(n==='sequels')return{rows:[]};throw new Error(n)}return r.json()})))}
 
-function prep([d,f,m]){
+let SEQ=[];
+function prep([d,f,m,sq]){
+ SEQ=(sq&&sq.rows||[]).map(r=>({first:String(r[0]),y1:+r[1],a1:+r[2],second:String(r[3]),y2:+r[4],a2:+r[5],same:+r[6],genre:String(r[7]),ratio:+r[5]/+r[2]}));
  D=d.rows.map(r=>({date:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7)-1,dow:(new Date(r[0]+'T00:00:00Z').getUTCDay()+6)%7,title:String(r[1]),genre:String(r[2]),adm:+r[3],total:+r[4],nat:r[7]==null?null:+r[7]}));// nat null = asal belum diketahui
- F=f.rows.map(r=>({year:+r[0],title:String(r[1]),genre:String(r[2]),dirs:(r[3]||[]).map(String),ph:(r[4]||[]).map(String),adm:+r[5]}));
+ F=f.rows.map(r=>({year:+r[0],title:String(r[1]),genre:String(r[2]),dirs:(r[3]||[]).map(String),ph:(r[4]||[]).map(String),adm:+r[5],ip:String(r[6]||'Orisinal')}));
  META=m;
 }
 
@@ -235,7 +317,7 @@ let pBy='ph',pSort={k:'adj',d:-1};
 function stats(list){const a=list.map(f=>f.adm);return{n:a.length,med:med(a),mean:a.reduce((s,v)=>s+v,0)/a.length,h1:a.filter(v=>v>=1e6).length,p1:a.filter(v=>v>=1e6).length/a.length,p500:a.filter(v=>v>=5e5).length/a.length,flop:a.filter(v=>v<1e5).length/a.length,total:a.reduce((s,v)=>s+v,0)}}
 function phTable(){
  const yr=$('#pYear').value,gen=$('#pGenre').value,min=Math.max(1,+$('#pMin').value||1),q=$('#pQ').value.trim().toLowerCase();
- const pool=F.filter(f=>(yr==='all'||f.year===+yr)&&(gen==='all'||f.genre===gen));
+ const ipf=$('#pIp').value,pool=F.filter(f=>(yr==='all'||f.year===+yr)&&(gen==='all'||f.genre===gen)&&(ipf==='all'||f.ip===ipf));
  const b=stats(pool);$('#pBase').textContent=pool.length?`Patokan ${pool.length} film di saringan ini: median ${jt(b.med)}, ≥500 rb ${pct(b.p500)}, ≥1 jt ${pct(b.p1)}, <100 rb ${pct(b.flop)}.`:'';
  const g={};pool.forEach(f=>(pBy==='ph'?f.ph:f.dirs).forEach(k=>{(g[k]||(g[k]=[])).push(f)}));
  let L=Object.entries(g).map(([k,v])=>({name:k,films:v,...stats(v)})).filter(o=>o.n>=min&&(!q||o.name.toLowerCase().includes(q)));
@@ -246,7 +328,7 @@ function phTable(){
  L.slice(0,60).map(o=>{const best=[...o.films].sort((a,c)=>c.adm-a.adm)[0];return `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${jt(o.med)}</td><td class="n">${pct(o.p500)}</td><td class="n">${o.h1}</td><td class="n">${pct(o.flop)}</td><td class="n">${pct(o.adj)}</td><td class="n">${jt(o.total)}</td><td>${esc(best.title)} (${jt(best.adm)})</td></tr>`}).join('')+`</tbody><tfoot><tr><td colspan="9" class="note">*Skor = peluang ≥500 rb yang ditarik ke rata-rata patokan untuk sampel kecil (setara 4 film patokan). Klik judul kolom untuk mengurutkan.</td></tr></tfoot>`:'<tbody><tr><td class="empty">Tidak ada nama yang memenuhi saringan.</td></tr></tbody>';
 }
 $('#pTable').addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;pSort=pSort.k===k?{k,d:-pSort.d}:{k,d:k==='name'||k==='flop'?1:-1};phTable()});
-['#pYear','#pGenre','#pMin','#pQ'].forEach(id=>$(id).addEventListener('input',phTable));
+['#pYear','#pGenre','#pIp','#pMin','#pQ'].forEach(id=>$(id).addEventListener('input',phTable));
 $('#byPh').addEventListener('click',()=>{pBy='ph';$('#byPh').setAttribute('aria-pressed','true');$('#byDir').setAttribute('aria-pressed','false');phTable()});
 $('#byDir').addEventListener('click',()=>{pBy='dir';$('#byDir').setAttribute('aria-pressed','true');$('#byPh').setAttribute('aria-pressed','false');phTable()});
 
@@ -276,16 +358,132 @@ function meta(){
  $('#dMeta').innerHTML=`<p><strong style="color:var(--ink)">Terakhir diperbarui:</strong> ${esc(META.updated||'–')}</p><p><strong style="color:var(--ink)">Film #1 harian:</strong> ${fmt(days)} hari, ${esc(first)} s.d. ${esc(last)}. Sumber: ${esc(META.sources?.daily||'Cinepoint')}.</p><p><strong style="color:var(--ink)">Daftar film dengan PH/sutradara:</strong> ${fmt(F.length)} film. Sumber: ${esc(META.sources?.films||'Wikipedia')}.</p><p><a href="https://cinepoint.com/pages/tbo">Cinepoint Top Box Office</a> · <a href="https://id.wikipedia.org/wiki/Daftar_film_Indonesia_tahun_2025">Wikipedia: Daftar film Indonesia</a></p>`;
 }
 
+function ipStats(){
+ const yr=$('#iYear').value,gen=$('#iGenre').value,pool=F.filter(f=>(yr==='all'||f.year===+yr)&&(gen==='all'||f.genre===gen));
+ const g={};pool.forEach(f=>{(g[f.ip]||(g[f.ip]=[])).push(f)});
+ return Object.entries(g).map(([k,v])=>({name:k,films:v,...stats(v)})).sort((a,c)=>c.med-a.med);
+}
+function ipTable(){
+ const L=ipStats();
+ $('#iTable').innerHTML=L.length?`<thead><tr><th>Asal cerita</th><th class="n">Film</th><th class="n">Median</th><th class="n">≥500 rb</th><th class="n">≥1 jt</th><th class="n">&lt;100 rb</th><th class="n">Total</th><th>Contoh terbesar</th></tr></thead><tbody>`+L.map(o=>{const top=[...o.films].sort((a,c)=>c.adm-a.adm).slice(0,3).map(f=>esc(f.title)).join(', ');return `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${jt(o.med)}</td><td class="n">${pct(o.p500)}</td><td class="n">${o.h1}</td><td class="n">${pct(o.flop)}</td><td class="n">${jt(o.total)}</td><td>${top}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="empty">Tidak ada film untuk saringan ini.</td></tr></tbody>';
+}
+$('#iYear').addEventListener('input',ipTable);$('#iGenre').addEventListener('input',ipTable);
+
+/* ---------- Model prediksi ---------- */
+const K=3,WIN={'Lebaran':2.6,'Natal–Tahun Baru':1.93,'Libur sekolah':1.54,'Idul Adha':1.61,'Reguler':1,'Ramadan':0.24},ELAST=0.35;
+const IPG=['Viral/kisah nyata','Sekuel/franchise','Novel/komik','Remake'];
+const FEAT=['Konstanta','Rekam jejak PH','Rekam jejak sutradara','Genre horor','Genre komedi','Genre lain (laga, animasi…)','Viral/kisah nyata','Sekuel/franchise','Novel/komik','Remake','Biopik/legenda/game'];
+let MODEL=null;
+const la=v=>Math.log(Math.max(v,1000));
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
+const names=s=>String(s||'').split(',').map(norm).filter(Boolean);
+function track(list,key,exclude){
+ const want=new Set(list.map(norm));if(!want.size)return{s:0,n:0,films:[]};
+ const films=F.filter(f=>f!==exclude&&f[key].some(x=>want.has(norm(x))));
+ const n=films.length,sum=films.reduce((a,f)=>a+la(f.adm),0);
+ return{s:n?(sum+K*MODEL.mu)/(n+K)-MODEL.mu:0,n,films};
+}
+function gGroup(g){return g==='Horor'?1:g==='Komedi'?2:g==='Drama'?0:3}
+function row(ph,dr,genre,ip){const gg=gGroup(genre);return[1,ph,dr,gg===1?1:0,gg===2?1:0,gg===3?1:0,...IPG.map(k=>ip===k?1:0),(ip==='Biopik'||ip==='Legenda/game')?1:0]}
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c]||1e-12;for(let r=0;r<n;r++){if(r===c)continue;const k=M[r][c]/d;for(let j=c;j<=n;j++)M[r][j]-=k*M[c][j]}}return M.map((r,i)=>r[n]/(r[i]||1e-12))}
+function fitModel(){
+ MODEL={mu:F.reduce((a,f)=>a+la(f.adm),0)/F.length};
+ const X=F.map(f=>row(track(f.ph,'ph',f).s,track(f.dirs,'dirs',f).s,f.genre,f.ip)),y=F.map(f=>la(f.adm)),p=X[0].length;
+ const A=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>X.reduce((s,x)=>s+x[i]*x[j],0)+(i===j?1e-6:0)));
+ const bv=Array.from({length:p},(_,i)=>X.reduce((s,x,k)=>s+x[i]*y[k],0));
+ MODEL.b=solve(A,bv);const fit=X.map(x=>x.reduce((s,v,i)=>s+v*MODEL.b[i],0));MODEL.pairs=fit.map((f,k)=>({f,r:y[k]-f})).sort((a,c)=>a.f-c.f);MODEL.res=MODEL.pairs.map(o=>o.r).sort((a,c)=>a-c);MODEL.fmax=MODEL.pairs[MODEL.pairs.length-1].f;MODEL.fmin=MODEL.pairs[0].f;
+ const ss=MODEL.res.reduce((s,v)=>s+v*v,0),sy=y.reduce((s,v)=>s+(v-MODEL.mu)**2,0);MODEL.r2=1-ss/sy;MODEL.n=F.length;
+ $('#oModel').textContent=`Model saat ini: ${MODEL.n} film, R² ${fmt(MODEL.r2,2)}. Koefisien (log penonton): `+FEAT.map((l,i)=>`${l} ${fmt(MODEL.b[i],2)}`).join(' · ')+'.';
+}
+function autoWin(ym){
+ const [y,m]=ym.split('-').map(Number);const special={2027:{2:'Ramadan',3:'Lebaran',5:'Idul Adha'},2028:{1:'Ramadan',2:'Lebaran',5:'Idul Adha'},2029:{1:'Ramadan',2:'Lebaran',4:'Idul Adha'}}[y]||{};
+ return special[m]||(m===12?'Natal–Tahun Baru':(m===6||m===7)?'Libur sekolah':'Reguler');
+}
+const Q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];
+let LAST=null;
+function predict(){
+ if(!MODEL)return;
+ const v=id=>$(id).value,num=id=>Math.max(0,parseFloat(v(id))||0);
+ const ph=names(v('#fPh')),dr=names(v('#fDir')),genre=v('#fGenre'),ip=v('#fIp');
+ const tp=track(ph,'ph',null),td=track(dr,'dirs',null),x=row(tp.s,td.s,genre,ip),b=MODEL.b;
+ const ym=v('#fMonth')||'2027-06',win=v('#fWin')==='auto'?autoWin(ym):v('#fWin'),adj=ELAST*Math.log(WIN[win]);
+ const raw=x.reduce((s,xi,i)=>s+xi*b[i],0),core=Math.min(MODEL.fmax,Math.max(MODEL.fmin,raw)),point=core+adj;
+ const near=[...MODEL.pairs].sort((a,c)=>Math.abs(a.f-core)-Math.abs(c.f-core)).slice(0,80),CAP=Math.max(...F.map(f=>f.adm))*1.1,dist=near.map(o=>Math.min(CAP,Math.exp(point+o.r))).sort((a,c)=>a-c);
+ const SM=seqModel(),prev=num('#fPrev'),isSeq=ip==='Sekuel/franchise';$('#seqBox').hidden=!isSeq;
+ let seqUsed=false,modelMed=Q(dist,.5);
+ if(isSeq&&prev>0&&SM){const same=+v('#fSame'),c=SM.b0+SM.b1*same;dist.length=0;SM.res.forEach(r=>dist.push(Math.min(CAP,prev*Math.exp(c+r))));dist.sort((a,c2)=>a-c2);seqUsed={same,mult:Math.exp(c)};}
+ const budget=num('#fBudget'),npa=num('#fNpa'),real=+v('#fReal'),pre=(num('#fOtt')+num('#fSpon')+num('#fTv')+num('#fIntl'))*real;
+ const need=npa>0?Math.max(0,(budget-pre)*1e9/npa):Infinity,P=t=>dist.filter(a=>a>=t).length/dist.length;
+ const p10=Q(dist,.1),p50=Q(dist,.5),p90=Q(dist,.9);
+ $('#oHead').textContent=`Perkiraan penonton${v('#fTitle').trim()?' — '+v('#fTitle').trim():''} (median)`;
+ $('#oMed').textContent=jt(p50);
+ $('#oRange').textContent=`Kisaran 80%: ${jt(p10)} – ${jt(p90)}${p90>=CAP?' (dibatasi rekor pasar)':''}. ${seqUsed?'Dihitung dari film sebelumnya × rasio sekuel historis.':'Periode tayang dihitung sebagai '+win+'.'}`;
+ const pr=[[`Balik modal (≥${need===0?'0':jt(need)})`,need===0?1:P(need),true],['≥500 ribu',P(5e5)],['≥1 juta',P(1e6)],['<100 ribu',1-P(1e5)]];
+ $('#oProb').innerHTML=pr.map(([l,p,hi])=>`<div class="r"><span>${l}</span><div class="bar ${hi?'hi':''}" style="width:${p*100}%"></div><span class="v">${pct(p)}</span></div>`).join('');
+ const rec=a=>budget>0?(a*npa/1e9+pre)/budget:NaN;
+ $('#oMoney').innerHTML=budget>0?`<p><strong>Pendapatan bersih ke produser ÷ budget</strong> (tiket + pra-jual ${fmt(pre,1)} M setelah status ${pct(real)}): skenario bawah ${fmt(rec(p10),2)}x · tengah ${fmt(rec(p50),2)}x · atas ${fmt(rec(p90),2)}x. Pra-jual saja menutup ${pct(pre/budget)} budget.</p>`:'';
+ // titik awal = median ÷ semua pengali, supaya perkalian faktor di tabel sama dengan median di atas
+ const parts=[['Film orisinal drama, PH & sutradara tanpa data',p50/Math.exp(point-b[0]),'abs'],[`Rekam jejak PH${tp.n?` (${tp.n} film)`:' (tidak ada di data)'}`,Math.exp(b[1]*tp.s)],[`Rekam jejak sutradara${td.n?` (${td.n} film)`:' (tidak ada di data)'}`,Math.exp(b[2]*td.s)],[`Genre: ${genre}`,Math.exp(x.slice(3,6).reduce((s,xi,i)=>s+xi*b[3+i],0))],[`Asal cerita: ${ip}`,Math.exp(x.slice(6).reduce((s,xi,i)=>s+xi*b[6+i],0))],[`Periode tayang: ${win}`,Math.exp(adj)]];
+ if(seqUsed){parts.length=0;parts.push([`Penonton film sebelumnya`,prev,'abs'],[`Rasio sekuel historis (tim inti ${seqUsed.same?'sama':'diganti'})`,seqUsed.mult]);}
+ const lm=Math.max(...parts.slice(1).map(p=>Math.abs(Math.log(p[1]))),0.1);
+ $('#oFac').innerHTML=parts.map(([l,m,abs],i)=>i===0?`<div class="r"><span>${esc(l)}</span><div></div><span class="v">${jt(m)}</span></div>`:`<div class="r"><span>${esc(l)}</span><div class="bar ${m<1?'neg':'hi'}" style="width:${Math.abs(Math.log(m))/lm*100}%"></div><span class="v">×${fmt(m,m<10?2:1)}</span></div>`).join('');
+ const warn=[];if(raw>MODEL.fmax)warn.push(`gabungan faktor melampaui film mana pun di data, jadi prediksi dibatasi pada profil film terkuat yang pernah ada (faktor di atas dikalikan ×${fmt(Math.exp(MODEL.fmax-raw),2)})`);if(ph.length&&!tp.n)warn.push('nama PH tidak ditemukan di data (cek ejaan atau pilih dari daftar)');if(dr.length&&!td.n)warn.push('nama sutradara tidak ditemukan di data');
+ if(isSeq&&!(prev>0))warn.push('isi penonton film sebelumnya agar prediksi memakai pola sekuel historis');
+ if(seqUsed)warn.push(`prediksi memakai metode sekuel (penonton film sebelumnya × rasio historis); model umum tanpa data film sebelumnya memberi median ${jt(modelMed)}`);
+ $('#oConf').textContent=(warn.length?'Perhatian: '+warn.join('; ')+'. ':'')+`Dasar data: ${MODEL.n} film nasional 2023–2025.`;
+ // pembanding
+ const pw=new Set(ph),dw=new Set(dr);
+ const C=F.map(f=>({f,s:(f.ph.some(p=>pw.has(norm(p)))?3:0)+(f.dirs.some(d=>dw.has(norm(d)))?2:0)+(f.genre===genre?1:0)+(f.ip===ip?1:0)})).filter(o=>o.s>=2).sort((a,c)=>c.s-a.s||c.f.adm-a.f.adm).slice(0,8);
+ $('#oComp').innerHTML=C.length?`<thead><tr><th>Film</th><th>Tahun</th><th>PH</th><th>Sutradara</th><th>Genre</th><th>Asal cerita</th><th class="n">Penonton</th></tr></thead><tbody>`+C.map(({f})=>`<tr><td>${esc(f.title)}</td><td>${f.year}</td><td>${esc(f.ph.join(', '))}</td><td>${esc(f.dirs.join(', '))}</td><td>${esc(f.genre)}</td><td>${esc(f.ip)}</td><td class="n">${fmt(f.adm)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">Belum ada film yang cukup mirip di data.</td></tr></tbody>';
+ LAST={name:v('#fTitle').trim()||'Proyek baru',budget,pre,p50,p90,npa,ym,inv:num('#fInv')};
+ try{const o={};PF.forEach(id=>o[id]=$(id).value);localStorage.setItem('filmpred',JSON.stringify(o))}catch(e){}
+}
+const PF=['#fTitle','#fPh','#fDir','#fGenre','#fIp','#fPrev','#fSame','#fBudget','#fNpa','#fOtt','#fSpon','#fTv','#fIntl','#fReal','#fMonth','#fWin','#fInv'];
+function predSetup(){
+ const phs=[...new Set(F.flatMap(f=>f.ph))].sort(),drs=[...new Set(F.flatMap(f=>f.dirs))].sort();
+ const dl=(id,arr)=>{const d=document.createElement('datalist');d.id=id;arr.forEach(n=>{const o=document.createElement('option');o.value=n;d.appendChild(o)});document.body.appendChild(d)};
+ dl('phList',phs);dl('dirList',drs);
+ try{const o=JSON.parse(localStorage.getItem('filmpred')||'null');if(o)PF.forEach(id=>{if(o[id]!=null)$(id).value=o[id]})}catch(e){}
+ PF.forEach(id=>$(id).addEventListener('input',predict));predict();
+}
+$('#pf').addEventListener('submit',e=>e.preventDefault());
+$('#toSim').addEventListener('click',()=>{
+ if(!LAST)return;
+ const [y,m]=LAST.ym.split('-').map(Number),now=new Date(),rel=Math.max(1,(y-now.getFullYear())*12+(m-1-now.getMonth()));
+ const film={name:LAST.name,budget:+LAST.budget.toFixed(2),alloc:+(LAST.inv||Math.min(LAST.budget*.2,2)).toFixed(2),presale:+(LAST.pre/0.9).toFixed(2),p50:Math.round(LAST.p50/1000),p90:Math.round(LAST.p90/1000),npa:Math.round(LAST.npa),rel};
+ try{let S=JSON.parse(localStorage.getItem('filmsim27')||'null');
+  if(!S||!S.g||!Array.isArray(S.films))S={g:{r:12,pref:10,share:50,lagTh:3,lagNt:6,real:90,sm:15,adj:0,call:'awal',cross:true},films:[]};
+  S.films=S.films.filter(f=>f.name!==film.name);S.films.push(film);localStorage.setItem('filmsim27',JSON.stringify(S));
+  $('#simMsg').innerHTML=`“${esc(film.name)}” ditambahkan ke simulator (P50 ${fmt(film.p50)} rb, P90 ${fmt(film.p90)} rb, tayang ${rel} bulan lagi). <a href="${location.pathname.includes('/cinema')?'/cinema/simulasi/':'simulasi/'}">Buka simulator →</a>`;
+ }catch(e){$('#simMsg').textContent='Browser ini tidak mengizinkan penyimpanan lokal, jadi film tidak bisa dikirim ke simulator. Salin angka P50 dan P90 secara manual.'}
+});
+
+/* ---------- Sekuel ---------- */
+function seqModel(){
+ const n=SEQ.length;if(n<5)return null;const y=SEQ.map(o=>Math.log(o.ratio)),x=SEQ.map(o=>o.same);
+ const mx=x.reduce((a,v)=>a+v,0)/n,my=y.reduce((a,v)=>a+v,0)/n,sxx=x.reduce((a,v)=>a+(v-mx)**2,0),sxy=x.reduce((a,v,i)=>a+(v-mx)*(y[i]-my),0);
+ const b1=sxx?sxy/sxx:0,b0=my-b1*mx;return{b0,b1,res:y.map((v,i)=>v-b0-b1*x[i])};
+}
+function seqTable(){
+ if(!SEQ.length){$('#sqLede').textContent='Data sekuel belum tersedia.';return}
+ const r=SEQ.map(o=>o.ratio).sort((a,c)=>a-c),n=r.length,med=Q(r,.5),below=r.filter(v=>v<1).length,b30=r.filter(v=>v<0.3).length,up=r.filter(v=>v>1).length;
+ const ms=v=>Q(SEQ.filter(o=>o.same===v).map(o=>o.ratio).sort((a,c)=>a-c),.5);
+ $('#sqLede').textContent=`${n} pasangan film Indonesia. ${below} dari ${n} sekuel (${pct(below/n)}) meraih penonton lebih sedikit dari film pertamanya; median sekuel mendapat ${pct(med)} penonton film pertama. ${b30} sekuel (${pct(b30/n)}) jatuh di bawah 30%, dan ${up} (${pct(up/n)}) justru naik. Bila pemain utama/sutradara inti tetap: median ${pct(ms(1))}; bila diganti: ${pct(ms(0))}. Data condong ke film pertama yang sukses, jadi kenyataan untuk sekuel film kecil kemungkinan lebih buruk.`;
+ const L=[...SEQ].sort((a,c)=>a.ratio-c.ratio),mxr=Math.max(...L.map(o=>o.ratio));
+ $('#sqTable').innerHTML=`<thead><tr><th>Film pertama</th><th>Sekuel</th><th class="n">Penonton film 1</th><th class="n">Penonton sekuel</th><th class="n">Rasio</th><th>Jarak</th><th>Tim inti sama</th></tr></thead><tbody>`+L.map(o=>`<tr><td>${esc(o.first)} (${o.y1})</td><td>${esc(o.second)} (${o.y2})</td><td class="n">${fmt(o.a1)}</td><td class="n">${fmt(o.a2)}</td><td class="n" style="${o.ratio<0.3?'color:var(--red);font-weight:600':''}">${pct(o.ratio)}</td><td>${o.y2-o.y1} th</td><td>${o.same?'Ya':'Tidak'}</td></tr>`).join('')+'</tbody>';
+}
+
 function setup(){
  const years=[...new Set(D.map(r=>r.y))];
  const opts=(el,all)=>{$(el).innerHTML=(all?'<option value="all">Semua tahun</option>':'')+years.slice().reverse().map(y=>`<option value="${y}">${y}</option>`).join('')};
  opts('#sYear',true);opts('#tYear',true);$('#tYear').value=String(years[years.length-1]);
- [...new Set(F.map(f=>f.genre))].sort().forEach(gn=>{const o=document.createElement('option');o.value=gn;o.textContent=gn;$('#pGenre').appendChild(o)});
+ const addOpts=(el,arr)=>arr.forEach(gn=>{const o=document.createElement('option');o.value=gn;o.textContent=gn;$(el).appendChild(o)});
+ const gens=[...new Set(F.map(f=>f.genre))].sort();addOpts('#pGenre',gens);addOpts('#iGenre',gens);addOpts('#pIp',[...new Set(F.map(f=>f.ip))].sort());
  $('#sYear').addEventListener('input',season);$('#tYear').addEventListener('input',topFilms);$('#tNat').addEventListener('input',topFilms);$('#mMode').addEventListener('input',drawMonthly);
 }
 
 const ro=new ResizeObserver(drawMonthly);ro.observe($('#monthly'));
-load().then(x=>{prep(x);setup();kpis();drawMonthly();season();topFilms();phTable();oos();calc();meta()})
+load().then(x=>{prep(x);setup();kpis();drawMonthly();season();topFilms();phTable();oos();ipTable();seqTable();fitModel();predSetup();calc();meta()})
  .catch(err=>{$('#lede').textContent='Data belum bisa dimuat ('+err.message+'). Coba muat ulang halaman.'});
 }
 </script>
