@@ -70,6 +70,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
 .rows .bar.neg{background:var(--grey)}
 .rows.fac .r{grid-template-columns:minmax(0,14rem) minmax(0,1fr) 4.5rem}
 .rows.hol .r{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 4.5rem}
+.ib{display:inline-block;height:8px;background:var(--ink);margin-left:8px;vertical-align:middle}.ib.hi{background:var(--red)}#hCtl label.off{opacity:.45}
 #oProb .r{grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4rem;font-size:15px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:900px){.pred{grid-template-columns:minmax(0,1fr)}}
@@ -110,18 +111,16 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
       <div><h3 style="margin:0 0 6px">Per hari</h3><div class="rows" id="sDow"></div><p class="note" id="sNote"></p></div>
     </div>
     <h3 style="margin:28px 0 6px">Tanggal merah di hari kerja</h3>
-    <p class="note" id="hLede">Hari libur nasional dan cuti bersama (SKB 3 Menteri) yang jatuh Senin–Jumat dibanding hari kerja biasa dan akhir pekan, memakai indeks yang sama.</p>
-    <div class="two">
-      <div><h4 style="margin:0 0 6px">Indeks rata-rata per jenis hari</h4><div class="rows hol" id="hType"></div></div>
-      <div><p class="note" id="hNote" style="margin-top:26px"></p></div>
+    <p class="note" id="hLede">Hari libur nasional dan cuti bersama (SKB 3 Menteri) yang jatuh Senin–Jumat. Indeks sama dengan di atas: admisi film #1 ÷ rata-rata tahunannya.</p>
+    <div class="note" id="hNote"></div>
+    <div class="ctl" id="hCtl">
+      <label>Tampilan<select id="hView"><option value="month">Per bulan</option><option value="day">Per hari tanggal merah</option><option value="kind">Ringkasan per jenis hari</option><option value="bucket">Ringkasan per jumlah tanggal merah sebulan</option></select></label>
+      <label>Tanggal merah hari kerja (sebulan)<select id="hCount"><option value="all">Semua</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3 atau lebih</option></select></label>
+      <label>Lebaran<select id="hLeb"><option value="inc">Sertakan</option><option value="exc">Kecualikan</option><option value="only">Hanya Lebaran</option></select></label>
+      <label>Urutkan<select id="hSort"><option value="time">Waktu terbaru</option><option value="idx">Indeks tertinggi</option><option value="n">Tanggal merah terbanyak</option><option value="adm">Penonton/hari tertinggi</option></select></label>
     </div>
-    <h4 style="margin:22px 0 6px">Per bulan: apakah bulan dengan lebih banyak tanggal merah di hari kerja lebih ramai?</h4>
-    <div class="two">
-      <div><div class="rows hol" id="hBucket"></div></div>
-      <div><p class="note" id="hMonthNote" style="margin-top:0"></p></div>
-    </div>
-    <div class="scroll" style="margin-top:10px"><table class="stack" id="hMonth"></table></div><p class="note" id="hMonthFoot"></p>
-    <details class="note" style="margin-top:14px"><summary style="cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center">Daftar tanggal merah di hari kerja dan film #1-nya</summary><div class="scroll"><table class="stack" id="hList"></table></div></details>
+    <div class="scroll"><table class="stack" id="hTable"></table></div>
+    <p class="note" id="hFoot"></p>
   </div>
 </section>
 
@@ -332,8 +331,10 @@ function season(){
 }
 
 /* ---------- Tanggal merah di hari kerja ---------- */
-// Indeks = admisi film #1 hari itu ÷ rata-rata tahunannya (sama dengan bagian Per bulan/Per hari).
+// Satu tabel; dropdown memilih tampilan (bulan/hari/ringkasan) dan saringan.
+// Indeks = admisi film #1 ÷ rata-rata tahunannya (sama dengan Per bulan/Per hari).
 const HDOW=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const HKIND={wk:'Hari kerja biasa',mid:'Tanggal merah Selasa–Kamis',bridge:'Tanggal merah Senin/Jumat (long weekend)',leb:'Libur & cuti Lebaran (hari kerja)',we:'Sabtu–Minggu'};
 function dayKind(r){
  const h=HOL.get(r.date);
  if(r.dow>=5)return 'we';
@@ -341,35 +342,69 @@ function dayKind(r){
  if(/idul fitri/i.test(h.name))return 'leb';
  return (r.dow===0||r.dow===4)?'bridge':'mid';
 }
-function holidays(){
- if(!HOL.size){$('#hLede').textContent='Data tanggal merah belum tersedia.';['#hType','#hBucket','#hMonth','#hList'].forEach(id=>$(id).innerHTML='');return}
- const yr=$('#sYear').value,all=D.filter(r=>yr==='all'||r.y===+yr);
- const base={};const acc={};all.forEach(r=>{(acc[r.y]||(acc[r.y]=[])).push(r.adm)});for(const k in acc)base[k]=acc[k].reduce((a,v)=>a+v,0)/acc[k].length;
- const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
- const K={wk:'Hari kerja biasa',bridge:'Tanggal merah Senin/Jumat (long weekend)',mid:'Tanggal merah Selasa–Kamis',leb:'Libur & cuti Lebaran (hari kerja)',we:'Sabtu–Minggu'};
- const g={};all.forEach(r=>{const k=dayKind(r);(g[k]||(g[k]=[])).push(r.adm/base[r.y])});
- const order=['wk','mid','bridge','leb','we'],vals=order.map(k=>mean(g[k]||[])),mx=Math.max(...vals.filter(isFinite),1);
- $('#hType').innerHTML=order.map((k,i)=>`<div class="r"><span>${K[k]} <small style="color:var(--grey)">(${(g[k]||[]).length} hari)</small></span><div class="bar ${k!=='wk'&&k!=='we'?'hi':''}" style="width:${isFinite(vals[i])?vals[i]/mx*100:0}%"></div><span class="v">${isFinite(vals[i])?fmt(vals[i],2):'–'}</span></div>`).join('');
- const wk=vals[0],nl=mean([...(g.bridge||[]),...(g.mid||[])]);
- $('#hNote').textContent=isFinite(wk)&&isFinite(nl)?`Tanggal merah di hari kerja (selain Lebaran) rata-rata ${fmt(nl/wk,1)}x hari kerja biasa: ${fmt(vals[2]/wk,1)}x bila menyambung akhir pekan, ${fmt(vals[1]/wk,1)}x bila di tengah minggu. Sabtu–Minggu ${fmt(vals[4]/wk,1)}x. Lebaran ${fmt(vals[3]/wk,1)}x, tetapi dipengaruhi film besar yang sengaja dirilis saat Lebaran.`:'';
- // per bulan: jumlah tanggal merah di hari kerja (dari kalender SKB) vs indeks penonton bulan itu
- const M={};all.forEach(r=>{const k=r.date.slice(0,7);(M[k]||(M[k]={k,y:r.y,m:r.m,idx:[],adm:[]})).idx.push(r.adm/base[r.y]);M[k].adm.push(r.adm)});
- HOL.forEach((h,d)=>{const o=M[d.slice(0,7)];if(!o)return;const dw=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;if(dw<5){(o.hd||(o.hd=[])).push(`${+d.slice(8)} ${h.name.replace('Cuti bersama ','cuti ')}`);if(/idul fitri/i.test(h.name))o.leb=true}});
- const ML=Object.values(M).filter(o=>o.idx.length>=10).map(o=>({...o,n:(o.hd||[]).length,mi:mean(o.idx),ma:mean(o.adm)})).sort((a,c)=>a.k<c.k?-1:1);
- const nonL=ML.filter(o=>!o.leb),B=[['Tanpa tanggal merah di hari kerja',o=>o.n===0],['1 tanggal merah',o=>o.n===1],['2 tanggal merah',o=>o.n===2],['3 atau lebih',o=>o.n>=3]];
- const bv=B.map(([l,f])=>{const g2=nonL.filter(f);return{l,n:g2.length,v:mean(g2.map(o=>o.mi))}}),lb=ML.filter(o=>o.leb);bv.push({l:'Bulan Lebaran',n:lb.length,v:mean(lb.map(o=>o.mi)),leb:1});
- const bmx=Math.max(...bv.map(o=>o.v).filter(isFinite),1);
- $('#hBucket').innerHTML=bv.map(o=>`<div class="r"><span>${o.l} <small style="color:var(--grey)">(${o.n} bulan)</small></span><div class="bar ${o.leb?'neg':(o.l.startsWith('Tanpa')?'':'hi')}" style="width:${isFinite(o.v)?o.v/bmx*100:0}%"></div><span class="v">${isFinite(o.v)?fmt(o.v,2):'–'}</span></div>`).join('');
- // bulan kalender yang sama di tahun berbeda: menghapus efek musim (Desember ramai, Oktober sepi)
- let sxy=0,sxx=0,pairs=0;for(let m=0;m<12;m++){const g2=nonL.filter(o=>o.m===m);if(g2.length<2)continue;const mx2=mean(g2.map(o=>o.n)),my=mean(g2.map(o=>o.mi));g2.forEach(o=>{sxy+=(o.n-mx2)*(o.mi-my);sxx+=(o.n-mx2)**2});pairs+=g2.length}
- const slope=sxx>0?sxy/sxx:NaN,avgMi=mean(nonL.map(o=>o.mi)),b0=bv[0].v,b3=bv[3].v;
- $('#hMonthNote').innerHTML=(isFinite(b0)&&isFinite(b3)?`<p>Bulan tanpa tanggal merah di hari kerja rata-rata berindeks <strong>${fmt(b0,2)}</strong>; bulan dengan 3 atau lebih <strong>${fmt(b3,2)}</strong> (${b3>=b0?'+':'−'}${fmt(Math.abs(b3/b0-1)*100,0)}%). Perbandingan ini masih tercampur musim: Desember dan masa libur sekolah memang ramai.</p>`:'')+
-  (isFinite(slope)&&yr==='all'?`<p><strong>Bulan yang sama di tahun berbeda</strong> (mis. Mei 2024 vs Mei 2025, ${pairs} bulan, tanpa bulan Lebaran): setiap tambahan 1 tanggal merah di hari kerja dikaitkan dengan indeks bulan ${slope>=0?'naik':'turun'} ${fmt(Math.abs(slope),2)} poin, sekitar ${fmt(Math.abs(slope)/avgMi*100,0)}% dari bulan rata-rata. Cara ini menghapus efek musim, tetapi sampelnya kecil dan faktor lain sering lebih kuat: film yang sedang tayang dan bulan Ramadan (penonton turun tajam, mis. Februari 2026 walau ada libur Imlek).</p>`:yr!=='all'?'<p>Pilih "Semua tahun" untuk membandingkan bulan yang sama antar tahun.</p>':'');
- $('#hMonth').innerHTML=`<thead><tr><th>Bulan</th><th class="n">Tanggal merah hari kerja</th><th>Tanggal</th><th class="n">Indeks bulan</th><th class="n">Film #1 rata-rata/hari</th></tr></thead><tbody>`+[...ML].reverse().map(o=>`<tr><td>${MON[o.m]} ${o.y}${o.leb?' <span class="tag">Lebaran</span>':''}</td><td class="n" style="${o.n>=3?'color:var(--red);font-weight:700':''}">${o.n}</td><td>${o.hd?esc(o.hd.join(', ')):'–'}</td><td class="n">${fmt(o.mi,2)}</td><td class="n">${jt(o.ma)}</td></tr>`).join('')+'</tbody>';
- $('#hMonthFoot').textContent=`Indeks bulan = rata-rata admisi harian film #1 di bulan itu ÷ rata-rata tahunannya. Bulan dengan data kurang dari 10 hari tidak dihitung. Data harian sampai ${D[D.length-1].date}.`;
- const list=all.filter(r=>dayKind(r)!=='wk'&&dayKind(r)!=='we').sort((a,c)=>a.date<c.date?1:-1);
- $('#hList').innerHTML=list.length?`<thead><tr><th>Tanggal</th><th>Hari</th><th>Tanggal merah</th><th>Film #1</th><th class="n">Admisi film #1</th><th class="n">Indeks</th></tr></thead><tbody>`+list.map(r=>{const h=HOL.get(r.date);return `<tr><td>${r.date}</td><td>${HDOW[r.dow]}</td><td>${esc(h.name)}${h.type==='cuti'?' <span class="tag">cuti</span>':''}</td><td>${esc(r.title)}</td><td class="n">${fmt(r.adm)}</td><td class="n">${fmt(r.adm/base[r.y],2)}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="empty">Tidak ada tanggal merah di hari kerja untuk saringan ini.</td></tr></tbody>';
+const hMean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+const ib=(v,mx)=>isFinite(v)?`${fmt(v,2)}<span class="ib ${v>=1?'hi':''}" style="width:${Math.round(Math.min(1,v/mx)*60)}px"></span>`:'–';
+// film pendorong sebulan: judul dengan total admisi #1 terbesar, terpisah nasional & asing
+function drivers(rows){
+ const g={};rows.forEach(r=>{const o=g[r.title]||(g[r.title]={t:r.title,nat:r.nat,adm:0,d:0});o.adm+=r.adm;o.d++});
+ const top=n=>Object.values(g).filter(o=>o.nat===n).sort((a,c)=>c.adm-a.adm)[0];
+ const f=o=>o?`${esc(o.t)} <small style="color:var(--grey)">(${o.d} hari)</small>`:'–';
+ return{nat:f(top(1)),int:f(top(0))};
 }
+function holData(){
+ const yr=$('#sYear').value,all=D.filter(r=>yr==='all'||r.y===+yr);
+ const base={},acc={};all.forEach(r=>{(acc[r.y]||(acc[r.y]=[])).push(r.adm)});for(const k in acc)base[k]=hMean(acc[k]);
+ const M={};all.forEach(r=>{const k=r.date.slice(0,7);(M[k]||(M[k]={k,y:r.y,m:r.m,rows:[]})).rows.push(r)});
+ HOL.forEach((h,d)=>{const o=M[d.slice(0,7)];if(!o)return;const dw=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;if(dw<5){(o.hd||(o.hd=[])).push(`${+d.slice(8)} ${h.name.replace('Cuti bersama ','cuti ')}`);if(/idul fitri/i.test(h.name))o.leb=true}});
+ const months=Object.values(M).filter(o=>o.rows.length>=10).map(o=>({...o,n:(o.hd||[]).length,mi:hMean(o.rows.map(r=>r.adm/base[r.y])),ma:hMean(o.rows.map(r=>r.adm))}));
+ return{yr,all,base,months};
+}
+function holidays(){
+ if(!HOL.size){$('#hLede').textContent='Data tanggal merah belum tersedia.';$('#hTable').innerHTML='';return}
+ const {yr,all,base,months}=holData(),view=$('#hView').value,cnt=$('#hCount').value,leb=$('#hLeb').value,sort=$('#hSort').value;
+ // ringkasan temuan (selalu tampil)
+ const kv={};all.forEach(r=>{const k=dayKind(r);(kv[k]||(kv[k]=[])).push(r.adm/base[r.y])});
+ const wk=hMean(kv.wk||[]),nl=hMean([...(kv.bridge||[]),...(kv.mid||[])]),we=hMean(kv.we||[]);
+ const nonL=months.filter(o=>!o.leb);let sxy=0,sxx=0,np=0;
+ for(let m=0;m<12;m++){const g2=nonL.filter(o=>o.m===m);if(g2.length<2)continue;const mx=hMean(g2.map(o=>o.n)),my=hMean(g2.map(o=>o.mi));g2.forEach(o=>{sxy+=(o.n-mx)*(o.mi-my);sxx+=(o.n-mx)**2});np+=g2.length}
+ const slope=sxx>0?sxy/sxx:NaN,avgMi=hMean(nonL.map(o=>o.mi));
+ $('#hNote').innerHTML=(isFinite(wk)&&isFinite(nl)?`<p><strong>Per hari:</strong> tanggal merah di hari kerja (selain Lebaran) rata-rata ${fmt(nl/wk,1)}x hari kerja biasa; Sabtu–Minggu ${fmt(we/wk,1)}x.</p>`:'')+
+  (isFinite(slope)&&yr==='all'?`<p><strong>Per bulan:</strong> membandingkan bulan yang sama di tahun berbeda (${np} bulan, tanpa Lebaran), setiap tambahan 1 tanggal merah di hari kerja dikaitkan dengan indeks bulan ${slope>=0?'naik':'turun'} ${fmt(Math.abs(slope),2)} (≈${fmt(Math.abs(slope)/avgMi*100,0)}%). Film yang tayang dan Ramadan sering lebih menentukan — lihat kolom film pendorong.</p>`:'');
+ // kontrol yang relevan per tampilan
+ const use={month:['hCount','hLeb','hSort'],day:['hLeb','hSort'],kind:[],bucket:['hLeb']}[view];
+ ['hCount','hLeb','hSort'].forEach(id=>{const on=use.includes(id);$('#'+id).disabled=!on;$('#'+id).parentElement.classList.toggle('off',!on)});
+ const lebOk=o=>leb==='inc'||(leb==='exc'?!o:!!o);
+ let html='',foot='';
+ if(view==='month'){
+  let L=months.filter(o=>lebOk(o.leb)&&(cnt==='all'||(cnt==='3'?o.n>=3:o.n===+cnt)));
+  const key={time:o=>o.k,idx:o=>o.mi,n:o=>o.n*1e3+o.mi,adm:o=>o.ma}[sort];L.sort((a,c)=>key(a)<key(c)?1:-1);
+  const mx=Math.max(...L.map(o=>o.mi),1);
+  html=`<thead><tr><th>Bulan</th><th class="n">Tgl merah hari kerja</th><th>Tanggal merah</th><th class="n">Indeks bulan</th><th class="n">Film #1/hari</th><th>Pendorong nasional</th><th>Pendorong internasional</th></tr></thead><tbody>`+
+   L.map(o=>{const dv=drivers(o.rows);return `<tr><td style="white-space:nowrap">${MON[o.m]} ${o.y}${o.leb?' <span class="tag">Lebaran</span>':''}</td><td class="n" style="${o.n>=3?'color:var(--red);font-weight:700':''}">${o.n}</td><td>${o.hd?esc(o.hd.join(', ')):'–'}</td><td class="n">${ib(o.mi,mx)}</td><td class="n">${jt(o.ma)}</td><td>${dv.nat}</td><td>${dv.int}</td></tr>`}).join('')+'</tbody>';
+  foot=`${L.length} bulan. Pendorong = film dengan total admisi terbesar saat menjadi #1 di bulan itu (jumlah hari #1 dalam kurung). Bulan dengan data kurang dari 10 hari tidak dihitung.`;
+ }else if(view==='day'){
+  let L=all.filter(r=>{const k=dayKind(r);return(k==='mid'||k==='bridge'||k==='leb')&&lebOk(k==='leb')});
+  const key={time:r=>r.date,idx:r=>r.adm/base[r.y],n:r=>r.date,adm:r=>r.adm}[sort];L.sort((a,c)=>key(a)<key(c)?1:-1);
+  const mx=Math.max(...L.map(r=>r.adm/base[r.y]),1);
+  html=`<thead><tr><th>Tanggal</th><th>Hari</th><th>Tanggal merah</th><th>Film #1</th><th class="n">Admisi</th><th class="n">Indeks</th></tr></thead><tbody>`+
+   L.map(r=>{const h=HOL.get(r.date);return `<tr><td style="white-space:nowrap">${r.date}</td><td>${HDOW[r.dow]}</td><td>${esc(h.name)}${h.type==='cuti'?' <span class="tag">cuti</span>':''}</td><td>${esc(r.title)}${r.nat===null?'':`<span class="tag ${r.nat?'nat':''}">${r.nat?'Nasional':'Asing'}</span>`}</td><td class="n">${fmt(r.adm)}</td><td class="n">${ib(r.adm/base[r.y],mx)}</td></tr>`}).join('')+'</tbody>';
+  foot=`${L.length} tanggal merah di hari kerja yang ada datanya. Urutan "tanggal merah terbanyak" sama dengan urutan waktu pada tampilan ini.`;
+ }else if(view==='kind'){
+  const order=['wk','mid','bridge','leb','we'],v=order.map(k=>hMean(kv[k]||[])),mx=Math.max(...v.filter(isFinite),1);
+  html=`<thead><tr><th>Jenis hari</th><th class="n">Jumlah hari</th><th class="n">Indeks rata-rata</th><th class="n">× hari kerja biasa</th></tr></thead><tbody>`+
+   order.map((k,i)=>`<tr><td>${HKIND[k]}</td><td class="n">${(kv[k]||[]).length}</td><td class="n">${ib(v[i],mx)}</td><td class="n">${isFinite(v[i])?fmt(v[i]/wk,1)+'x':'–'}</td></tr>`).join('')+'</tbody>';
+  foot='Lebaran dipisah karena bertepatan dengan rilis film terbesar tahun itu.';
+ }else{
+  const B=[['0',o=>o.n===0],['1',o=>o.n===1],['2',o=>o.n===2],['3 atau lebih',o=>o.n>=3]],src=months.filter(o=>lebOk(o.leb));
+  const rows=B.map(([l,f])=>{const g2=src.filter(f);return{l,g2,v:hMean(g2.map(o=>o.mi))}}),mx=Math.max(...rows.map(o=>o.v).filter(isFinite),1);
+  html=`<thead><tr><th>Tanggal merah hari kerja dalam sebulan</th><th class="n">Jumlah bulan</th><th class="n">Indeks bulan rata-rata</th><th>Bulan terramai</th></tr></thead><tbody>`+
+   rows.map(o=>`<tr><td>${o.l}</td><td class="n">${o.g2.length}</td><td class="n">${ib(o.v,mx)}</td><td>${[...o.g2].sort((a,c)=>c.mi-a.mi).slice(0,3).map(m=>`${MON[m.m]} ${m.y} (${fmt(m.mi,2)})`).join(', ')||'–'}</td></tr>`).join('')+'</tbody>';
+  foot='Perbandingan ini masih tercampur musim (Desember dan libur sekolah memang ramai); lihat ringkasan "Per bulan" di atas untuk perbandingan bulan yang sama antar tahun.';
+ }
+ $('#hTable').innerHTML=html||'<tbody><tr><td class="empty">Tidak ada data untuk saringan ini.</td></tr></tbody>';
+ $('#hFoot').textContent=foot+` Data harian sampai ${D[D.length-1].date}.`;
+}
+['#hView','#hCount','#hLeb','#hSort'].forEach(id=>$(id).addEventListener('input',holidays));
 
 function topFilms(){
  const yr=$('#tYear').value,nat=$('#tNat').value,g={};
