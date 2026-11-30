@@ -1,0 +1,55 @@
+name: cinema-update
+
+# Tambah hari-hari baru film #1 harian (Cinepoint) ke cinema/data/ lalu push ke branch default.
+# Push memicu deploy Vercel. Hanya menyentuh cinema/data/.
+on:
+  schedule:
+    - cron: '13 3 * * 1' # Senin 03:13 UTC = 10:13 WIB
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Uji saja: scrape dan tampilkan hasil, jangan ubah file / commit'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cinema-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Playwright dipasang hanya di dalam job; package.json root tidak diubah.
+      - name: Install Playwright Chromium
+        run: |
+          npm i --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Update data
+        run: node cinema/scripts/update-daily.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Commit & push jika data berubah
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git add cinema/data
+          if git diff --cached --quiet; then
+            echo "Tidak ada data baru."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "cinema: update data $(TZ=Asia/Jakarta date +%F)"
+          git push origin HEAD:${{ github.event.repository.default_branch }}

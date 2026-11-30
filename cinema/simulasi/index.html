@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Simulasi Portofolio Film 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugas, seperti meja grafis koran — angka dulu, lalu apa artinya.
+   IDEA: papan jadwal rilis (timetable) — slate film sebagai jadwal, hasil sebagai angka besar.
+   PICTURE: histogram hasil 5.000 simulasi dengan garis "balik modal" dan "impas nilai kini".
+   COLOUR and TYPE: putih, hitam, merah sinyal #e4002b, satu abu; Archivo lebar 112 wt 800 + Archivo.
+   LAYOUT: tepi kiri tegas, angka besar menggantung di kolom kiri, garis tebal di atas tiap bagian. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--red:light-dark(#e4002b,#ff4258);--grey:light-dark(#6d6d6d,#9a9a9a);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+.rule{border-top:6px solid var(--ink);padding-top:14px}
+h1{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+h2{font-variation-settings:"wdth" 112;font-weight:800;font-size:24px;line-height:1.1;margin:0 0 6px}
+.lede{color:var(--grey);max-width:68ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);margin-top:26px}
+.kpis{display:grid;gap:0}
+.kpi{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:10px 0;align-items:baseline}
+.kpi b{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(32px,4vw,46px);line-height:1;text-align:right;white-space:nowrap}
+.kpi b.alert{color:var(--red)}
+.kpi span{font-size:14px;color:var(--grey)}.kpi span strong{color:var(--ink);font-weight:600;display:block;font-size:15px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figcap{font-size:13px;color:var(--grey);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--grey);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--grey);border-bottom:2px solid var(--ink);padding:8px 8px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.edit input{width:100%;min-width:5.5rem;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px;text-align:right}
+.edit input.t{text-align:left;min-width:12rem}
+.edit td.warn input{border-color:var(--red);color:var(--red)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.flag{color:var(--red);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.x{min-height:40px;padding:0 10px;border-width:1px;border-color:var(--line);color:var(--grey)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px;margin-top:14px}
+.field label{display:block;font-weight:600;font-size:15px}
+.field small{display:block;color:var(--grey);font-size:13px;line-height:1.4;margin-bottom:6px}
+.field input,.field select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px;min-height:44px}
+.chk{display:flex;gap:10px;align-items:flex-start}.chk input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
+.msg{margin-top:10px;font-size:14px}
+.notes{columns:2 320px;column-gap:40px;color:var(--ink);font-size:15px}
+.notes p{margin:0 0 12px;break-inside:avoid}
+.sample{font-size:13px;color:var(--grey)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpi{grid-template-columns:minmax(0,7.5rem) minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:height .25s,y .25s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+  <div class="rule">
+    <h1 id="headline">Menghitung peluang rugi slate film 2027</h1>
+    <p class="lede" id="sublede">5.000 simulasi jumlah penonton per film, waterfall pengembalian investor, dan nilai waktu uang: dana keluar sekarang, film tayang sekitar 12 bulan kemudian, uang kembali beberapa bulan setelahnya.</p>
+  </div>
+  <div class="top">
+    <div class="kpis" id="kpis"></div>
+    <div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Distribusi pengembalian (x modal)</span><span><i style="background:var(--grey)"></i>Balik modal nominal (1,0x)</span><span><i style="background:var(--red)"></i>Impas nilai kini</span></div>
+      <div class="fig" id="histBox"><svg id="hist" role="img" aria-label="Histogram pengembalian portofolio"></svg></div>
+      <div class="figcap" id="histCap"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Slate film</h2>
+    <p class="lede">Angka dalam Rp miliar (Rp M) dan ribu penonton. P50 = penonton yang 50% kemungkinan terlampaui; P90 = skenario bagus (hanya 10% kemungkinan terlampaui). Batas per film: 30% dari total investasi Anda.</p>
+    <div class="btns">
+      <button class="pri" id="preA">Slate seimbang (5 film)</button>
+      <button id="preB">Terkonsentrasi (2 film besar)</button>
+      <button id="add">Tambah film</button>
+    </div>
+    <div class="scroll"><table class="edit" id="slate"></table></div>
+    <div class="msg" id="slateMsg"></div>
+    <p class="sample">Slate contoh dengan asumsi ilustratif, bukan film nyata. Ganti dengan proposal yang Anda terima.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Hasil per film</h2>
+    <p class="lede">Dihitung untuk tiap film secara berdiri sendiri. "Impas nilai kini" = penonton yang dibutuhkan agar uang yang kembali, setelah didiskonto, sama dengan modal yang Anda setor.</p>
+    <div class="scroll" style="margin-top:12px"><table class="stack" id="perfilm"></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Arus kas portofolio per bulan</h2>
+    <p class="lede" id="cfLede">Rata-rata 5.000 simulasi. Bulan 0 = saat dana disetor.</p>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--grey)"></i>Dana keluar</span><span><i style="background:var(--ink)"></i>Dana masuk</span><span><i style="background:var(--red)"></i>Saldo kumulatif</span></div>
+    <div class="fig" style="min-height:300px"><svg id="cf" role="img" aria-label="Arus kas bulanan"></svg></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Asumsi</h2>
+    <div class="grid2" id="assump"></div>
+    <div class="btns"><button id="reset">Kembalikan asumsi awal</button></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Cara model bekerja</h2>
+    <div class="notes">
+      <p><strong>Penonton.</strong> Tiap film diundi dari distribusi lognormal yang dikalibrasi dari P50 dan P90 Anda, sehingga ada ekor panjang: kebanyakan film biasa, sedikit yang meledak. Satu faktor pasar bersama membuat film-film dalam satu tahun bisa sama-sama naik atau turun.</p>
+      <p><strong>Pendapatan.</strong> Penonton × Rp bersih per penonton (setelah pajak tontonan, bagian bioskop 50% dan fee distribusi), ditambah pra-jual (OTT, TV, sponsor, internasional) yang sudah dikontrak × tingkat realisasi.</p>
+      <p><strong>Waterfall.</strong> Investor menerima seluruh pendapatan sampai modal + imbal hasil prioritas kembali; sisanya dibagi sesuai porsi laba investor. Porsi Anda di tiap film = investasi Anda ÷ budget film. Dengan cross-collateralization, pendapatan semua film digabung dulu sebelum laba dibagi.</p>
+      <p><strong>Nilai waktu uang.</strong> Dana disetor di bulan 0 (atau bertahap), film tayang di bulan yang Anda isi, uang bioskop masuk beberapa bulan setelah tayang, pra-jual setelahnya. Semua arus kas didiskonto dengan tingkat diskonto tahunan; IRR dihitung dari arus kas bulanan.</p>
+      <p><strong>Kalibrasi.</strong> Dari data Cinepoint 2024–2025: hanya 28% film nasional yang sempat #1 harian tembus 1 juta penonton; median horor yang sempat #1 sekitar 400 ribu. Untuk film rata-rata P50 jauh lebih rendah. Gunakan P50 yang konservatif.</p>
+      <p><strong>Batasan.</strong> Model tidak menghitung risiko film tidak selesai, keterlambatan pembayaran, pajak investor, atau biaya P&A tambahan. Ini alat bantu negosiasi, bukan nasihat keuangan.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const N=5000;
+const fmt=(v,d=0)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>fmt(v*100,0)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const G0={r:12,pref:10,share:50,lagTh:3,lagNt:6,real:90,sm:15,adj:0,call:'awal',cross:true};
+const SLATE_A=[
+ {name:'Horor — rumah produksi A (Lebaran)',budget:10,alloc:2.5,presale:5,p50:500,p90:1800,npa:14450,rel:12},
+ {name:'Horor — rumah produksi B',budget:8,alloc:2,presale:3.5,p50:350,p90:1300,npa:14450,rel:11},
+ {name:'Komedi — libur sekolah',budget:12,alloc:2.5,presale:6,p50:450,p90:1800,npa:14450,rel:14},
+ {name:'Drama keluarga',budget:9,alloc:1.5,presale:4.5,p50:250,p90:1000,npa:14450,rel:13},
+ {name:'Animasi lokal',budget:17.75,alloc:1.5,presale:8.55,p50:250,p90:900,npa:14175,rel:15}];
+const SLATE_B=[
+ {name:'Film besar Lebaran',budget:30,alloc:5,presale:14,p50:800,p90:2800,npa:14450,rel:12},
+ {name:'Animasi lokal',budget:17.75,alloc:5,presale:8.55,p50:250,p90:900,npa:14175,rel:15}];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S;
+try{S=JSON.parse(localStorage.getItem('filmsim27'))}catch(e){}
+if(!S||!S.g||!S.films)S={g:clone(G0),films:clone(SLATE_A)};
+const save=()=>{try{localStorage.setItem('filmsim27',JSON.stringify(S))}catch(e){}};
+
+const AS=[
+ ['r','Tingkat diskonto (% per tahun)','Imbal hasil alternatif atau target minimum Anda, mis. deposito, obligasi, atau hurdle rate.'],
+ ['pref','Imbal hasil prioritas investor (%)','Dibayar ke investor bersama modal sebelum laba dibagi.'],
+ ['share','Porsi laba investor setelah prioritas (%)','Mis. 50 untuk pembagian 50:50 dengan produser.'],
+ ['lagTh','Uang bioskop masuk (bulan setelah tayang)','Settlement bioskop dan distributor biasanya 2–4 bulan.'],
+ ['lagNt','Uang pra-jual masuk (bulan setelah tayang)','OTT, TV, sponsor: sering dibayar saat materi diserahkan.'],
+ ['real','Realisasi pra-jual (%)','Berapa persen kontrak pra-jual yang benar-benar dibayar.'],
+ ['sm','Risiko pasar bersama (%)','Seberapa kuat semua film bergerak bersama (mis. pasar 2027 lesu).'],
+ ['adj','Koreksi penonton semua film (%)','Uji stres: −30 berarti P50 dan P90 semua film turun 30%.']];
+
+function renderAssump(){
+ $('#assump').innerHTML=AS.map(([k,l,h])=>`<div class="field"><label for="g_${k}">${l}</label><small>${h}</small><input id="g_${k}" type="number" step="any" inputmode="decimal" value="${S.g[k]}"></div>`).join('')+
+ `<div class="field"><label for="g_call">Jadwal setor dana</label><small>Bertahap = 40% bulan 0, 40% bulan 4, 20% bulan 8.</small><select id="g_call"><option value="awal">Sekaligus di bulan 0</option><option value="bertahap">Bertahap per tahap produksi</option></select></div>`+
+ `<div class="field"><label class="chk" for="g_cross"><input id="g_cross" type="checkbox"><span>Cross-collateralization</span></label><small>Keuntungan film yang sukses menutup kerugian film lain sebelum laba dibagi ke produser.</small></div>`;
+ $('#g_call').value=S.g.call;$('#g_cross').checked=!!S.g.cross;
+ AS.forEach(([k])=>$('#g_'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.g[k]=v;go()}}));
+ $('#g_call').addEventListener('change',e=>{S.g.call=e.target.value;go()});
+ $('#g_cross').addEventListener('change',e=>{S.g.cross=e.target.checked;go()});
+}
+
+const COLS=[['name','Film','t'],['budget','Budget film'],['alloc','Investasi Anda'],['presale','Pra-jual dikontrak'],['p50','P50 penonton (rb)'],['p90','P90 penonton (rb)'],['npa','Rp bersih / penonton'],['rel','Bulan tayang']];
+function renderSlate(){
+ const tot=S.films.reduce((a,f)=>a+(+f.alloc||0),0);
+ $('#slate').innerHTML=`<thead><tr>${COLS.map(c=>`<th class="${c[2]?'':'n'}">${c[1]}</th>`).join('')}<th class="n">% portofolio</th><th></th></tr></thead><tbody>`+
+ S.films.map((f,i)=>{const share=tot?f.alloc/tot:0;return `<tr>${COLS.map(([k,,t])=>`<td class="${k==='alloc'&&share>0.3?'warn':''}"><input class="${t||''}" data-i="${i}" data-k="${k}" ${t?'type="text"':'type="number" step="any" inputmode="decimal"'} value="${esc(f[k])}" aria-label="${COLS.find(c=>c[0]===k)[1]} ${esc(f.name)}"></td>`).join('')}<td class="n ${share>0.3?'flag':''}" id="sh${i}">${pct(share)}</td><td><button class="x" data-del="${i}" aria-label="Hapus ${esc(f.name)}">Hapus</button></td></tr>`}).join('')+`</tbody>`;
+}
+$('#slate').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const f=S.films[+t.dataset.i];if(t.dataset.k==='name')f.name=t.value;else{const v=parseFloat(t.value);if(!isFinite(v))return;f[t.dataset.k]=v}
+ const tot=S.films.reduce((a,f)=>a+(+f.alloc||0),0);S.films.forEach((f,i)=>{const sh=tot?f.alloc/tot:0,c=$('#sh'+i);if(c){c.textContent=pct(sh);c.classList.toggle('flag',sh>0.3)}const inp=document.querySelector(`input[data-i="${i}"][data-k="alloc"]`);if(inp)inp.parentElement.classList.toggle('warn',sh>0.3)});go(true)});
+$('#slate').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;S.films.splice(+d,1);renderSlate();go()});
+$('#add').addEventListener('click',()=>{S.films.push({name:'Film baru',budget:10,alloc:1,presale:4,p50:300,p90:1100,npa:14450,rel:12});renderSlate();go()});
+$('#preA').addEventListener('click',()=>{S.films=clone(SLATE_A);renderSlate();go()});
+$('#preB').addEventListener('click',()=>{S.films=clone(SLATE_B);renderSlate();go()});
+$('#reset').addEventListener('click',()=>{S.g=clone(G0);renderAssump();go()});
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+function waterfall(ev,cap,share,out){ev.sort((a,b)=>a[0]-b[0]);let cum=0,paid=0,tot=0;for(const[t,a]of ev){cum+=a;const P=Math.min(cum,cap)+Math.max(0,cum-cap)*share;out[t]+=P-paid;tot+=P-paid;paid=P}return tot}
+function irr(cf){const f=m=>{let s=0,d=1;for(let t=0;t<cf.length;t++){s+=cf[t]*d;d/=1+m}return s};let lo=-0.3,hi=0.4;if(f(lo)<0)return -1;if(f(hi)>0)return hi*12;for(let k=0;k<50;k++){const m=(lo+hi)/2;f(m)>0?lo=m:hi=m}return Math.pow(1+(lo+hi)/2,12)-1}
+const q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.floor(p*(a.length-1))))];
+
+function model(){
+ const g=S.g,films=S.films.filter(f=>f.alloc>0&&f.budget>0&&f.p50>0&&f.npa>0);
+ if(!films.length)return null;
+ const rm=Math.pow(1+g.r/100,1/12)-1,sm=Math.max(0,g.sm/100),adj=Math.max(0.05,1+g.adj/100),pref=g.pref/100,share=g.share/100;
+ const sched=g.call==='bertahap'?[[0,.4],[4,.4],[8,.2]]:[[0,1]];
+ const P=films.map(f=>{const s=Math.max(0.05,Math.log(Math.max(f.p90,f.p50*1.01)/f.p50)/1.2816);const rel=Math.max(0,Math.round(f.rel));
+  return{f,stake:Math.min(1,f.alloc/f.budget),si:Math.sqrt(Math.max(s*s-sm*sm,0.0025)),nt:f.presale*g.real/100,tTh:rel+Math.max(0,Math.round(g.lagTh)),tNt:rel+Math.max(0,Math.round(g.lagNt)),p50:f.p50*1000*adj}});
+ const H=Math.max(9,...P.map(p=>Math.max(p.tTh,p.tNt)))+1;
+ const df=Array.from({length:H},(_,t)=>Math.pow(1+rm,-t));
+ const inv=new Float64Array(H);P.forEach(p=>sched.forEach(([m,w])=>inv[m]+=p.f.alloc*w));
+ const Tin=P.reduce((a,p)=>a+p.f.alloc,0),pvIn=inv.reduce((a,v,t)=>a+v*df[t],0);
+ const filmPvIn=P.map(p=>sched.reduce((a,[m,w])=>a+p.f.alloc*w*df[m],0));
+ const r=rng(20270101),moic=new Float64Array(N),npv=new Float64Array(N),ir=new Float64Array(N);
+ const meanOut=new Float64Array(H),fOk=P.map(()=>0),fNpv=P.map(()=>0),fRec=P.map(()=>[]);
+ let sumOut=0,sumPvOut=0;
+ for(let i=0;i<N;i++){
+  const zm=gauss(r),out=new Float64Array(H),pool=[];
+  P.forEach((p,j)=>{const adm=p.p50*Math.exp(sm*zm+p.si*gauss(r));const th=adm*p.f.npa/1e9;
+   const ev=[[p.tTh,p.stake*th],[p.tNt,p.stake*p.nt]];
+   const fo=new Float64Array(H);const tot=waterfall(ev.map(e=>e.slice()),p.f.alloc*(1+pref),share,fo);
+   let pv=0;for(let t=0;t<H;t++)pv+=fo[t]*df[t];
+   if(tot>=p.f.alloc-1e-9)fOk[j]++;if(pv>=filmPvIn[j])fNpv[j]++;fRec[j].push(tot/p.f.alloc);
+   if(g.cross)pool.push(...ev);else for(let t=0;t<H;t++)out[t]+=fo[t]});
+  if(g.cross)waterfall(pool,Tin*(1+pref),share,out);
+  let o=0,pv=0;const cf=new Array(H);for(let t=0;t<H;t++){o+=out[t];pv+=out[t]*df[t];meanOut[t]+=out[t]/N;cf[t]=out[t]-inv[t]}
+  sumOut+=o;sumPvOut+=pv;moic[i]=o/Tin;npv[i]=pv-pvIn;ir[i]=irr(cf)}
+ const k=sumOut>0?sumPvOut/sumOut:df[H-1];
+ // impas per film (berdiri sendiri, deterministik)
+ const be=P.map((p,j)=>{const nom=Math.max(0,(p.f.budget-p.nt)/p.f.npa*1e9);
+  const pvAt=adm=>{const fo=new Float64Array(H);waterfall([[p.tTh,p.stake*adm*p.f.npa/1e9],[p.tNt,p.stake*p.nt]],p.f.alloc*(1+pref),share,fo);let s=0;for(let t=0;t<H;t++)s+=fo[t]*df[t];return s-filmPvIn[j]};
+  let lo=0,hi=5e7,pvb;if(pvAt(0)>=0)pvb=0;else if(pvAt(hi)<0)pvb=Infinity;else{for(let it=0;it<60;it++){const m=(lo+hi)/2;pvAt(m)>=0?hi=m:lo=m}pvb=hi}
+  return{nom,pvb}});
+ const sorted=a=>Float64Array.from(a).sort();
+ return{P,H,Tin,pvIn,inv,meanOut,moic,npv,ir,ms:sorted(moic),is:sorted(ir),ns:sorted(npv),hurdle:pvIn/(Tin*k),fOk,fNpv,fRec:fRec.map(a=>a.sort((x,y)=>x-y)),be,g};
+}
+
+function kpis(R){
+ const loss=R.moic.reduce((a,v)=>a+(v<1),0)/N,lossPv=R.npv.reduce((a,v)=>a+(v<0),0)/N;
+ const eNpv=R.npv.reduce((a,v)=>a+v,0)/N,eMoic=R.moic.reduce((a,v)=>a+v,0)/N;
+ const big=R.moic.reduce((a,v)=>a+(v<0.5),0)/N;
+ $('#headline').textContent=`Peluang rugi ${pct(loss)} secara nominal, ${pct(lossPv)} setelah nilai waktu uang`;
+ $('#sublede').textContent=`Total investasi Rp ${fmt(R.Tin,2)} M di ${R.P.length} film, tingkat diskonto ${fmt(R.g.r,1)}% per tahun. ${R.g.cross?'Dengan':'Tanpa'} cross-collateralization. 5.000 simulasi.`;
+ const rows=[
+  [pct(loss),'Peluang rugi nominal','Uang kembali kurang dari yang disetor',loss>0.35],
+  [pct(lossPv),'Peluang rugi nilai kini','Hasil lebih buruk dari menaruh uang di alternatif '+fmt(R.g.r,1)+'%',lossPv>0.4],
+  [fmt(q(R.ms,.5),2)+'x','Median pengembalian',`Kisaran P10–P90: ${fmt(q(R.ms,.1),2)}x – ${fmt(q(R.ms,.9),2)}x · rata-rata ${fmt(eMoic,2)}x`,false],
+  [(q(R.is,.5)*100<=-99?'−100':fmt(q(R.is,.5)*100,0))+'%','Median IRR per tahun',`P10 ${fmt(Math.max(-1,q(R.is,.1))*100,0)}% · P90 ${fmt(q(R.is,.9)*100,0)}%`,q(R.is,.5)*100<R.g.r],
+  ['Rp '+fmt(eNpv,2),'NPV harapan (Rp M)',`Kasus buruk 5%: modal kembali ${fmt(q(R.ms,.05),2)}x · peluang kehilangan >50% modal ${pct(big)}`,eNpv<0]];
+ $('#kpis').innerHTML=rows.map(([v,l,h,a])=>`<div class="kpi"><b class="${a?'alert':''}">${esc(v)}</b><span><strong>${esc(l)}</strong>${esc(h)}</span></div>`).join('');
+ $('#histCap').textContent=`Uang Anda terkunci sampai bulan ${R.H-1}. Agar impas secara nilai kini, portofolio perlu mengembalikan sekitar ${fmt(R.hurdle,2)}x modal, bukan 1,0x.`;
+}
+
+let hR=null;
+function drawHist(){const s=$('#hist'),R=hR;if(!R)return;const W=s.clientWidth,H=s.clientHeight,small=W<520;
+ const max=3,bw=0.1,nb=max/bw+1,c=new Array(nb).fill(0);for(const v of R.moic)c[Math.min(nb-1,Math.floor(v/bw))]++;
+ const top=Math.max(...c),L=small?8:40,B=34,T=12,pw=W-L-8,ph=H-B-T,x=v=>L+v/(max+bw)*pw,y=n=>T+ph-n/top*ph;
+ let g='';c.forEach((n,i)=>{const x0=x(i*bw)+1,w=Math.max(1,pw/nb-2);g+=`<rect class="bar" x="${x0}" y="${y(n)}" width="${w}" height="${T+ph-y(n)}" fill="${i*bw<1?'var(--grey)':'var(--ink)'}" opacity="${i*bw<1?0.55:1}"/>`});
+ const ticks=small?[0,1,2,3]:[0,0.5,1,1.5,2,2.5,3];
+ g+=ticks.map(v=>`<text x="${x(v)}" y="${H-12}" font-size="12" text-anchor="middle" fill="var(--grey)">${v===3?'≥3x':fmt(v,1)+'x'}</text>`).join('');
+ g+=`<line x1="${L}" x2="${W-8}" y1="${T+ph}" y2="${T+ph}" stroke="var(--ink)"/>`;
+ const line=(v,col,lab,dy)=>{const X=x(v);return `<line x1="${X}" x2="${X}" y1="${T}" y2="${T+ph}" stroke="${col}" stroke-width="2" stroke-dasharray="${col==='var(--red)'?'':'4 3'}"/><text x="${X+6}" y="${T+14+dy}" font-size="12" font-weight="600" fill="${col}">${lab}</text>`};
+ g+=line(1,'var(--grey)','1,0x',0);g+=line(Math.min(R.hurdle,max),'var(--red)',fmt(R.hurdle,2)+'x',18);
+ if(!small)g+=`<text x="${L-6}" y="${T+10}" font-size="12" text-anchor="end" fill="var(--grey)">${fmt(top/N*100,0)}%</text>`;
+ s.innerHTML=g}
+new ResizeObserver(drawHist).observe($('#hist'));
+
+function drawCf(){const s=$('#cf'),R=hR;if(!R)return;const W=s.clientWidth,H=s.clientHeight,small=W<520;
+ const n=R.H,inf=Array.from(R.meanOut),out=Array.from(R.inv);let c=0;const cum=inf.map((v,t)=>c+=v-out[t]);
+ const hi=Math.max(...inf,...cum,0.01),lo=Math.min(-Math.max(...out),...cum);const L=small?34:52,B=30,T=10,pw=W-L-8,ph=H-B-T;
+ const y=v=>T+(hi-v)/(hi-lo)*ph,bw=pw/n,x=t=>L+t*bw;let g='';
+ const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/3)));[...new Set([Math.ceil(lo/step)*step,0,Math.floor(hi/step)*step])].forEach(v=>{g+=`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--ink)':'var(--line)'}"/><text x="${L-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--grey)">${fmt(v,step<1?1:0)}</text>`});
+ for(let t=0;t<n;t++){const w=Math.max(1,bw-3);if(out[t]>0)g+=`<rect x="${x(t)+1}" y="${y(0)}" width="${w}" height="${y(-out[t])-y(0)}" fill="var(--grey)" opacity=".6"/>`;if(inf[t]>0)g+=`<rect x="${x(t)+1}" y="${y(inf[t])}" width="${w}" height="${y(0)-y(inf[t])}" fill="var(--ink)"/>`;
+  if(t%(small?6:3)===0)g+=`<text x="${x(t)+bw/2}" y="${H-10}" font-size="12" text-anchor="middle" fill="var(--grey)">${small?t:'bln '+t}</text>`}
+ g+=`<polyline fill="none" stroke="var(--red)" stroke-width="2.5" points="${cum.map((v,t)=>`${x(t)+bw/2},${y(v)}`).join(' ')}"/>`;
+ s.innerHTML=g;
+ const be=cum.findIndex(v=>v>=0);$('#cfLede').textContent=`Rata-rata 5.000 simulasi, Rp M. Bulan 0 = saat dana disetor. ${be>=0?`Rata-rata saldo kembali positif di bulan ${be}.`:`Rata-rata saldo tidak kembali positif.`} Titik terdalam: Rp ${fmt(Math.min(...cum),2)} M.`}
+new ResizeObserver(drawCf).observe($('#cf'));
+
+function perFilm(R){
+ const k=v=>v===Infinity?'tidak tercapai':fmt(Math.round(v/1000))+' rb';
+ $('#perfilm').innerHTML=`<thead><tr><th>Film</th><th class="n">Porsi portofolio</th><th class="n">Porsi budget film</th><th class="n">Impas nominal</th><th class="n">Impas nilai kini</th><th class="n">P50 penonton</th><th class="n">Peluang balik modal</th><th class="n">Peluang NPV ≥ 0</th><th class="n">Median kembali</th></tr></thead><tbody>`+
+ R.P.map((p,j)=>{const sh=p.f.alloc/R.Tin;return `<tr><td>${esc(p.f.name)}</td><td class="n ${sh>0.3?'flag':''}">${pct(sh)}</td><td class="n">${pct(p.stake)}</td><td class="n">${k(R.be[j].nom)}</td><td class="n">${k(R.be[j].pvb)}</td><td class="n">${fmt(Math.round(p.p50/1000))} rb</td><td class="n">${pct(R.fOk[j]/N)}</td><td class="n">${pct(R.fNpv[j]/N)}</td><td class="n">${fmt(q(R.fRec[j],.5),2)}x</td></tr>`}).join('')+`</tbody>`;
+}
+
+function slateMsg(){const tot=S.films.reduce((a,f)=>a+(+f.alloc||0),0);const over=S.films.filter(f=>tot&&f.alloc/tot>0.3);const bad=S.films.filter(f=>f.alloc>f.budget);
+ let m=`Total investasi Anda: <strong>Rp ${fmt(tot,2)} M</strong>. `;
+ if(over.length)m+=`<span class="flag">${over.length} film melebihi batas 30% portofolio: ${over.map(f=>esc(f.name)).join(', ')}.</span> `;
+ if(bad.length)m+=`<span class="flag">Investasi melebihi budget film di: ${bad.map(f=>esc(f.name)).join(', ')}.</span>`;
+ if(!over.length&&!bad.length)m+='Semua film di bawah batas 30%.';
+ $('#slateMsg').innerHTML=m}
+
+let timer;
+function go(soft){save();slateMsg();clearTimeout(timer);timer=setTimeout(()=>{const R=model();if(!R){$('#kpis').innerHTML='<p>Tambahkan minimal satu film dengan investasi, budget dan P50 lebih dari nol.</p>';return}hR=R;kpis(R);perFilm(R);drawHist();drawCf()},soft?250:0)}
+renderAssump();renderSlate();go();
+}
+</script>
+</body>
+</html>

@@ -45,7 +45,14 @@
     { "source": "/series", "destination": "/series.html" },
     { "source": "/biz", "destination": "/kalkulator-bisnis.html" },
     { "source": "/akun", "destination": "/akun.html" },
-    { "source": "/klaim-admin", "destination": "/klaim-admin.html" }
+    { "source": "/klaim-admin", "destination": "/klaim-admin.html" },
+    { "source": "/cinema", "destination": "/cinema/index.html" },
+    { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" }
+  ],
+  "headers": [
+    { "source": "/cinema/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/cinema", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/cinema/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ],
   "redirects": [
     { "source": "/liga-trekkr", "destination": "https://liga.trekkr.online", "permanent": false },
