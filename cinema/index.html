@@ -71,6 +71,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
 .rows.fac .r{grid-template-columns:minmax(0,14rem) minmax(0,1fr) 4.5rem}
 .rows.hol .r{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 4.5rem}
 .ib{display:inline-block;height:8px;background:var(--ink);margin-left:8px;vertical-align:middle}.ib.hi{background:var(--red)}#hCtl label.off{opacity:.45}
+.sum{margin:16px 0 0;padding:12px 16px;border-left:4px solid var(--red);background:var(--soft);max-width:88ch;font-size:15px}.sum>strong{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.sum ul{margin:6px 0 0;padding-left:18px}.sum li{margin:4px 0}.sum:empty{display:none}
 #oProb .r{grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4rem;font-size:15px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:900px){.pred{grid-template-columns:minmax(0,1fr)}}
@@ -89,6 +90,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h1 id="h1">Box office Indonesia</h1>
     <p class="lede" id="lede">Memuat data…</p>
+    <div class="sum" id="sumPasar"></div>
   </div>
   <div class="top">
     <div id="kpis"></div>
@@ -105,6 +107,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h2>Kapan penonton datang</h2>
     <p class="lede">Indeks = rata-rata admisi harian film #1 pada bulan atau hari itu dibagi rata-rata tahunannya. 1,0 = normal. Dihitung ulang dari data harian setiap kali data diperbarui.</p>
+    <div class="sum" id="sumMusim"></div>
     <div class="ctl"><label>Tahun<select id="sYear"></select></label></div>
     <div class="two">
       <div><h3 style="margin:0 0 6px">Per bulan</h3><div class="rows" id="sMonth"></div></div>
@@ -128,6 +131,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h2>Film yang pernah jadi #1</h2>
     <p class="lede">Total penonton yang tercatat pada hari terakhir film menjadi #1, jadi angka ini batas bawah dari total akhirnya.</p>
+    <div class="sum" id="sumTop"></div>
     <div class="ctl"><label>Tahun<select id="tYear"></select></label><label>Asal<select id="tNat"><option value="all">Semua</option><option value="1">Nasional</option><option value="0">Asing</option></select></label></div>
     <div class="scroll"><table class="stack" id="tTable"></table></div>
   </div>
@@ -137,6 +141,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h2>Rekam jejak rumah produksi dan sutradara</h2>
     <p class="lede">Semua angka dihitung dari daftar film di bawah: median, peluang tembus 500 ribu dan 1 juta, dan peluang di bawah 100 ribu. Ubah saringan dan tabel menghitung ulang.</p>
+    <div class="sum" id="sumPh"></div>
     <div class="ctl">
       <span role="group" aria-label="Kelompok"><button id="byPh" aria-pressed="true">Rumah produksi</button> <button id="byDir" aria-pressed="false">Sutradara</button></span>
       <label>Tahun<select id="pYear"><option value="all">2023–2025</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option></select></label>
@@ -157,6 +162,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h2>Asal cerita: IP yang sudah dikenal vs orisinal</h2>
     <p class="lede">Film ditandai menurut asal ceritanya: viral atau kisah nyata (thread, TikTok, podcast, kasus nyata), sekuel atau franchise, novel atau komik, remake, biopik, legenda atau game, dan orisinal. Label disusun manual, jadi film kecil yang sebenarnya adaptasi bisa tercatat sebagai orisinal.</p>
+    <div class="sum" id="sumIp"></div>
     <div class="ctl"><label>Tahun<select id="iYear"><option value="all">2023–2025</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option></select></label><label>Genre<select id="iGenre"><option value="all">Semua</option></select></label></div>
     <div class="scroll"><table class="stack" id="iTable"></table></div>
     <h3 style="margin:28px 0 6px">Sekuel dibanding film pertamanya</h3>
@@ -169,6 +175,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h2>Prediksi penonton sebuah proyek film</h2>
     <p class="lede">Isi data proyek. Mesin membandingkannya dengan 262 film nasional 2023–2025 lalu memberi kisaran penonton, peluang balik modal, dan faktor yang paling berpengaruh. Model dilatih ulang di browser setiap kali data film berubah.</p>
+    <div class="sum" id="sumPred"></div>
     <div class="pred">
       <form id="pf" class="pform" autocomplete="off">
         <label class="full">Judul film<input id="fTitle" type="text" placeholder="mis. Proyek Horor 2027"></label>
@@ -232,6 +239,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
   <div class="rule">
     <h2>Hitung titik impas satu film</h2>
     <p class="lede">Berapa penonton yang dibutuhkan agar modal kembali, dan seberapa sering film dengan profil serupa mencapainya.</p>
+    <div class="sum" id="sumImpas"></div>
     <div class="calc">
       <div class="ctl" style="flex-direction:column;align-items:stretch">
         <label>Budget film (Rp miliar)<input id="cB" type="number" step="0.5" value="12"></label>
@@ -252,6 +260,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
 <section class="band" id="data">
   <div class="rule">
     <h2>Data dan pembaruan</h2>
+    <div class="sum" id="sumData"></div>
     <div class="two" style="margin-top:8px">
       <div id="dMeta" class="note"></div>
       <div class="note"><p><strong style="color:var(--ink)">Cara kerja.</strong> Halaman membaca file data mentah (film #1 harian dan daftar film dengan PH/sutradara) lalu menghitung semua angka, indeks, dan peringkat di browser. Setiap minggu tugas terjadwal menambahkan hari-hari baru dari Cinepoint ke file data, sehingga semua angka ikut berubah tanpa perlu mengedit halaman.</p><p><strong style="color:var(--ink)">Batasan.</strong> Cinepoint versi gratis hanya menampilkan film #1 per hari. Data PH dan sutradara dari Wikipedia mencakup 2023, Jan–Sep 2024, dan Jan–Jun 2025 (periode lain belum lengkap angkanya). Bukan nasihat keuangan.</p></div>
@@ -351,13 +360,19 @@ function drivers(rows){
  const f=o=>o?`${esc(o.t)} <small style="color:var(--grey)">(${o.d} hari)</small>`:'–';
  return{nat:f(top(1)),int:f(top(0))};
 }
-function holData(){
- const yr=$('#sYear').value,all=D.filter(r=>yr==='all'||r.y===+yr);
+function holData(yr=$('#sYear').value){
+ const all=D.filter(r=>yr==='all'||r.y===+yr);
  const base={},acc={};all.forEach(r=>{(acc[r.y]||(acc[r.y]=[])).push(r.adm)});for(const k in acc)base[k]=hMean(acc[k]);
  const M={};all.forEach(r=>{const k=r.date.slice(0,7);(M[k]||(M[k]={k,y:r.y,m:r.m,rows:[]})).rows.push(r)});
  HOL.forEach((h,d)=>{const o=M[d.slice(0,7)];if(!o)return;const dw=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;if(dw<5){(o.hd||(o.hd=[])).push(`${+d.slice(8)} ${h.name.replace('Cuti bersama ','cuti ')}`);if(/idul fitri/i.test(h.name))o.leb=true}});
  const months=Object.values(M).filter(o=>o.rows.length>=10).map(o=>({...o,n:(o.hd||[]).length,mi:hMean(o.rows.map(r=>r.adm/base[r.y])),ma:hMean(o.rows.map(r=>r.adm))}));
  return{yr,all,base,months};
+}
+// bulan yang sama antar tahun (tanpa Lebaran): kemiringan indeks bulan per tambahan 1 tanggal merah
+function holSlope(months){
+ const nonL=months.filter(o=>!o.leb);let sxy=0,sxx=0,np=0;
+ for(let m=0;m<12;m++){const g2=nonL.filter(o=>o.m===m);if(g2.length<2)continue;const mx=hMean(g2.map(o=>o.n)),my=hMean(g2.map(o=>o.mi));g2.forEach(o=>{sxy+=(o.n-mx)*(o.mi-my);sxx+=(o.n-mx)**2});np+=g2.length}
+ return{slope:sxx>0?sxy/sxx:NaN,np,avgMi:hMean(nonL.map(o=>o.mi))};
 }
 function holidays(){
  if(!HOL.size){$('#hLede').textContent='Data tanggal merah belum tersedia.';$('#hTable').innerHTML='';return}
@@ -365,9 +380,7 @@ function holidays(){
  // ringkasan temuan (selalu tampil)
  const kv={};all.forEach(r=>{const k=dayKind(r);(kv[k]||(kv[k]=[])).push(r.adm/base[r.y])});
  const wk=hMean(kv.wk||[]),nl=hMean([...(kv.bridge||[]),...(kv.mid||[])]),we=hMean(kv.we||[]);
- const nonL=months.filter(o=>!o.leb);let sxy=0,sxx=0,np=0;
- for(let m=0;m<12;m++){const g2=nonL.filter(o=>o.m===m);if(g2.length<2)continue;const mx=hMean(g2.map(o=>o.n)),my=hMean(g2.map(o=>o.mi));g2.forEach(o=>{sxy+=(o.n-mx)*(o.mi-my);sxx+=(o.n-mx)**2});np+=g2.length}
- const slope=sxx>0?sxy/sxx:NaN,avgMi=hMean(nonL.map(o=>o.mi));
+ const {slope,np,avgMi}=holSlope(months);
  $('#hNote').innerHTML=(isFinite(wk)&&isFinite(nl)?`<p><strong>Per hari:</strong> tanggal merah di hari kerja (selain Lebaran) rata-rata ${fmt(nl/wk,1)}x hari kerja biasa; Sabtu–Minggu ${fmt(we/wk,1)}x.</p>`:'')+
   (isFinite(slope)&&yr==='all'?`<p><strong>Per bulan:</strong> membandingkan bulan yang sama di tahun berbeda (${np} bulan, tanpa Lebaran), setiap tambahan 1 tanggal merah di hari kerja dikaitkan dengan indeks bulan ${slope>=0?'naik':'turun'} ${fmt(Math.abs(slope),2)} (≈${fmt(Math.abs(slope)/avgMi*100,0)}%). Film yang tayang dan Ramadan sering lebih menentukan — lihat kolom film pendorong.</p>`:'');
  // kontrol yang relevan per tampilan
@@ -444,10 +457,14 @@ function oos(){
 
 function calc(){
  const B=+$('#cB').value,P=+$('#cP').value,N=+$('#cN').value,G=$('#cG').value;
- if(!(B>0&&N>0)){$('#cOut').textContent='–';$('#cProb').textContent='Isi budget dan Rp per penonton.';return}
+ if(!(B>0&&N>0)){$('#sumImpas').innerHTML='';$('#cOut').textContent='–';$('#cProb').textContent='Isi budget dan Rp per penonton.';return}
  const need=Math.max(0,(B-Math.max(0,P))*1e9/N);
  const pool=G==='track'?trackGroups().hit:G==='all'?F:F.filter(f=>f.genre===G);
  const p=pool.filter(f=>f.adm>=need).length/pool.length;
+const tiers=[5,10,15,20].map(b=>{const n=b*1e9/N;return `Rp ${b} M ≈ ${jt(n)} (${pct(F.filter(f=>f.adm>=n).length/F.length)})`});
+ sumBox('#sumImpas',[`Isian sekarang: butuh <strong>${need===0?'0':jt(need)}</strong> penonton; ${need===0?'pra-jual sudah menutup budget.':`dicapai ${pct(p)} film pembanding.`}`,
+  `Tanpa pra-jual, penonton yang dibutuhkan per budget (dan porsi film nasional 2023–25 yang mencapainya): ${tiers.join(' · ')}.`,
+  `Setiap Rp 1 M pra-jual menurunkan ambang ≈${jt(1e9/N)} penonton.`]);
  $('#cOut').textContent=need===0?'0':fmt(Math.round(need/1000))+' rb';
  $('#cProb').innerHTML=need===0?'Pra-jual sudah menutup seluruh budget.':`<strong>${pct(p)}</strong> dari ${pool.length} film pembanding mencapai jumlah ini (median pembanding ${jt(med(pool.map(f=>f.adm)))}).`;
 }
@@ -501,6 +518,14 @@ function autoWin(ym){
 }
 const Q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];
 let LAST=null;
+function predSum(o){
+ const f=o.parts.slice(1).map(([l,m])=>({l,m})).filter(x=>isFinite(x.m)&&Math.abs(Math.log(x.m))>0.02),up=[...f].sort((a,c)=>c.m-a.m)[0],dn=[...f].sort((a,c)=>a.m-c.m)[0];
+ sumBox('#sumPred',[
+  `${o.title?`<em>${esc(o.title)}</em>`:'Proyek ini'}: perkiraan <strong>${jt(o.p50)}</strong> penonton, kisaran 80% ${jt(o.p10)} – ${jt(o.p90)}.`,
+  isFinite(o.need)&&o.budget>0?`Peluang balik modal <strong>${pct(o.need===0?1:o.P(o.need))}</strong> (butuh ${o.need===0?'0':jt(o.need)} penonton); peluang ≥1 juta ${pct(o.P(1e6))}.`:'Isi budget dan Rp per penonton untuk melihat peluang balik modal.',
+  o.seqUsed?`Dihitung dengan metode sekuel: film sebelumnya × rasio historis ${fmt(o.seqUsed.mult,2)}.`:[up&&up.m>1?`pendorong terbesar ${esc(up.l)} (×${fmt(up.m,2)})`:'',dn&&dn.m<1?`penahan terbesar ${esc(dn.l)} (×${fmt(dn.m,2)})`:''].filter(Boolean).join('; ').replace(/^./,c=>c.toUpperCase())+'.',
+  isFinite(o.exp)?`Untuk investor: rata-rata pengembalian ${fmt(o.exp,2)}x; skenario tengah ${fmt(o.mult(o.p50),2)}x.`:''].filter(t=>t&&t!=='.'),'Ringkasan hasil (ikut isian di bawah)');
+}
 function predict(){
  if(!MODEL)return;
  const v=id=>$(id).value,num=id=>Math.max(0,parseFloat(v(id))||0);
@@ -546,6 +571,7 @@ function predict(){
   const BE=[100,110,120],SH=[50,60,70];
   $('#oGrid').innerHTML=`<caption class="note" style="text-align:left;caption-side:top;padding-bottom:6px">Rata-rata pengembalian investor untuk tiap kombinasi (bahan negosiasi dengan PH)</caption><thead><tr><th>Titik BEP</th>${SH.map(x=>`<th class="n">Porsi ${x}%</th>`).join('')}</tr></thead><tbody>`+BE.map(bb=>`<tr><td>${bb}%</td>${SH.map(x=>{const cur=bb===Math.round(bep*100)&&x===Math.round(share*100);return `<td class="n"${cur?' style="font-weight:700"':''}>${fmt(exp(bb/100,x/100),2)}x</td>`}).join('')}</tr>`).join('')+'</tbody>';
  }else{$('#oInvProb').innerHTML='';$('#oInv').innerHTML='<p class="note">Isi budget dan investasi Anda untuk melihat hasil bagi investor.</p>';$('#oGrid').innerHTML='';}
+ predSum({title:v('#fTitle').trim(),p10,p50,p90,need,P,parts,seqUsed,inv,budget,mult,exp:inv>0&&budget>0?exp(bep,share):NaN});
  LAST={name:v('#fTitle').trim()||'Proyek baru',budget,pre,p50,p90,npa,ym,inv,bep:bep*100,share:share*100};
  try{const o={};PF.forEach(id=>o[id]=$(id).value);localStorage.setItem('filmpred',JSON.stringify(o))}catch(e){}
 }
@@ -639,8 +665,72 @@ function setup(){
  $('#sYear').addEventListener('input',()=>{season();holidays()});$('#tYear').addEventListener('input',topFilms);$('#tNat').addEventListener('input',topFilms);$('#mMode').addEventListener('input',drawMonthly);
 }
 
+/* ---------- Ringkasan per bagian ---------- */
+// Dihitung dari seluruh data (tidak ikut saringan), jadi berubah sendiri setiap data mingguan masuk.
+const sumBox=(id,items,title='Ringkasan')=>{const L=items.filter(Boolean);$(id).innerHTML=L.length?`<strong>${title}</strong><ul>${L.map(t=>`<li>${t}</li>`).join('')}</ul>`:''};
+const natTag=n=>n===1?' (nasional)':n===0?' (asing)':'';
+const tgl=d=>new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function summaries(){
+ const years=[...new Set(D.map(r=>r.y))],last=D[D.length-1],base={};
+ years.forEach(y=>{base[y]=hMean(D.filter(r=>r.y===y).map(r=>r.adm))});
+ const ix=r=>r.adm/base[r.y];
+ // Pasar
+ const ys=years.map(y=>{const a=D.filter(r=>r.y===y),k=a.filter(r=>r.nat!==null);return{y,n:a.length,sum:a.reduce((t,r)=>t+r.adm,0),nat:k.length?k.filter(r=>r.nat===1).length/k.length:NaN}});
+ const M=monthly(),pk=M.reduce((a,b)=>b.sum>a.sum?b:a),full=M.filter(m=>m.n>=25),lo=full.reduce((a,b)=>b.sum<a.sum?b:a);
+ const drv=k=>{const g={};D.filter(r=>r.date.startsWith(k)).forEach(r=>{g[r.title]=(g[r.title]||0)+r.adm});return Object.entries(g).sort((a,c)=>c[1]-a[1])[0]?.[0]||'–'};
+ const mlab=k=>`${MON[+k.slice(5)-1]} ${k.slice(0,4)}`;
+ sumBox('#sumPasar',[
+  `Rata-rata admisi film #1 per hari: ${ys.map(o=>`${o.y} <strong>${jt(o.sum/o.n)}</strong>`).join(' · ')}.${ys.some(o=>o.n<360&&o.y!==last.y)?` Dipakai rata-rata per hari karena data tidak lengkap di ${ys.filter(o=>o.n<360&&o.y!==last.y).map(o=>`${o.y} (${o.n} hari)`).join(', ')}; ${last.y} s.d. ${tgl(last.date)}.`:''}`,
+  `Porsi hari film nasional jadi #1: ${ys.map(o=>`${o.y} ${pct(o.nat)}`).join(' → ')}.`,
+  `Bulan terkuat ${mlab(pk.k)} (${jt(pk.sum)}, didorong <em>${esc(drv(pk.k))}</em>); terlemah ${mlab(lo.k)} (${jt(lo.sum)}).`]);
+ // Musim
+ const mi=Array.from({length:12},(_,m)=>hMean(D.filter(r=>r.m===m).map(ix))),di=Array.from({length:7},(_,d)=>hMean(D.filter(r=>r.dow===d).map(ix)));
+ const ord=mi.map((v,m)=>({m,v})).filter(o=>isFinite(o.v)).sort((a,c)=>c.v-a.v);
+ const wd=(di[0]+di[1]+di[2]+di[3])/4,we=(di[5]+di[6])/2;
+ const it=[`Sabtu–Minggu rata-rata <strong>${fmt(we/wd,1)}x</strong> hari Senin–Kamis; Jumat ${fmt(di[4]/wd,1)}x.`,
+  `Bulan paling ramai (semua tahun): ${ord.slice(0,3).map(o=>`${MON[o.m]} ${fmt(o.v,2)}`).join(', ')}. Paling sepi: ${ord.slice(-2).reverse().map(o=>`${MON[o.m]} ${fmt(o.v,2)}`).join(', ')}.`];
+ if(HOL.size){
+  const kv={};D.forEach(r=>{const k=dayKind(r);(kv[k]||(kv[k]=[])).push(ix(r))});
+  const wk=hMean(kv.wk||[]),nl=hMean([...(kv.bridge||[]),...(kv.mid||[])]),lb=hMean(kv.leb||[]);
+  it.push(`Tanggal merah di hari kerja rata-rata <strong>${fmt(nl/wk,1)}x</strong> hari kerja biasa (Lebaran ${fmt(lb/wk,1)}x), hampir setara akhir pekan.`);
+  const {slope,avgMi}=holSlope(holData('all').months);
+  if(isFinite(slope))it.push(`Tetapi untuk satu bulan penuh, tambahan 1 tanggal merah hanya ${slope>=0?'menaikkan':'menurunkan'} indeks bulan ≈${fmt(Math.abs(slope)/avgMi*100,0)}% (bulan yang sama antar tahun). Film yang sedang tayang jauh lebih menentukan.`);
+ }
+ sumBox('#sumMusim',it);
+ // Terlaris
+ const T={};D.forEach(r=>{const o=T[r.title]||(T[r.title]={t:r.title,nat:r.nat,total:0,days:0,y:r.y});o.total=Math.max(o.total,r.total);o.days++});
+ const TL=Object.values(T).sort((a,c)=>c.total-a.total),top20=TL.slice(0,20),longest=[...TL].sort((a,c)=>c.days-a.days)[0];
+ const bestOf=n=>TL.find(o=>o.nat===n);
+ sumBox('#sumTop',[
+  `Terbesar sejak 2023: <em>${esc(TL[0].t)}</em>${natTag(TL[0].nat)}, minimal ${jt(TL[0].total)} penonton.`+(bestOf(1)&&bestOf(0)?` Nasional terbesar <em>${esc(bestOf(1).t)}</em> (${jt(bestOf(1).total)}); asing terbesar <em>${esc(bestOf(0).t)}</em> (${jt(bestOf(0).total)}).`:''),
+  `${top20.filter(o=>o.nat===1).length} dari 20 film terlaris adalah film nasional.`,
+  `Paling lama bertahan di #1: <em>${esc(longest.t)}</em> (${longest.days} hari).`,
+  `Terbesar per tahun: ${years.map(y=>{const o=TL.find(f=>f.y===y);return o?`${y} <em>${esc(o.t)}</em>`:''}).filter(Boolean).join(' · ')}.`]);
+ // PH & sutradara
+ if(F.length){
+  const b=stats(F),grp=key=>{const g={};F.forEach(f=>f[key].forEach(k=>{(g[k]||(g[k]=[])).push(f)}));return Object.entries(g).map(([k,v])=>({k,...stats(v)})).filter(o=>o.n>=3).map(o=>({...o,adj:(o.p500*o.n+b.p500*4)/(o.n+4)})).sort((a,c)=>c.adj-a.adj)};
+  const tg=trackGroups(),sh=stats(tg.hit),sn=stats(tg.new),fmtL=L=>L.slice(0,3).map(o=>`${esc(o.k)} (${o.n} film, median ${jt(o.med)})`).join(', ');
+  sumBox('#sumPh',[
+   `Dari ${F.length} film nasional 2023–2025: median <strong>${jt(b.med)}</strong>; hanya ${pct(b.p1)} tembus 1 juta, sementara ${pct(b.flop)} di bawah 100 ribu.`,
+   `Rumah produksi teratas (skor, min. 3 film): ${fmtL(grp('ph'))}.`,
+   `Sutradara teratas: ${fmtL(grp('dirs'))}.`,
+   `Rekam jejak berlanjut: film 2024–25 dari PH yang punya hit 2023 tembus 1 juta ${pct(sh.p1)} (median ${jt(sh.med)}), PH tanpa film di 2023 hanya ${pct(sn.p1)} (median ${jt(sn.med)}).`]);
+  // Jenis IP
+  const I={};F.forEach(f=>{(I[f.ip]||(I[f.ip]=[])).push(f)});const IL=Object.entries(I).filter(([,v])=>v.length>=5).map(([k,v])=>({k,...stats(v)})).sort((a,c)=>c.med-a.med);
+  const ori=stats(F.filter(f=>f.ip==='Orisinal')),known=stats(F.filter(f=>f.ip!=='Orisinal')),hits=F.filter(f=>f.adm>=1e6);
+  const ii=[`IP yang sudah dikenal: median <strong>${jt(known.med)}</strong> vs orisinal ${jt(ori.med)} (${fmt(known.med/ori.med,1)}x).`,
+   IL.length?`Median tertinggi: ${esc(IL[0].k)} ${jt(IL[0].med)} (${IL[0].n} film); terendah: ${esc(IL[IL.length-1].k)} ${jt(IL[IL.length-1].med)}.`:'',
+   hits.length?`${pct(hits.filter(f=>f.ip!=='Orisinal').length/hits.length)} dari ${hits.length} film ≥1 juta berasal dari IP yang sudah dikenal.`:''];
+  if(SEQ.length){const r=SEQ.map(o=>o.ratio).sort((a,c)=>a-c);ii.push(`Sekuel: ${pct(r.filter(v=>v<1).length/r.length)} turun dari film pertamanya, median ${pct(Q(r,.5))} penonton film pertama.`)}
+  sumBox('#sumIp',ii);
+ }
+ // Data
+ sumBox('#sumData',[`${fmt(D.length)} hari film #1 (${tgl(D[0].date)} – ${tgl(last.date)}), ${fmt(F.length)} film dengan PH/sutradara, ${fmt(SEQ.length)} pasangan sekuel, ${fmt(HOL.size)} tanggal merah.`,
+  `Diperbarui otomatis setiap Senin dari Cinepoint; terakhir ${esc(META.updated||'–')}. Semua ringkasan di halaman ini ikut dihitung ulang.`]);
+}
+
 const ro=new ResizeObserver(drawMonthly);ro.observe($('#monthly'));
-load().then(x=>{prep(x);setup();kpis();drawMonthly();season();holidays();topFilms();phTable();oos();ipTable();seqTable();fitModel();predSetup();calc();meta()})
+load().then(x=>{prep(x);setup();kpis();drawMonthly();season();holidays();topFilms();phTable();oos();ipTable();seqTable();fitModel();predSetup();calc();meta();summaries()})
  .catch(err=>{$('#lede').textContent='Data belum bisa dimuat ('+err.message+'). Coba muat ulang halaman.'});
 }
 </script>
