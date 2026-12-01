@@ -444,6 +444,8 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 .qm-msg{font-size:13px;margin-top:8px}
 .qm-msg.err{color:#DC2626}.qm-msg.ok{color:#15803D}
 .qm-est{font-size:11px;color:#9A9AA2;font-weight:600}
+.qm-ins{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bdr,#E4E4E7)}.qm-ins .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#E4E4E7;margin:6px 0}.qm-ins .bar i{display:block;height:100%}.qm-ins .lbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700}.qm-ins .tk{font-size:12px;color:var(--txt2,#52525B);line-height:1.45}
+
 </style>
 <link rel="stylesheet" href="/engine-kit.css"/>
 </head>
@@ -678,7 +680,6 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <button class="rm-tab active" id="rmtab-courts" onclick="rmSwitchTab('courts')">🎾 Courts</button>
               <button class="rm-tab" id="rmtab-leaderboard" onclick="rmSwitchTab('leaderboard')">🏆 Leaderboard</button>
               <button class="rm-tab" id="rmtab-history" onclick="rmSwitchTab('history')">📋 History</button>
-              <button class="rm-tab" id="rmtab-analysis" onclick="rmSwitchTab('analysis')">📊 Analysis</button>
             </div>
 
             <!-- Courts -->
@@ -689,7 +690,6 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
                   <div style="font-size:13px;color:var(--txt2);margin-top:4px" id="rm-score-format-label">Race to 4</div>
                 </div>
                 <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
-                  <button class="rm-chip" style="background:var(--blue-lt);color:var(--blue);font-weight:700" onclick="rmOpenManage()">👥 Manage Players</button>
                   <button class="rm-chip" style="background:var(--gold-lt);color:var(--gold);font-weight:700" onclick="rmOpenSched()" id="rm-sched-btn">✎ Edit schedule</button>
                   <div style="font-size:12px;color:var(--txt3)" id="rm-courts-progress">0/0 done</div>
                 </div>
@@ -734,12 +734,6 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <div style="margin-top:20px">
                 <button class="rm-btn-full rm-btn-danger rm-end-btn" onclick="rmShowEndConfirm()">🏁 End Match</button>
               </div>
-            </div>
-
-            <!-- Analysis: the same live standings & stats page (/live/quick), embedded -->
-            <div class="rm-tab-panel hidden" id="rm-tp-analysis" style="padding:12px 0">
-              <iframe id="qm-analysis" title="Live analysis" style="width:100%;height:78vh;border:1px solid var(--bdr,#E4E4E7);border-radius:14px;background:#fff" loading="lazy"></iframe>
-              <a class="rm-btn-full rm-btn-ghost" href="/live/quick" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;text-decoration:none">Open full screen ↗</a>
             </div>
 
             <!-- History -->
@@ -1689,7 +1683,7 @@ function rmSaveSched(){
   rmSetStatus('ok','✓ Schedule updated — player link &amp; TV refresh in a few seconds.');
 }
 
-function rmOpenManage(){ /* manage-players is admin-only; no-op in the demo */ }
+function rmOpenManage(){ /* not used in Quick Match */ }
 function rmCloseManage(){ var m=document.getElementById('rm-modal-manage'); if(m) m.classList.add('hidden'); }
 // Live standings & analysis: the session snapshot (same shape the admin pushes
 // to /api/live) is kept in this browser; /live/quick reads it from localStorage.
@@ -1780,14 +1774,13 @@ function rmDemoPublish(final){
 
 function rmSwitchTab(tab) {
   RM.activeTab=tab;
-  ['courts','leaderboard','history','analysis'].forEach(t=>{
+  ['courts','leaderboard','history'].forEach(t=>{
     document.getElementById('rmtab-'+t).classList.toggle('active',t===tab);
     document.getElementById('rm-tp-'+t).classList.toggle('active',t===tab);
     document.getElementById('rm-tp-'+t).classList.toggle('hidden',t!==tab);
   });
   if(tab==='leaderboard') rmRenderLeaderboard();
   if(tab==='history') rmRenderHistory();
-  if(tab==='analysis'){ rmDemoPublish(false); const f=document.getElementById('qm-analysis'); if(f){ if(!f.src) f.src='/live/quick'; else try{ f.contentWindow.location.reload(); }catch(e){ f.src='/live/quick'; } } }
 }
 function rmRenderMatchScreen() {
   const round=RM.rounds[RM.currentRound];
@@ -1838,6 +1831,7 @@ function rmRenderMatchScreen() {
             style="${m.score2!==null&&m.score2>m.score1?'border-color:var(--green);background:var(--green-lt);color:var(--green)':m.score2!==null&&m.score2<m.score1?'border-color:var(--red-lt);background:var(--red-lt);color:var(--red)':''}"/>${lg?`<button type="button" onclick="rmBumpScore(${i},2,1)" aria-label="Plus">+</button></div>`:''}
         </div>
       </div>
+      ${lg?'':qmCourtInsight(m)}
     </div>`).join('');
   const byeSec=document.getElementById('rm-bye-section');
   if(round.byePlayers&&round.byePlayers.length){
@@ -2280,6 +2274,30 @@ function qmAmericanoRound(){
     if(bestPlan.total===0) break;
   }
   return {matches:bestPlan.plan.map((b,i)=>({court:i+1,team1:b.t1,team2:b.t2,score1:null,score2:null})), byePlayers};
+}
+
+/* ── per-court analysis on the Courts tab ──
+   Same model as the live analysis page (/live): ELO nudged by recent form
+   (win rate + streak, confidence-weighted), team average → win probability. */
+function qmEff(name){
+  const p=RM.playerStats[name]||{}, m=(p.wins||0)+(p.losses||0);
+  let adj=0;
+  if(m){ const st=Math.max(0,Math.min(4,rmLiveStreak(name)))*12; adj=(((p.wins||0)/m-0.5)*160+st)*Math.min(1,m/4); }
+  return (p.elo||RM.startElo)+adj;
+}
+function qmCourtInsight(m){
+  if(!m||!m.team1||!m.team2||m.team1.length<2||m.team2.length<2) return '';
+  const n=t=>t.map(p=>p.name), a=n(m.team1), b=n(m.team2), fn=x=>String(x).split(' ')[0];
+  const ea=(qmEff(a[0])+qmEff(a[1]))/2, eb=(qmEff(b[0])+qmEff(b[1]))/2;
+  const pa=1/(1+Math.pow(10,(eb-ea)/400)), A=Math.round(pa*100), B=100-A;
+  const fav=pa>=.5?a:b, dog=pa>=.5?b:a, favPct=Math.max(A,B);
+  const hot=dog.filter(x=>rmLiveStreak(x)>=2)[0];
+  const tk = favPct<=54 ? `Coin-flip — <b>${A}/${B}</b>. Anyone's match. 🍿`
+    : hot ? `Model likes <b>${qmEsc(fav.map(fn).join(' & '))}</b> at <b>${favPct}%</b>, but ${qmEsc(fn(hot))} is on a <b>${rmLiveStreak(hot)}-win streak</b> 🔥`
+    : favPct>=68 ? `<b>${qmEsc(fav.map(fn).join(' & '))}</b> are clear favourites at <b>${favPct}%</b>.`
+    : `Edge to <b>${qmEsc(fav.map(fn).join(' & '))}</b> (<b>${favPct}%</b>) — one break can flip it.`;
+  return `<div class="qm-ins"><div class="lbl"><span style="color:#FF5900">${qmEsc(a.map(fn).join(' & '))} · ${A}%</span><span style="color:#0E7490">${B}% · ${qmEsc(b.map(fn).join(' & '))}</span></div>`
+    +`<div class="bar"><i style="width:${A}%;background:#FF5900"></i><i style="width:${B}%;background:#06B6D4"></i></div><div class="tk">📊 ${tk}</div></div>`;
 }
 
 /* ── venue required before picking players ── */
