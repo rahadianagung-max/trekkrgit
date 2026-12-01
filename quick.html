@@ -694,20 +694,6 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
                   <div style="font-size:12px;color:var(--txt3)" id="rm-courts-progress">0/0 done</div>
                 </div>
               </div>
-              <div class="rm-live-bar" id="rm-live-bar" style="display:none">
-                <div class="rm-live-bar-top">
-                  <span class="rm-live-badge"><span class="rm-live-dot"></span> LIVE</span>
-                  <span class="rm-live-txt">Live standings &amp; analysis (this phone)</span>
-                </div>
-                <div class="rm-live-linkrow">
-                  <span class="rm-live-link" id="rm-live-link">trekkr.online/live/quick</span>
-                </div>
-                <div class="rm-live-actions">
-                  <button class="rm-live-btn" id="rm-live-copy" onclick="rmCopyLive()">📱 Open player link</button>
-                  
-                </div>
-                <div style="font-size:11.5px;color:var(--txt3);margin-top:8px;line-height:1.45">Opens in a new tab on this phone and updates as you score — handy to show players the standings and stats.</div>
-              </div>
               <div class="rm-submit-status" id="rm-submit-status"></div>
               <div class="rm-fair-bar" id="rm-fair-bar"></div>
               <div id="rm-court-cards"></div>
@@ -721,6 +707,20 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
                 <button class="rm-btn-full rm-btn-primary" id="rm-submit-btn" onclick="rmSubmitRound()">Submit Scores & Next Round →</button>
                 <button class="rm-btn-full rm-btn-danger rm-end-btn" onclick="rmShowEndConfirm()">🏁 End Match</button>
+              </div>
+              <div class="rm-live-bar" id="rm-live-bar" style="display:none;margin-top:16px">
+                <div class="rm-live-bar-top">
+                  <span class="rm-live-badge"><span class="rm-live-dot"></span> LIVE</span>
+                  <span class="rm-live-txt">Live standings &amp; analysis (this phone)</span>
+                </div>
+                <div class="rm-live-linkrow">
+                  <span class="rm-live-link" id="rm-live-link">trekkr.online/live/quick</span>
+                </div>
+                <div class="rm-live-actions">
+                  <button class="rm-live-btn" id="rm-live-copy" onclick="rmCopyLive()">📊 Open standings &amp; analysis</button>
+                  
+                </div>
+                <div style="font-size:11.5px;color:var(--txt3);margin-top:8px;line-height:1.45">Opens in a new tab on this phone and updates as you score — handy to show players the standings and stats.</div>
               </div>
             </div>
 
@@ -992,8 +992,8 @@ function rmChangeTarget(d) {
 function rmUpdateScoreHint() {
   const t=RM.scoreTarget, sf=RM.scoreFormat;
   document.getElementById('rm-score-hint').textContent = sf==='race'
-    ? `Race to ${t} — first to reach ${t} wins`
-    : `Best of ${t} — first to ${Math.ceil(t/2)}, or play all ${t} games (${t}-0, ${t-1}-1 ok)`;
+    ? `Race to ${t} — the winner must reach exactly ${t}; enter the loser's score and the winner fills in as ${t}.`
+    : `Best of ${t} — all ${t} games are played, so the scores add up to ${t} (e.g. ${Math.ceil(t/2)}-${Math.floor(t/2)}, ${t-1}-1). Enter one side, the other fills in.`;
 }
 function rmGoToPlayers() { rmGo('players'); rmLoadPlayers(); }
 
@@ -1820,14 +1820,14 @@ function rmRenderMatchScreen() {
         <div class="rm-score-team">
           <div class="rm-score-team-name">${m.team1.map(p=>`<div>${p.name.split(' ')[0]}</div>`).join('')}</div>
           ${lg?`<div class="prl-sc"><button type="button" onclick="rmBumpScore(${i},1,-1)" aria-label="Minus">−</button>`:''}<input class="rm-score-input${lg&&m.score1!==null&&m.score1>m.score2?' prl-w':''}" id="rm-s1-${i}" type="number" min="0" max="${RM.scoreTarget}" placeholder="0"
-            value="${m.score1!==null?m.score1:''}" oninput="rmUpdateScore(${i})"
+            value="${m.score1!==null?m.score1:''}" oninput="qmAutoScore(${i},1)"
             style="${m.score1!==null&&m.score1>m.score2?'border-color:var(--green);background:var(--green-lt);color:var(--green)':m.score1!==null&&m.score1<m.score2?'border-color:var(--red-lt);background:var(--red-lt);color:var(--red)':''}"/>${lg?`<button type="button" onclick="rmBumpScore(${i},1,1)" aria-label="Plus">+</button></div>`:''}
         </div>
         <div class="rm-score-vs">VS</div>
         <div class="rm-score-team">
           <div class="rm-score-team-name">${m.team2.map(p=>`<div>${p.name.split(' ')[0]}</div>`).join('')}</div>
           ${lg?`<div class="prl-sc"><button type="button" onclick="rmBumpScore(${i},2,-1)" aria-label="Minus">−</button>`:''}<input class="rm-score-input${lg&&m.score2!==null&&m.score2>m.score1?' prl-w':''}" id="rm-s2-${i}" type="number" min="0" max="${RM.scoreTarget}" placeholder="0"
-            value="${m.score2!==null?m.score2:''}" oninput="rmUpdateScore(${i})"
+            value="${m.score2!==null?m.score2:''}" oninput="qmAutoScore(${i},2)"
             style="${m.score2!==null&&m.score2>m.score1?'border-color:var(--green);background:var(--green-lt);color:var(--green)':m.score2!==null&&m.score2<m.score1?'border-color:var(--red-lt);background:var(--red-lt);color:var(--red)':''}"/>${lg?`<button type="button" onclick="rmBumpScore(${i},2,1)" aria-label="Plus">+</button></div>`:''}
         </div>
       </div>
@@ -1935,6 +1935,10 @@ function rmSubmitRound() {
   if(!round||round.submitted) return false;
   const incomplete=round.matches.filter(m=>m.score1===null||m.score2===null);
   if(incomplete.length){rmSetStatus('failed',`${incomplete.length} court(s) missing a score.`);return false;}
+  if(RM.format!=='league'){
+    const bad=round.matches.map(m=>({m,e:qmScoreError(Number(m.score1),Number(m.score2))})).filter(x=>x.e);
+    if(bad.length){rmSetStatus('failed',bad.map(x=>`Court ${x.m.court}: ${x.m.score1}–${x.m.score2} (${x.e})`).join('<br>'));return false;}
+  }
   if(RM.format==='league'){
     const bad=round.matches.map(m=>({m,e:rmLeagueScoreError(Number(m.score1),Number(m.score2))})).filter(x=>x.e);
     if(bad.length){rmSetStatus('failed',bad.map(x=>`Court ${x.m.court}: ${x.m.score1}–${x.m.score2} (${x.e})`).join('<br>'));return false;}
@@ -2298,6 +2302,29 @@ function qmCourtInsight(m){
     : `Edge to <b>${qmEsc(fav.map(fn).join(' & '))}</b> (<b>${favPct}%</b>) — one break can flip it.`;
   return `<div class="qm-ins"><div class="lbl"><span style="color:#FF5900">${qmEsc(a.map(fn).join(' & '))} · ${A}%</span><span style="color:#0E7490">${B}% · ${qmEsc(b.map(fn).join(' & '))}</span></div>`
     +`<div class="bar"><i style="width:${A}%;background:#FF5900"></i><i style="width:${B}%;background:#06B6D4"></i></div><div class="tk">📊 ${tk}</div></div>`;
+}
+
+/* ── score rules (auto-fill + validation) ──
+   Best of N: every game is played, so s1+s2 = N — typing one side fills the
+   other with N−x. Race to T: exactly one side has T, the other < T — typing a
+   score below T sets the other side to T; typing T clears a clashing T. */
+function qmScoreError(s1,s2){
+  const T=RM.scoreTarget;
+  if(!Number.isInteger(s1)||!Number.isInteger(s2)||s1<0||s2<0) return 'invalid score';
+  if(s1===s2) return 'a game needs a winner';
+  if(RM.scoreFormat==='bestof') return s1+s2===T?'':`best of ${T}: scores must add up to ${T}`;
+  return (Math.max(s1,s2)===T&&Math.min(s1,s2)<T)?'':`race to ${T}: the winner must have exactly ${T}`;
+}
+function qmAutoScore(i,side){
+  const me=document.getElementById(`rm-s${side}-${i}`), ot=document.getElementById(`rm-s${side===1?2:1}-${i}`);
+  if(!me||!ot) return;
+  const T=RM.scoreTarget, round=RM.rounds[RM.currentRound];
+  if(me.value===''){ rmUpdateScore(i); return; }
+  let v=Math.max(0,Math.min(T,parseInt(me.value,10)||0)); me.value=v;
+  if(RM.scoreFormat==='bestof') ot.value=T-v;
+  else if(v<T) ot.value=T;
+  else if(ot.value!==''&&parseInt(ot.value,10)>=T){ ot.value=''; if(round) round.matches[i][side===1?'score2':'score1']=null; }
+  rmUpdateScore(i);
 }
 
 /* ── venue required before picking players ── */
