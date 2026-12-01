@@ -450,6 +450,137 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 
 </style>
 <link rel="stylesheet" href="/engine-kit.css"/>
+<style>
+/* ── Quick Match · compact: tiap layar muat satu layar HP tanpa scroll ──
+   (dimuat setelah engine-kit.css supaya menang) */
+:root{--qm-top:48px}
+.sim-top-in{padding:6px 12px !important;gap:8px !important;flex-wrap:nowrap !important}
+.sim-brand{font-size:17px !important}
+.sim-tag{font-size:9px !important;padding:3px 7px !important}
+#rm-root{padding:0 12px 16px !important}
+#rm-root .qm-hide{display:none !important}
+#rm-root .rm-card{padding:9px 11px !important;margin-bottom:0 !important;box-shadow:3px 3px 0 var(--ek-ink,#090D14) !important}
+#rm-root .rm-card-label{font-size:10px !important;margin-bottom:6px !important;letter-spacing:.1em}
+#rm-root .rm-hint{font-size:11px !important;margin-top:5px !important;line-height:1.35}
+#rm-root .rm-input{padding:8px 10px !important;font-size:14px !important}
+#rm-root .rm-segment{padding:0 !important;gap:0 !important}
+#rm-root .rm-seg-btn{padding:8px 6px !important;font-size:11.5px !important}
+#rm-root .rm-counter{max-width:none !important}
+#rm-root .rm-counter-btn{width:36px !important;height:36px !important;font-size:18px !important}
+#rm-root .rm-counter-val{font-size:16px !important}
+#rm-root .rm-btn-full{min-height:44px !important;padding:10px 16px !important;font-size:14px !important}
+/* Setup: grid 2 kolom — Courts | Category berdampingan */
+#rm-setup .rm-setup{padding:10px 0 0 !important;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#rm-setup .rm-setup>*{grid-column:1/-1}
+#rm-setup .rm-setup>.qm-c-courts,#rm-setup .rm-setup>.qm-c-cat{grid-column:auto}
+#rm-setup .rm-section-title{display:none}
+#rm-setup .rm-gender-grid{gap:6px !important}
+#rm-setup .rm-gender-card{padding:6px 4px !important;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:none !important}
+#rm-setup .rm-gender-card.active{box-shadow:2px 2px 0 var(--ek-or,#FF5900) !important}
+#rm-setup .rm-gender-card-icon{font-size:15px !important;margin:0 !important}
+#rm-setup .rm-gender-card-label{font-size:12px !important}
+#rm-setup .qm-score-row{display:flex;gap:8px;align-items:center}
+#rm-setup .qm-score-row .rm-segment{flex:1.3}
+#rm-setup .qm-score-tgt{flex:1}
+#rm-setup .qm-c-go{margin-top:2px}
+/* Players: daftar pemain scroll di dalam, tombol Start selalu terlihat */
+#rm-players.active .rm-players{display:flex;flex-direction:column;height:calc(100dvh - var(--qm-top) - 16px);padding:8px 0 0 !important;box-sizing:border-box}
+#rm-players .rm-back{margin-bottom:4px !important;font-size:12px !important}
+#rm-players .qm-ph{margin-bottom:6px !important}
+#rm-players .qm-ph p{font-size:18px !important;margin:0}
+#rm-players #rm-sel-chips-wrap{margin-bottom:6px !important;max-height:64px;overflow:auto}
+#rm-players .rm-chip-label{display:none}
+#rm-players .rm-chip{font-size:11px !important;padding:2px 7px !important}
+#rm-players #rm-rec-banner,#rm-players #rm-anchor-banner{padding:6px 9px !important;margin-bottom:6px !important}
+#rm-players #rm-rec-banner>div:first-child,#rm-players #rm-anchor-banner>div:first-child{display:none}
+#rm-players #rm-rec-text,#rm-players #rm-anchor-text{font-size:11.5px !important;line-height:1.35}
+#rm-players .rm-search-wrap{margin-bottom:6px !important}
+#rm-players .rm-search{padding:8px 34px !important;font-size:14px !important}
+#rm-players .qm-newhint{font-size:11px;color:var(--txt2);margin:0 0 6px;line-height:1.35}
+#rm-players #rm-player-list{flex:1;min-height:0;overflow-y:auto;padding-bottom:4px !important;-webkit-overflow-scrolling:touch}
+#rm-players .rm-player-item{padding:6px 10px !important;margin-bottom:5px !important;gap:9px !important}
+#rm-players .rm-player-avatar{width:30px !important;height:30px !important;font-size:11px !important}
+#rm-players .rm-player-name{font-size:13px !important}
+#rm-players .rm-bottom-bar{position:static !important;margin:0 !important;padding:8px 0 10px !important;border-top:0 !important;background:transparent !important}
+/* Match: tab ringkas, kartu court padat */
+#rm-match .rm-tabs{top:var(--qm-top) !important}
+#rm-match .rm-tab{padding:7px 4px !important;font-size:10.5px !important}
+#rm-match .rm-tab-panel{padding:8px 0 !important}
+#rm-match .rm-round-pill{font-size:11px !important;padding:3px 10px !important;margin:0 !important}
+#rm-match #rm-score-format-label{font-size:11px !important;margin-top:2px !important}
+#rm-match .rm-court-card{padding:8px 10px !important;margin-bottom:8px !important;box-shadow:3px 3px 0 var(--ek-ink,#090D14) !important}
+#rm-match .rm-court-hdr{margin-bottom:4px !important}
+#rm-match .rm-court-badge{font-size:10.5px !important;padding:2px 8px !important}
+#rm-match .rm-court-status-pend,#rm-match .rm-court-status-done{font-size:10.5px !important}
+#rm-match .rm-score-team-name{min-height:0 !important;margin-bottom:4px !important;flex-direction:row !important;gap:4px;font-size:11.5px !important;flex-wrap:wrap}
+#rm-match .rm-score-team-name div+div::before{content:"& ";color:var(--txt3)}
+#rm-match .rm-score-vs{margin-top:16px !important;font-size:13px !important}
+#rm-match .rm-score-input{font-size:22px !important;padding:4px 6px !important;height:42px}
+#rm-match .qm-ins{margin-top:6px !important;padding-top:6px !important}
+#rm-match .qm-ins .lbl{font-size:10.5px !important}
+#rm-match .qm-ins .bar{height:5px !important;margin:3px 0 !important}
+#rm-match .qm-ins .tk{font-size:10.5px !important;line-height:1.3}
+#rm-match .rm-fair-bar{padding:6px 9px !important;margin-bottom:8px !important;font-size:11.5px !important}
+#rm-match .rm-submit-status{padding:6px 9px !important;margin-bottom:8px !important;font-size:12px !important}
+#rm-match .rm-bye-card{padding:8px 10px !important;margin-bottom:8px !important}
+#rm-match .rm-live-bar{padding:8px 10px !important;margin-top:10px !important}
+#rm-match .rm-lb-row{padding:5px 9px !important;margin-bottom:4px !important;gap:8px !important}
+#rm-match .rm-lb-avatar{width:28px !important;height:28px !important;font-size:10px !important}
+#rm-match .rm-lb-name{font-size:12.5px !important}
+#rm-match .rm-lb-rank{font-size:13px !important;width:20px !important}
+#rm-match .rm-lb-wl{font-size:12px !important}
+/* Submit + End dalam satu baris; bar Live jadi satu baris ringkas */
+#rm-match .qm-actions{flex-direction:row !important;gap:8px !important;margin-top:4px !important}
+#rm-match .qm-actions #rm-submit-btn{flex:2.2;font-size:12px !important;padding:8px 10px !important}
+#rm-match .qm-actions .rm-end-btn{flex:1;font-size:12px !important;padding:8px 6px !important}
+#rm-match .rm-live-bar{display:flex !important;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px !important}
+#rm-match .rm-live-bar[style*="display:none"],#rm-match .rm-live-bar[style*="display: none"]{display:none !important}
+#rm-match .rm-live-bar-top{margin:0 !important;flex:1;min-width:0}
+#rm-match .rm-live-txt{font-size:11px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rm-match .rm-live-linkrow{display:none !important}
+#rm-match .rm-live-actions{margin:0 !important;flex:none}
+#rm-match .rm-live-btn{padding:6px 9px !important;font-size:10.5px !important;white-space:nowrap}
+/* pesan "tersimpan"/"merata" yang positif tidak perlu memakan tempat */
+#rm-match .rm-fair-bar.ok{display:none !important}
+/* Done: hero + podium ringkas, klasemen rapat, dua tombol sebaris */
+#rm-done .rm-done{padding:10px 0 0 !important;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rm-done .rm-done>*{grid-column:1/-1;margin:0 !important}
+#rm-done .rm-done>.rm-share-btn,#rm-done .rm-done>.rm-new-match-btn{grid-column:auto;padding:10px 6px !important;font-size:12px !important;min-height:42px}
+#rm-done .rm-share-btn svg{width:15px;height:15px}
+#rm-done .rm-done-hero{padding:10px 12px 0 !important}
+#rm-done .rm-done-emoji{display:none}
+#rm-done .rm-done-title{font-size:19px !important;margin-bottom:2px !important;line-height:1.1}
+#rm-done .rm-done-sub{font-size:12px !important}
+#rm-done #rm-done-meta{font-size:10.5px !important;margin-top:1px !important}
+#rm-done .rm-podium{margin:8px 0 0 !important;gap:6px !important}
+#rm-done .rm-podium-crown{font-size:13px !important;margin-bottom:2px !important}
+#rm-done .rm-podium-av{width:34px !important;height:34px !important;font-size:12px !important;margin-bottom:2px !important}
+#rm-done .rm-podium-name{font-size:10.5px !important}
+#rm-done .rm-podium-base{max-height:26px !important;width:64px !important;margin-top:3px !important;font-size:12px !important}
+#rm-done .qm-send{padding:9px 11px !important}
+#rm-done .qm-send h4{font-size:13.5px !important;margin-bottom:3px !important}
+#rm-done .qm-send p{font-size:11.5px !important;margin-bottom:6px !important;line-height:1.35}
+#rm-done .qm-send .sim-btn{padding:7px 12px !important;font-size:12px !important}
+#rm-done .rm-done-card{padding:8px 11px !important}
+#rm-done .rm-done-card-title{font-size:10px !important;margin-bottom:2px !important}
+#rm-done .rm-rank-row{padding:3px 0 !important;gap:8px !important}
+#rm-done .rm-rank-row>div[style*="border-radius"]{width:24px !important;height:24px !important;font-size:9px !important}
+#rm-done .rm-rank-num{font-size:13px !important;width:22px !important}
+#rm-done .rm-rank-name{font-size:12.5px !important}
+#rm-done .rm-rank-meta{font-size:10px !important}
+#rm-done .rm-rank-wl{font-size:11.5px !important}
+#rm-done .rm-rank-diff{font-size:10px !important}
+#rm-done .rm-rank-row{padding:2px 7px !important;margin-bottom:3px !important;border-width:1.5px !important;box-shadow:none !important}
+#rm-done .rm-rank-row>div:nth-child(3){display:flex;align-items:baseline;gap:6px}
+#rm-done .rm-rank-row>div:nth-child(3) .rm-rank-name{flex:none;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rm-done .rm-rank-row>div:nth-child(3) .rm-rank-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rm-done .rm-rank-row>div:last-child{display:flex;align-items:baseline;gap:5px}
+#rm-done .qm-est{display:none}
+#rm-done .rm-podium-base{display:none !important}
+#rm-done .rm-done-hero{padding-bottom:8px !important}
+#rm-done .rm-done{gap:6px !important}
+@media (max-height:720px){#rm-done .rm-rank-row{padding:1px 7px !important;margin-bottom:2px !important}#rm-done .rm-done-title{font-size:17px !important}#rm-done .rm-rank-meta{display:none}#rm-done .rm-podium-crown{display:none}#rm-done .qm-send p{margin-bottom:4px !important}}
+</style>
 </head>
 <body>
 
@@ -474,6 +605,10 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
   }
 }catch(e){}})();
 </script>
+<script>
+(function(){function f(){var t=document.querySelector('.sim-top');if(t)document.documentElement.style.setProperty('--qm-top',t.offsetHeight+'px');}
+f();addEventListener('resize',f);addEventListener('load',f);})();
+</script>
 <div id="qm-gate"><div class="qm-box">Loading…</div></div>
 
 <div id="rm-root" style="display:none">
@@ -481,12 +616,12 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
           <div class="rm-setup">
             <p class="rm-section-title" id="rm-setup-title">Match Setup</p>
 
-            <div class="rm-card">
+            <div class="rm-card qm-c-venue">
               <div class="rm-card-label">Venue</div>
               <input class="rm-input" id="qm-venue" list="qm-vlist" placeholder="Pick a venue or type one" oninput="RM.venue=this.value.trim()" autocomplete="off"/>
               <datalist id="qm-vlist"></datalist>
             </div>
-            <div class="rm-card">
+            <div class="rm-card qm-c-sys">
               <div class="rm-card-label">System</div>
               <div class="rm-segment">
                 <button class="rm-seg-btn active" id="qm-sys-americano" onclick="qmSetSystem('americano')">Americano</button>
@@ -547,19 +682,19 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <p class="prl-note" id="rm-lg-winners-hint">Top 3 pairs are named winners in the final result</p>
             </div>
 
-            <div class="rm-card">
-              <div class="rm-card-label">Number of Courts</div>
+            <div class="rm-card qm-c-courts">
+              <div class="rm-card-label">Courts</div>
               <div class="rm-counter">
                 <button class="rm-counter-btn" onclick="rmChangeCourts(-1)">−</button>
                 <div class="rm-counter-val" id="rm-courts-val">2</div>
                 <button class="rm-counter-btn" onclick="rmChangeCourts(1)">+</button>
               </div>
               <p class="rm-hint" id="rm-courts-hint">At least 8 players needed</p>
-              <p class="rm-hint" id="rm-courts-system" style="color:var(--blue);font-weight:600">System: Mexicano (2+ courts)</p>
+              <p class="rm-hint qm-hide" id="rm-courts-system" style="color:var(--blue);font-weight:600">System: Mexicano (2+ courts)</p>
             </div>
 
-            <div class="rm-card">
-              <div class="rm-card-label">Session Category</div>
+            <div class="rm-card qm-c-cat">
+              <div class="rm-card-label">Category</div>
               <div class="rm-gender-grid" id="rm-gender-grid">
                 <div class="rm-gender-card active" id="rm-gender-M" onclick="rmSetGender('M')">
                   <div class="rm-gender-card-icon">♂</div>
@@ -574,29 +709,31 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
                   <div class="rm-gender-card-label">Mixed</div>
                 </div>
               </div>
-              <p class="rm-hint" id="rm-gender-hint">Men or Women. One session = one gender (for clean rankings &amp; qualification).</p>
+              <p class="rm-hint qm-hide" id="rm-gender-hint">Men or Women. One session = one gender (for clean rankings &amp; qualification).</p>
             </div>
 
-            <div class="rm-card">
+            <div class="rm-card qm-c-score">
               <div class="rm-card-label">Score Format</div>
-              <div class="rm-segment" style="margin-bottom:12px">
+              <div class="qm-score-row">
+              <div class="rm-segment">
                 <button class="rm-seg-btn active" id="rm-sfmt-race" onclick="rmSetScoreFormat('race')">Race To</button>
                 <button class="rm-seg-btn" id="rm-sfmt-bestof" onclick="rmSetScoreFormat('bestof')">Best Of</button>
               </div>
-              <div style="display:flex;align-items:center;gap:12px">
-                <span style="font-size:13px;font-weight:600;color:var(--txt2);min-width:60px" id="rm-score-label">Race to</span>
-                <div class="rm-counter" style="flex:1;max-width:none">
+              <div class="qm-score-tgt">
+                <span class="qm-hide" style="font-size:13px;font-weight:600;color:var(--txt2);min-width:60px" id="rm-score-label">Race to</span>
+                <div class="rm-counter">
                   <button class="rm-counter-btn" onclick="rmChangeTarget(-1)">−</button>
                   <div class="rm-counter-val" id="rm-score-target">4</div>
                   <button class="rm-counter-btn" onclick="rmChangeTarget(1)">+</button>
                 </div>
               </div>
+              </div>
               <p class="rm-hint" id="rm-score-hint">Race to 4 — first to reach 4 wins</p>
             </div>
 
-            <div class="rm-card">
+            <div class="rm-card qm-c-level">
               <div class="rm-card-label">Game Level</div>
-              <p style="font-size:13px;color:var(--txt2);margin:-6px 0 12px">What level is this match played at?</p>
+              <p class="qm-hide" style="font-size:13px;color:var(--txt2);margin:-6px 0 12px">What level is this match played at?</p>
               <select class="rm-input" id="rm-level" onchange="rmSetLevel(this.value)" style="appearance:auto;cursor:pointer">
                 <option value="beginner">Beginner</option>
                 <option value="upper_beginner">Upper Beginner</option>
@@ -607,14 +744,14 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
                 <option value="gold">Gold</option>
                 <option value="platinum">Platinum</option>
               </select>
-              <div style="margin-top:12px;padding:12px 14px;background:var(--blue-lt);border:1px solid var(--blue-mid);border-radius:var(--r-rm-sm);font-size:12.5px;line-height:1.55;color:var(--txt)">
+              <div class="qm-hide" style="margin-top:12px;padding:12px 14px;background:var(--blue-lt);border:1px solid var(--blue-mid);border-radius:var(--r-rm-sm);font-size:12.5px;line-height:1.55;color:var(--txt)">
                 <strong style="color:var(--blue)">ℹ️ Directly sets the starting level for new players.</strong>
                 A first-time player starts their Trekkr rating at the level you pick, so the first round is already balanced. Players who already have a Trekkr rating are unaffected.
               </div>
               <p class="rm-hint" id="rm-level-hint">New players start at Lower Bronze · ±1350 ELO</p>
             </div>
 
-            <button class="rm-btn-full rm-btn-primary" onclick="rmGoToPlayers()">Pick Players →</button>
+            <button class="rm-btn-full rm-btn-primary qm-c-go" onclick="rmGoToPlayers()">Pick Players →</button>
           </div>
         </div>
 
@@ -623,7 +760,7 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
           <div class="rm-players">
             <button class="rm-back" onclick="rmGo('setup')" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;color:var(--on-v);cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:16px">← Back to Setup</button>
 
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+            <div class="qm-ph" style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
               <p style="font-family:'Saira Condensed',sans-serif;font-size:20px;font-weight:800;text-transform:uppercase">Pick Players</p>
               <span style="font-size:13px;color:var(--txt2)"><span id="rm-sel-count" style="font-weight:700;color:var(--blue)">0</span><span id="rm-sel-min"> / min 8</span></span>
             </div>
@@ -653,8 +790,8 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <button class="rm-search-clear" id="rm-search-clear" onclick="rmClearSearch()">×</button>
             </div>
 
-            <div style="font-size:12px;color:var(--txt2);background:var(--gold-lt);border:1px solid var(--gold);border-radius:9px;padding:9px 11px;margin:-4px 0 14px;line-height:1.5">
-              💡 To register a <b>new</b> player, type a <b>full 2-word name</b> (first &amp; last name) — e.g. <b>Budi Santoso</b>. A single-word name can't be added.
+            <div class="qm-newhint">
+              💡 New player? Type a <b>full 2-word name</b> (e.g. <b>Budi Santoso</b>).
             </div>
 
             <div id="rm-confirmed-quick" style="display:none;margin-bottom:12px"></div>
@@ -718,8 +855,8 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
                 </div>
               </div>
               <div id="rm-league-next" style="display:none"></div>
-              <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
-                <button class="rm-btn-full rm-btn-primary" id="rm-submit-btn" onclick="rmSubmitRound()">Submit Scores & Next Round →</button>
+              <div class="qm-actions" style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+                <button class="rm-btn-full rm-btn-primary" id="rm-submit-btn" onclick="rmSubmitRound()">Submit &amp; Next Round →</button>
                 <button class="rm-btn-full rm-btn-danger rm-end-btn" onclick="rmShowEndConfirm()">🏁 End Match</button>
               </div>
               <div class="rm-live-bar" id="rm-live-bar" style="display:none;margin-top:16px">
@@ -731,10 +868,10 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
                   <span class="rm-live-link" id="rm-live-link">trekkr.online/live/quick</span>
                 </div>
                 <div class="rm-live-actions">
-                  <button class="rm-live-btn" id="rm-live-copy" onclick="rmCopyLive()">📊 Open standings &amp; analysis</button>
+                  <button class="rm-live-btn" id="rm-live-copy" onclick="rmCopyLive()">📊 Open standings</button>
                   
                 </div>
-                <div style="font-size:11.5px;color:var(--txt3);margin-top:8px;line-height:1.45">Opens in a new tab on this phone and updates as you score — handy to show players the standings and stats.</div>
+                <div class="qm-hide" style="font-size:11.5px;color:var(--txt3);margin-top:8px;line-height:1.45">Opens in a new tab on this phone and updates as you score — handy to show players the standings and stats.</div>
               </div>
             </div>
 
@@ -2458,7 +2595,7 @@ function qmRenderSend(){
   var G=qmGames(), n=G.games.length;
   var names={}; G.games.forEach(g=>g.t1.concat(g.t2).forEach(x=>names[x]=1));
   var np=Object.keys(names).length;
-  el.innerHTML='<h4>Count it toward Trekkr ratings</h4><p>'+n+' game'+(n===1?'':'s')+' · '+np+' players. The games are sent as one match; ratings change after a player from the opposing team confirms with their Trekkr account.'+
+  el.innerHTML='<h4>Count it toward Trekkr ratings</h4><p>'+n+' game'+(n===1?'':'s')+' · '+np+' players. Sent as one match — ratings update once a player from the opposing team confirms.'+
     (G.draws.length?' <b>'+G.draws.length+' drawn game(s) will be skipped</b> — rating games need a winner.':'')+'</p>'+
     '<button class="sim-btn" id="qm-send-btn" onclick="qmSend()"'+(n?'':' disabled')+'>Send results →</button><div class="qm-msg" id="qm-send-msg"></div>';
 }
