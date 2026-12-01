@@ -152,6 +152,19 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 }
 @media(max-width:480px){.pg-row{grid-template-columns:1fr}}
 @media(max-width:420px){.hm-cta{grid-template-columns:1fr}}
+/* Get the app CTA (setelah Explore Trekkr) */
+.ga{display:grid;grid-template-columns:auto 1fr;gap:16px 18px;align-items:center;margin-top:14px;padding:20px;border:3px solid var(--ink);background:var(--ink);color:#fff;box-shadow:6px 6px 0 var(--orange)}
+.ga-ic{width:72px;height:72px;border:2px solid #fff;display:block}
+.ga h2{margin:0;color:#fff}
+.ga p{margin:6px 0 0;font:500 14px/1.5 var(--body);color:rgba(255,255,255,.8);max-width:52ch}
+.ga ul{grid-column:1/-1;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ga li{font:800 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--volt);border:2px solid rgba(255,255,255,.22);padding:6px 9px}
+.ga-act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ga-act .btn{box-shadow:4px 4px 0 var(--volt)}
+.ga-act small{font:700 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.ga-ios{grid-column:1/-1;margin:0;padding:12px 14px;border:2px dashed rgba(255,255,255,.35);font:500 13.5px/1.5 var(--body);color:#fff}
+.ga-ios b{color:var(--volt)}
+@media (max-width:520px){.ga{padding:16px}.ga-ic{width:56px;height:56px}.ga-act .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -179,6 +192,23 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
         <a href="/rankings"><span class="ic">📊</span><span><b>Ranking</b><small>National ELO board</small></span></a>
         <a href="https://liga.trekkr.online"><span class="ic">⚡</span><span><b>Trekkr League</b><small>Weekly league nights by division</small></span></a>
         <a href="https://academy.trekkr.online/?ref=trekkr"><span class="ic">🎓</span><span><b>Academy</b><small>Trekkr Academy training</small></span></a>
+      </div>
+    </section>
+
+    <!-- Get the Trekkr app (PWA — tanpa Play Store / App Store) -->
+    <section class="hm-sec" id="get-app">
+      <div class="ga">
+        <img class="ga-ic" src="/app/icons/icon-192.png" alt="" width="72" height="72"/>
+        <div>
+          <h2>Get the Trekkr app</h2>
+          <p>Quick Match, your ELO, passport and rankings — one tap from your home screen. Free, installs in seconds, no Play Store needed.</p>
+        </div>
+        <ul><li>⚡ Quick Match</li><li>Live ELO</li><li>Passport</li><li>Rankings</li></ul>
+        <div class="ga-act">
+          <a class="btn btn--primary" id="gaBtn" href="/app">Install the app →</a>
+          <small id="gaNote">Android · iPhone · desktop</small>
+        </div>
+        <p class="ga-ios" id="gaIos" hidden>On iPhone: open this page in <b>Safari</b>, tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</p>
       </div>
     </section>
 
@@ -215,6 +245,24 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
   function av(name,photo,sz){var st=' style="width:'+sz+'px;height:'+sz+'px"';
     return photo?'<div class="tk-ph"'+st+'><img src="'+esc(photo)+'" alt="" loading="lazy" onerror="this.parentNode.textContent=\''+esc(ini(name))+'\'"/></div>':'<div class="tk-ph"'+st+'>'+esc(ini(name))+'</div>';}
   function dLabel(iso){try{return new Date(String(iso).slice(0,10)+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return iso;}}
+
+  /* Get the app: pakai prompt install bawaan (Android/desktop Chrome) bila ada,
+     panduan "Add to Home Screen" di iPhone, selain itu buka /app. Disembunyikan
+     bila halaman sudah dibuka sebagai app ter-install. */
+  (function(){
+    var sec=$('get-app'),btn=$('gaBtn'),ios=$('gaIos'),note=$('gaNote');if(!sec||!btn)return;
+    var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+    if(standalone){sec.hidden=true;return;}
+    var ua=navigator.userAgent||'',isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    var deferred=null;
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;note.textContent='Free · installs in seconds';});
+    window.addEventListener('appinstalled',function(){deferred=null;btn.textContent='Installed ✓ Open the app →';});
+    btn.addEventListener('click',function(e){
+      try{if(window.gtag)gtag('event','get_app_click',{method:deferred?'prompt':(isIOS?'ios_hint':'link')});}catch(_){}
+      if(deferred){e.preventDefault();deferred.prompt();deferred.userChoice.then(function(){deferred=null;});return;}
+      if(isIOS){e.preventDefault();ios.hidden=false;ios.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    });
+  })();
 
   /* greeting */
   function hi(me){var p=me&&me.player;$('hmHi').textContent=p?'Hi, '+(p.display_name||p.name).split(' ')[0]+' 👋':'';}
