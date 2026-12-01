@@ -155,20 +155,20 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
       '<div class="chips"><span class="tk-chip tk-chip--kv">Regular match</span><span class="tk-chip">'+(m.format==='fixed'?'Fixed partner':'Rotating partners')+'</span><span class="tk-chip">'+esc(m.gender)+'</span><span class="tk-chip tk-chip--v">'+esc(range(m))+'</span><span class="tk-chip">'+m.playerCount+'/'+m.max_players+' players</span>'+(m.price_per_player?'<span class="tk-chip">'+rp(m.price_per_player)+'/player</span>':'')+(m.me&&m.me.joined?'<span class="tk-chip tk-chip--ok">You\'re in</span>':'')+'</div></div></a>';
   }
   function renderList(){
-    app.innerHTML='<a class="back" href="/">← Home</a><div class="rm-top"><div><h1>Regular <span>match</span></h1><p>Create a match at your court, invite players at your level, record the score. Confirmed results count toward your Trekkr rating.</p></div><div class="row" style="margin:0"><a class="btn btn--primary" href="/match?quick=1">Quick match →</a><a class="btn btn--ink" href="/match?new=1">+ Create schedule match</a></div></div>'+
+    app.innerHTML='<a class="back" href="/">← Home</a><div class="rm-top"><div><h1>Regular <span>match</span></h1><p>Create a match at your court, invite players at your level, record the score. Confirmed results count toward your Trekkr rating.</p></div><div class="row" style="margin:0"><a class="btn btn--primary" href="/mexicano">Quick match →</a><a class="btn btn--ink" href="/match?new=1">+ Create schedule match</a></div></div>'+
       '<div class="how"><div><b>1 · Create</b>Book a court, set date, players and level range.</div><div><b>2 · Fill it</b>Players at your level join; share the link on WhatsApp.</div><div><b>3 · Play &amp; record</b>After the match a player enters the scores.</div><div><b>4 · Confirm</b>An opponent confirms within 48 h — then ELO updates.</div></div>'+
       '<section class="sec" id="mine"></section><section class="sec"><h2>Open matches</h2><div class="cards" id="list"><div class="st"><span>Loading matches…</span></div></div></section>';
     api('regular/list').then(function(d){
       var all=d.matches||[];
       var mine=all.filter(function(m){return m.me&&m.me.joined;}),open=all.filter(function(m){return m.status==='open'&&m.visibility==='public'&&!(m.me&&m.me.joined);});
       document.getElementById('mine').innerHTML=mine.length?'<h2>My matches</h2><div class="cards">'+mine.map(card).join('')+'</div>':'';
-      document.getElementById('list').innerHTML=open.length?open.map(card).join(''):'<div class="st"><b>No open matches yet.</b><span>Be the first — create a match and share the link with your group.</span><div class="row"><a class="btn btn--primary" href="/match?quick=1">Quick match</a><a class="btn btn--ink" href="/match?new=1">Create schedule match</a></div></div>';
+      document.getElementById('list').innerHTML=open.length?open.map(card).join(''):'<div class="st"><b>No open matches yet.</b><span>Be the first — create a match and share the link with your group.</span><div class="row"><a class="btn btn--primary" href="/mexicano">Quick match</a><a class="btn btn--ink" href="/match?new=1">Create schedule match</a></div></div>';
     }).catch(function(){document.getElementById('list').innerHTML='<div class="st"><b>Couldn\'t load matches.</b><div class="row"><button class="btn btn--outline" onclick="location.reload()">Retry</button></div></div>';});
   }
 
   /* ---------------- create ---------------- */
   function renderCreate(){
-    app.innerHTML='<a class="back" href="/match">← Regular matches</a><div class="rm-top"><div><h1>Create a schedule <span>match</span></h1><p>Plan ahead: you book the court; Trekkr handles players, results and ratings. Playing right now? Use <a href="/match?quick=1">Quick match</a>.</p></div></div><div class="sec" id="cf"></div>';
+    app.innerHTML='<a class="back" href="/match">← Regular matches</a><div class="rm-top"><div><h1>Create a schedule <span>match</span></h1><p>Plan ahead: you book the court; Trekkr handles players, results and ratings. Playing right now? Use <a href="/mexicano">Quick match</a>.</p></div></div><div class="sec" id="cf"></div>';
     var cf=document.getElementById('cf');
     tok().then(function(t){
       if(!t)return loginBox(cf,'/match?new=1');
@@ -231,48 +231,6 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
     });
   }
 
-
-  /* ---------------- quick match ----------------
-     Sign in, pick venue + players, done. Uses the same regular/create endpoint
-     with today's date and the current WIB time as start, so the match is live
-     immediately and results can be entered as soon as 4 players have joined. */
-  function nowWib(addMin){var d=new Date(Date.now()+7*3600e3+(addMin||0)*60e3);return d.toISOString().slice(11,16);}
-  function renderQuick(){
-    app.innerHTML='<a class="back" href="/">← Home</a><div class="rm-top"><div><h1>Quick <span>match</span></h1><p>Playing now? Set it up in seconds, share the link, and record the score after. Confirmed results count toward your Trekkr rating.</p></div><a class="btn btn--outline" href="/match?new=1">Schedule instead</a></div><div class="sec" id="qf"></div>';
-    var qf=document.getElementById('qf');
-    tok().then(function(t){
-      if(!t)return loginBox(qf,'/match?quick=1');
-      Promise.all([fetch(BASE+'/venues').then(function(r){return r.json();}).catch(function(){return {};}),
-        fetch(BASE+'/account/me?token='+encodeURIComponent(t)).then(function(r){return r.json();}).catch(function(){return {};})]).then(function(r){
-        var me=r[1]||{};
-        if(!me.player){qf.innerHTML='<div class="st"><b>No player profile on this account yet.</b><span>Claim or create your Trekkr profile first.</span><div class="row"><a class="btn btn--primary" href="/join">Claim / create profile</a></div></div>';return;}
-        var vs=((r[0]&&r[0].venues)||[]).filter(function(v){return v.name&&!v.hidden;}).map(function(v){return v.name;}).sort();
-        var last='';try{last=localStorage.getItem('tk_qm_venue')||'';}catch(e){}
-        qf.innerHTML='<form class="form" id="qfrm" novalidate>'+
-          '<div class="f"><label for="qVenue">Where are you playing?</label><input id="qVenue" list="qvlist" required placeholder="Pick a venue or type one" value="'+esc(last)+'"><datalist id="qvlist">'+vs.map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist></div>'+
-          '<div class="f"><label>Players</label><div class="seg" id="qN"><button type="button" data-v="4" class="on">4</button><button type="button" data-v="6">6</button><button type="button" data-v="8">8</button></div></div>'+
-          '<div class="f"><label>Format</label><div class="seg" id="qFmt"><button type="button" data-v="individual" class="on">Rotating partners</button><button type="button" data-v="fixed">Fixed partner</button></div></div>'+
-          '<div class="f"><label>Who can join</label><div class="seg" id="qVis"><button type="button" data-v="private" class="on">Link only</button><button type="button" data-v="public">Public</button></div><small id="qVisHint">Only players you send the link to can join.</small></div>'+
-          '<small style="display:block;margin-top:10px;color:var(--muted)" id="qWhen"></small>'+
-          '<button class="btn btn--primary" style="margin-top:14px;width:100%" id="qGo">Start quick match →</button><div class="msg" id="qMsg" role="status"></div></form>';
-        var st={n:4,fmt:'individual',vis:'private'};
-        function seg(id,key,cb){document.getElementById(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[key]=b.getAttribute('data-v');this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});if(cb)cb();});}
-        seg('qN','n');seg('qFmt','fmt');
-        seg('qVis','vis',function(){document.getElementById('qVisHint').textContent=st.vis==='public'?'Anyone on Trekkr can find and join it.':'Only players you send the link to can join.';});
-        document.getElementById('qWhen').textContent='Today, starting now ('+nowWib()+' WIB) · all levels · '+(me.player.name||'you')+' as organiser.';
-        document.getElementById('qfrm').addEventListener('submit',function(e){
-          e.preventDefault();var msg=document.getElementById('qMsg'),go=document.getElementById('qGo'),venue=document.getElementById('qVenue').value.trim();
-          if(!venue){msg.className='msg err';msg.textContent='Choose a venue.';return;}
-          try{localStorage.setItem('tk_qm_venue',venue);}catch(err){}
-          var start=nowWib(),end=nowWib(120);if(end<start)end='23:59';
-          go.disabled=true;go.textContent='Starting…';msg.textContent='';
-          api('regular/create',{title:'Quick match',venue:venue,date:today(),startTime:start,endTime:end,format:st.fmt,maxPlayers:+st.n,gender:'Open',minRating:null,maxRating:null,pricePerPlayer:'',visibility:st.vis,note:''})
-            .then(function(d){location.href='/match/'+encodeURIComponent(d.code)+'?created=1';})
-            .catch(function(err){go.disabled=false;go.textContent='Start quick match →';msg.className='msg err';msg.textContent=err.message;});
-        });
-      });
-    });
-  }
 
   /* ---------------- detail ---------------- */
   var M=null;
@@ -399,7 +357,9 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
     }
   }
 
-  if(code)loadDetail();else if(qs.get('quick'))renderQuick();else if(qs.get('new'))renderCreate();else renderList();
+  // Quick match = mode Mexicano (/mexicano); link lama ?quick=1 diarahkan ke sana.
+  if(qs.get('quick')&&!code){location.replace('/mexicano');return;}
+  if(code)loadDetail();else if(qs.get('new'))renderCreate();else renderList();
 })();
 </script>
 <script src="/ecosystem.js" data-site="trekkr"></script>
