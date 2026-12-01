@@ -233,42 +233,74 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 
 
   /* ---------------- quick match ----------------
-     Sign in, pick venue + players, done. Uses the same regular/create endpoint
-     with today's date and the current WIB time as start, so the match is live
-     immediately and results can be entered as soon as 4 players have joined. */
+     Playing now: sign in, set players + courts, type everyone's name, play.
+     Builds on Regular Match: regular/create (today, start = now WIB, link only)
+     then regular/add for each named player. Results are entered on the match page
+     and count toward ELO only after an opponent with a Trekkr account confirms. */
   function nowWib(addMin){var d=new Date(Date.now()+7*3600e3+(addMin||0)*60e3);return d.toISOString().slice(11,16);}
   function renderQuick(){
-    app.innerHTML='<a class="back" href="/">← Home</a><div class="rm-top"><div><h1>Quick <span>match</span></h1><p>Playing now? Set it up in seconds, share the link, and record the score after. Confirmed results count toward your Trekkr rating.</p></div><a class="btn btn--outline" href="/match?new=1">Schedule instead</a></div><div class="sec" id="qf"></div>';
+    app.innerHTML='<a class="back" href="/">← Home</a><div class="rm-top"><div><h1>Quick <span>match</span></h1><p>Playing now? Set players and courts, type everyone\'s name, then record the scores. Ratings update once an opponent confirms.</p></div><a class="btn btn--outline" href="/match?new=1">Schedule instead</a></div><div class="sec" id="qf"></div>';
     var qf=document.getElementById('qf');
     tok().then(function(t){
       if(!t)return loginBox(qf,'/match?quick=1');
       Promise.all([fetch(BASE+'/venues').then(function(r){return r.json();}).catch(function(){return {};}),
-        fetch(BASE+'/account/me?token='+encodeURIComponent(t)).then(function(r){return r.json();}).catch(function(){return {};})]).then(function(r){
+        fetch(BASE+'/account/me?token='+encodeURIComponent(t)).then(function(r){return r.json();}).catch(function(){return {};}),
+        fetch(BASE+'/players').then(function(r){return r.json();}).catch(function(){return {};})]).then(function(r){
         var me=r[1]||{};
         if(!me.player){qf.innerHTML='<div class="st"><b>No player profile on this account yet.</b><span>Claim or create your Trekkr profile first.</span><div class="row"><a class="btn btn--primary" href="/join">Claim / create profile</a></div></div>';return;}
         var vs=((r[0]&&r[0].venues)||[]).filter(function(v){return v.name&&!v.hidden;}).map(function(v){return v.name;}).sort();
+        var PL=((r[2]&&r[2].players)||[]).filter(function(p){return p.name;});
+        var byKey={};PL.forEach(function(p){byKey[slug(p.name)]=p;if(p.displayName)byKey[slug(p.displayName)]=byKey[slug(p.displayName)]||p;});
+        var meName=me.player.name, meDisp=me.player.display_name||me.player.display||meName;
         var last='';try{last=localStorage.getItem('tk_qm_venue')||'';}catch(e){}
+        var st={n:4,c:1,fmt:'individual'},names=[];
         qf.innerHTML='<form class="form" id="qfrm" novalidate>'+
-          '<div class="f"><label for="qVenue">Where are you playing?</label><input id="qVenue" list="qvlist" required placeholder="Pick a venue or type one" value="'+esc(last)+'"><datalist id="qvlist">'+vs.map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist></div>'+
-          '<div class="f"><label>Players</label><div class="seg" id="qN"><button type="button" data-v="4" class="on">4</button><button type="button" data-v="6">6</button><button type="button" data-v="8">8</button></div></div>'+
-          '<div class="f"><label>Format</label><div class="seg" id="qFmt"><button type="button" data-v="individual" class="on">Rotating partners</button><button type="button" data-v="fixed">Fixed partner</button></div></div>'+
-          '<div class="f"><label>Who can join</label><div class="seg" id="qVis"><button type="button" data-v="private" class="on">Link only</button><button type="button" data-v="public">Public</button></div><small id="qVisHint">Only players you send the link to can join.</small></div>'+
-          '<small style="display:block;margin-top:10px;color:var(--muted)" id="qWhen"></small>'+
+          '<div class="f"><label for="qVenue">Venue</label><input id="qVenue" list="qvlist" required placeholder="Pick a venue or type one" value="'+esc(last)+'"><datalist id="qvlist">'+vs.map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist></div>'+
+          '<div class="g2"><div class="f"><label>Players</label><div class="seg" id="qN"><button type="button" data-d="-1">−</button><button type="button" class="on" id="qNv" disabled>4</button><button type="button" data-d="1">+</button></div></div>'+
+          '<div class="f"><label>Courts</label><div class="seg" id="qC"><button type="button" data-d="-1">−</button><button type="button" class="on" id="qCv" disabled>1</button><button type="button" data-d="1">+</button></div><small id="qCh"></small></div></div>'+
+          '<div class="f"><label>Format</label><div class="seg" id="qFmt"><button type="button" data-v="individual" class="on">Rotating partners</button><button type="button" data-v="fixed">Fixed partner</button></div><small id="qFh">Partners change between games.</small></div>'+
+          '<div class="f"><label>Player names</label><datalist id="qplist">'+PL.map(function(p){return '<option value="'+esc(p.name)+'">'+(p.displayName&&p.displayName!==p.name?esc(p.displayName):'')+'</option>';}).join('')+'</datalist><div id="qNames"></div><small>Type a name and pick from the list — players must have a Trekkr profile so their rating can update.</small></div>'+
+          '<div class="box" style="margin-top:12px">Results count toward ratings after a player from the opposing team confirms with their Trekkr account (within 48 h).</div>'+
           '<button class="btn btn--primary" style="margin-top:14px;width:100%" id="qGo">Start quick match →</button><div class="msg" id="qMsg" role="status"></div></form>';
-        var st={n:4,fmt:'individual',vis:'private'};
-        function seg(id,key,cb){document.getElementById(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[key]=b.getAttribute('data-v');this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});if(cb)cb();});}
-        seg('qN','n');seg('qFmt','fmt');
-        seg('qVis','vis',function(){document.getElementById('qVisHint').textContent=st.vis==='public'?'Anyone on Trekkr can find and join it.':'Only players you send the link to can join.';});
-        document.getElementById('qWhen').textContent='Today, starting now ('+nowWib()+' WIB) · all levels · '+(me.player.name||'you')+' as organiser.';
+        function maxC(){return Math.max(1,Math.floor(st.n/4));}
+        function draw(){
+          document.getElementById('qNv').textContent=st.n;document.getElementById('qCv').textContent=st.c;
+          document.getElementById('qCh').textContent=st.c*4>st.n?'':(st.n-st.c*4?(st.n-st.c*4)+' sit out each round':'Everyone plays every round');
+          var box=document.getElementById('qNames'),h='<div class="pi" style="margin-top:6px"><div class="tk-ph" style="width:30px;height:30px">1</div><span class="nm">'+esc(meDisp)+'<small>You · organiser</small></span></div>';
+          for(var i=0;i<st.n-1;i++)h+='<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="tk-ph" style="width:30px;height:30px;flex:none">'+(i+2)+'</span><input data-q="'+i+'" list="qplist" autocomplete="off" placeholder="Player '+(i+2)+' name" value="'+esc(names[i]||'')+'" style="flex:1"></div>';
+          box.innerHTML=h;
+        }
+        function step(id,key,min,maxf){document.getElementById(id).addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;st[key]=Math.max(min,Math.min(maxf(),st[key]+ +b.getAttribute('data-d')));if(key==='n')st.c=Math.min(st.c,maxC());draw();});}
+        step('qN','n',4,function(){return 24;});step('qC','c',1,maxC);
+        document.getElementById('qFmt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.fmt=b.getAttribute('data-v');this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});document.getElementById('qFh').textContent=st.fmt==='fixed'?'Pairs stay together: player 1+2, 3+4, … (needs an even number).':'Partners change between games.';});
+        document.getElementById('qNames').addEventListener('input',function(e){var i=e.target.getAttribute('data-q');if(i!=null)names[+i]=e.target.value;});
+        draw();
         document.getElementById('qfrm').addEventListener('submit',function(e){
           e.preventDefault();var msg=document.getElementById('qMsg'),go=document.getElementById('qGo'),venue=document.getElementById('qVenue').value.trim();
-          if(!venue){msg.className='msg err';msg.textContent='Choose a venue.';return;}
-          try{localStorage.setItem('tk_qm_venue',venue);}catch(err){}
+          var err=function(x){msg.className='msg err';msg.textContent=x;};
+          if(!venue)return err('Choose a venue.');
+          if(st.fmt==='fixed'&&st.n%2)return err('Fixed partner needs an even number of players.');
+          var picked=[],seen={};seen[slug(meName)]=1;
+          for(var i=0;i<st.n-1;i++){
+            var raw=String(names[i]||'').trim();if(!raw)return err('Enter the name of player '+(i+2)+'.');
+            var p=byKey[slug(raw)];if(!p)return err('"'+raw+'" is not a Trekkr player — pick a name from the list.');
+            if(seen[slug(p.name)])return err(p.displayName+' is listed twice.');
+            seen[slug(p.name)]=1;picked.push(p.name);
+          }
+          try{localStorage.setItem('tk_qm_venue',venue);}catch(x){}
           var start=nowWib(),end=nowWib(120);if(end<start)end='23:59';
-          go.disabled=true;go.textContent='Starting…';msg.textContent='';
-          api('regular/create',{title:'Quick match',venue:venue,date:today(),startTime:start,endTime:end,format:st.fmt,maxPlayers:+st.n,gender:'Open',minRating:null,maxRating:null,pricePerPlayer:'',visibility:st.vis,note:''})
-            .then(function(d){location.href='/match/'+encodeURIComponent(d.code)+'?created=1';})
-            .catch(function(err){go.disabled=false;go.textContent='Start quick match →';msg.className='msg err';msg.textContent=err.message;});
+          go.disabled=true;go.textContent='Starting…';msg.className='msg';msg.textContent='';
+          api('regular/create',{title:'Quick match',venue:venue,date:today(),startTime:start,endTime:end,format:st.fmt,maxPlayers:st.n,gender:'Open',minRating:null,maxRating:null,pricePerPlayer:'',visibility:'private',note:'Quick match · '+st.c+' court'+(st.c>1?'s':'')})
+            .then(function(d){
+              var c=d.code,k=0;
+              function next(){
+                if(k>=picked.length){location.href='/match/'+encodeURIComponent(c)+'?created=1';return;}
+                msg.textContent='Adding players… '+(k+1)+'/'+picked.length;
+                return api('regular/add',{code:c,player:picked[k]}).then(function(){k++;return next();});
+              }
+              return next().catch(function(x){err('Match created, but '+x.message+' — open the match to fix the player list.');go.textContent='Open match →';go.disabled=false;go.onclick=function(ev){ev.preventDefault();location.href='/match/'+encodeURIComponent(c);};});
+            })
+            .catch(function(x){go.disabled=false;go.textContent='Start quick match →';err(x.message);});
         });
       });
     });
