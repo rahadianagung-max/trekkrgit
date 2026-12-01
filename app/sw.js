@@ -1,15 +1,20 @@
-/* Trekkr Player PWA — service worker. Cache the app shell for offline/instant
-   load; never cache API or auth (always network). Bump CACHE to invalidate. */
-var CACHE = "trekkr-app-v48";
+/* Trekkr Player PWA — service worker.
+   - Halaman (navigasi): network-first → selalu versi terbaru bila online,
+     fallback ke cache saat offline.
+   - Aset /app (css/js/ikon): stale-while-revalidate → tampil instan dari cache,
+     lalu diperbarui di latar belakang untuk pembukaan berikutnya.
+   - API & Supabase tidak pernah di-cache.
+   Bump CACHE hanya bila daftar SHELL berubah; update kode tidak lagi butuh bump. */
+var CACHE = "trekkr-app-v49";
 var SHELL = [
   "/app",
-  "/app/",
   "/app/index.html",
   "/app/app.css",
   "/app/app.js",
   "/app/api.js",
   "/app/manifest.webmanifest",
   "/trekkr-logo.png",
+  "/trekkr-auth.js",
   "/app/icons/icon-192.png",
   "/app/icons/icon-512.png",
   "/app/icons/apple-touch-icon.png",
@@ -27,6 +32,12 @@ self.addEventListener("activate", function (e) {
   );
 });
 
+function put(req, res) {
+  if (!res || !res.ok || res.type === "opaque") return;
+  var copy = res.clone();
+  caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); });
+}
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
@@ -34,17 +45,26 @@ self.addEventListener("fetch", function (e) {
 
   // Never cache API or Supabase — always hit the network.
   if (url.pathname.indexOf("/api/") === 0 || url.hostname.indexOf("supabase.co") !== -1) return;
+  if (url.origin !== location.origin) return;
 
-  // App-shell (same-origin under /app): cache-first, fall back to network.
-  if (url.origin === location.origin && url.pathname.indexOf("/app") === 0) {
+  var inApp = url.pathname === "/app" || url.pathname.indexOf("/app/") === 0;
+  var shared = url.pathname === "/trekkr-auth.js" || url.pathname === "/trekkr-logo.png";
+  if (!inApp && !shared) return;
+
+  // Navigasi: network-first (selalu HTML terbaru), offline → cache.
+  if (req.mode === "navigate") {
     e.respondWith(
-      caches.match(req).then(function (hit) {
-        return hit || fetch(req).then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () {}); });
-          return res;
-        }).catch(function () { return caches.match("/app/index.html"); });
-      })
+      fetch(req).then(function (res) { put("/app/index.html", res); return res; })
+        .catch(function () { return caches.match(req).then(function (hit) { return hit || caches.match("/app/index.html"); }); })
     );
+    return;
   }
+
+  // Aset: stale-while-revalidate.
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) { put(req, res); return res; }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
 });

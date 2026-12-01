@@ -1,17 +1,25 @@
 {
-  "name": "Trekkr Player",
+  "id": "/app",
+  "name": "Trekkr — Padel ELO",
   "short_name": "Trekkr",
-  "description": "Your padel passport, ranking & events — Trekkr ELO.",
+  "description": "Quick Match, live ELO, rankings & your padel passport — Trekkr.",
   "start_url": "/app",
-  "scope": "/app/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090D14",
   "theme_color": "#090D14",
   "lang": "id",
+  "categories": ["sports"],
   "icons": [
     { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/app/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/app/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Quick Match", "short_name": "Quick Match", "description": "Americano / Mexicano — courts, players & scores", "url": "/quick?from=app", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Rankings", "short_name": "Rankings", "url": "/app?tab=rankings", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Passport", "short_name": "Passport", "url": "/app?tab=passport", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

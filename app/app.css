@@ -505,3 +505,19 @@ h1.page,.rtitle,.vp-name,.lsx-title,.s2-tier,.tierprog .tp-cur,.bs-name{font-fam
   :root:not([data-theme="light"]) .seg button.on .segn{background:#090D14;color:var(--volt)}}
 :root[data-theme="dark"] :is(.seg,.vp-seg,.vp-gseg) button.on{background:var(--volt);color:#090D14}
 :root[data-theme="dark"] .seg button.on .segn{background:#090D14;color:var(--volt)}
+
+/* ---------- Konsep baru: Quick Match di tengah (welcome + tab bar) ---------- */
+a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.wc-cta .wc-qm{font-size:17px;letter-spacing:.02em}
+.wc-cta .btn.ghost{margin-top:10px}
+.tab-qm{text-decoration:none;color:#fff;position:relative;white-space:nowrap;letter-spacing:.02em}
+.tab-qm .ic{width:48px;height:42px;margin-top:-20px;background:var(--or);color:#fff;border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.tab-qm .ic svg{width:24px;height:24px}
+.tab-qm:active .ic{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.tab.tab-qm{color:var(--or)}
+/* Banner versi baru (dipasang oleh index.html saat service worker berganti) */
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--safe-b,0px));max-width:496px;margin:0 auto;z-index:60;
+  display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--ink,#090D14);color:#fff;border:2px solid #D2F802;
+  font-family:var(--mono,ui-monospace,monospace);font-size:12px}
+.updbar span{flex:1}
+.updbar button{background:#D2F802;color:#090D14;border:0;font:inherit;font-weight:800;padding:7px 10px;text-transform:uppercase;letter-spacing:.06em}

@@ -273,6 +273,12 @@
       }
       // Deep link from a shared WhatsApp invite: ?venue=<slug> opens that venue
       // page (works for guests too — booking then prompts sign-in).
+      // Shortcut dari ikon app (tekan lama): /app?tab=rankings | passport | history | profil
+      var tp = qparam("tab");
+      if (!cp && ["passport", "rankings", "history", "profil"].indexOf(tp) >= 0) {
+        S.view = tp;
+        try { w.history.replaceState({}, "", w.location.pathname); } catch (e) {}
+      }
       var vp = qparam("venue");
       if (vp) {
         S.venueSlug = vp; S.venueTab = "sched"; S.venueGender = "men"; S.view = "venue";
@@ -328,13 +334,14 @@
           '<p class="wc-tag">Your padel passport — every match builds your journey.</p>' +
         '</div>' +
         '<ul class="wc-list">' +
-          '<li><b>Live ELO &amp; tier</b><span>Watch your rating move after every match.</span></li>' +
-          '<li><b>National rankings</b><span>See where you stand across Indonesia.</span></li>' +
-          '<li><b>Ranked play &amp; league</b><span>Join ranked sessions, then the monthly league.</span></li>' +
+          '<li><b>Quick Match</b><span>Americano or Mexicano — courts, players &amp; scores in minutes.</span></li>' +
+          '<li><b>Live ELO &amp; national rankings</b><span>Your rating moves once opponents confirm the result.</span></li>' +
+          '<li><b>League, academy &amp; tournaments</b><span>Trekkr League, Academy and every recorded tournament.</span></li>' +
         '</ul>' +
         '<div class="wc-count" id="wc-count" hidden><b id="wc-num">—</b><span>players already on Trekkr</span></div>' +
         '<div class="wc-cta">' +
-          '<button class="btn" id="wc-start">Play Now</button>' +
+          '<a class="btn wc-qm" href="/quick?from=app">Quick Match →</a>' +
+          '<button class="btn ghost" id="wc-start">' + (signedIn ? 'My Passport' : 'Sign in') + '</button>' +
           (signedIn ? '' : '<button class="link" id="wc-guest">Browse as guest</button>') +
           '<a class="link wc-admin" href="https://admin.trekkr.online" style="color:var(--faint);font-size:12px;margin-top:6px;text-decoration:none">Venue admin? Sign in →</a>' +
         '</div>' +
@@ -345,7 +352,7 @@
     fillPlayerCount();
     d.getElementById("wc-start").onclick = function () { S.view = S.session ? "passport" : "login"; render(); };
     var g = d.getElementById("wc-guest");
-    if (g) g.onclick = function () { S.view = "main"; render(); };
+    if (g) g.onclick = function () { S.view = "rankings"; render(); };
   }
 
   /* ---------- LOGIN ---------- */
@@ -576,24 +583,28 @@
     rankings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.6a2.4 2.4 0 0 0 3 2.6"/><path d="M17 6h2.4a2.4 2.4 0 0 1-3 2.6"/><path d="M9.5 16.5h5l.6 3.5h-6.2z"/><line x1="12" y1="13.4" x2="12" y2="16.5"/></svg>',
     // Play → racket
     main: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10.2" cy="8.8" rx="6" ry="6.6"/><path d="M6.5 13.4 3.7 20.3"/><path d="M8.7 18.7 5.9 21"/><path d="M6.6 8.7 13.8 6M6.9 11.4l6.6-2.6M9.6 5.2l3.8 6.4" stroke-width="1"/></svg>',
+    // Quick Match → bolt
+    quick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></svg>',
     // History → clock/log
     history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.8"/></svg>',
     // Profile → person
     profil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.4-3.6 3.4-6 7.2-6s6.8 2.4 7.2 6"/></svg>',
   };
   function tabbarHTML() {
-    var tabs = [["passport", "Passport"], ["rankings", "Rankings"], ["main", "PlayRank"], ["history", "History"], ["profil", "Profile"]];
+    // Konsep baru: Quick Match jadi tombol utama di tengah tab bar.
+    var tabs = [["passport", "Passport"], ["rankings", "Rankings"], ["quick", "Quick Match"], ["history", "History"], ["profil", "Profile"]];
     var active = S.view;
     if (S.view === "ranked-info") active = (S.prev === "passport") ? "passport" : "profil";
     if (S.view === "player") active = "rankings";
     if (S.view === "venue") active = "main";
     if (S.view === "edit") active = "profil";
     return '<nav class="tabbar">' + tabs.map(function (t) {
+      if (t[0] === "quick") return '<a class="tab tab-qm" href="/quick?from=app" data-tab="quick"><span class="ic">' + TAB_ICONS.quick + '</span>' + t[1] + '</a>';
       return '<button class="tab' + (t[0] === active ? " on" : "") + '" data-tab="' + t[0] + '"><span class="ic">' + TAB_ICONS[t[0]] + '</span>' + t[1] + '</button>';
     }).join("") + '</nav>';
   }
   function bindTabs() {
-    Array.prototype.forEach.call(d.querySelectorAll(".tab"), function (b) {
+    Array.prototype.forEach.call(d.querySelectorAll("button.tab"), function (b) {
       b.onclick = function () { S.view = b.getAttribute("data-tab"); refreshTabbar(); renderView(); w.scrollTo(0, 0); };
     });
   }
