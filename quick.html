@@ -907,13 +907,13 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
               <div class="rm-live-bar" id="rm-live-bar" style="display:none;margin-top:16px">
                 <div class="rm-live-bar-top">
                   <span class="rm-live-badge"><span class="rm-live-dot"></span> LIVE</span>
-                  <span class="rm-live-txt">Live standings &amp; analysis (this phone)</span>
+                  <span class="rm-live-txt">Live standings for players</span>
                 </div>
                 <div class="rm-live-linkrow">
                   <span class="rm-live-link" id="rm-live-link">trekkr.online/live/quick</span>
                 </div>
                 <div class="rm-live-actions">
-                  <button class="rm-live-btn" id="rm-live-copy" onclick="rmCopyLive()">📊 Open standings</button>
+                  <button class="rm-live-btn" id="rm-live-copy" onclick="qmShareTeam(this)">📤 Share to team</button>
                   
                 </div>
                 <div class="qm-hide" style="font-size:11.5px;color:var(--txt3);margin-top:8px;line-height:1.45">Opens in a new tab on this phone and updates as you score — handy to show players the standings and stats.</div>
@@ -2003,6 +2003,7 @@ function rmDemoPublish(final){
       line:lg?`Won ${top.w} of ${top.played}, point diff ${top.pd>=0?'+':''}${top.pd}. Quick match.`
              :`${top.wins}W ${top.losses}L · ${qmSysLabel()}. Ratings update after an opponent confirms.`, ai:false}:null;
     localStorage.setItem(RM_DEMO_LIVE_KEY, JSON.stringify({code:'quick',status:final?'final':'live',data:snap,recap,updatedAt:new Date().toISOString()}));
+    qmLivePush(snap, !!final);
   }catch(e){}
 }
 
@@ -2453,7 +2454,7 @@ function rmRenderDoneScreen(standings){
       </div>
     </div>`).join('');
 }
-function rmShare(){ window.open('/live/quick','_blank'); }
+function rmShare(){ window.open(QM.live&&QM.live.url?QM.live.url:'/live/quick','_blank'); }
 function rmNewMatch(){ if(QM.sent||confirm('Start a new quick match? This session will be cleared.')){ qmClear(); location.reload(); } }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -2461,7 +2462,7 @@ function rmNewMatch(){ if(QM.sent||confirm('Start a new quick match? This sessio
    save/resume, and sending the finished session to Trekkr as a Regular Match.
    ══════════════════════════════════════════════════════════════════════ */
 var QM_BASE=(location.hostname==='trekkr.online'||(location.hostname.endsWith('.vercel.app')&&location.hostname.startsWith('trekkrgit')))?'/api':'https://trekkr.online/api';
-var QM={ me:null, ended:false, sent:null, pendingCode:'' };
+var QM={ me:null, ended:false, sent:null, pendingCode:'', live:null };
 var QM_STATE_KEY='tk_quick_state';
 function simSyncToolbar(){}
 function qmKey(n){ return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,''); }
@@ -2762,7 +2763,7 @@ rmGoToPlayers=function(){
 
 /* ── save / resume on this phone ── */
 function qmSave(){
-  try{ localStorage.setItem(QM_STATE_KEY, JSON.stringify({ v:1, savedAt:Date.now(), me:QM.me&&QM.me.name, ended:QM.ended, sent:QM.sent, pendingCode:QM.pendingCode,
+  try{ localStorage.setItem(QM_STATE_KEY, JSON.stringify({ v:1, savedAt:Date.now(), me:QM.me&&QM.me.name, ended:QM.ended, sent:QM.sent, pendingCode:QM.pendingCode, live:QM.live,
     RM:{courts:RM.courts,gender:RM.gender,format:RM.format,scoreFormat:RM.scoreFormat,scoreTarget:RM.scoreTarget,system:RM.system,partner:RM.partner,teams:RM.teams,venue:RM.venue,startElo:RM.startElo,
         selectedPlayers:RM.selectedPlayers,playerStats:RM.playerStats,rounds:RM.rounds,currentRound:RM.currentRound,matchId:RM.matchId} })); }catch(e){}
 }
@@ -2772,13 +2773,68 @@ function qmRestore(){
   if(!raw) return false;
   var st; try{ st=JSON.parse(raw); }catch(e){ return false; }
   if(!st||!st.RM||!st.RM.rounds||!st.RM.rounds.length||Date.now()-st.savedAt>36*3600e3||qmKey(st.me)!==qmKey(QM.me.name)){ qmClear(); return false; }
-  Object.assign(RM, st.RM); QM.ended=!!st.ended; QM.sent=st.sent||null; QM.pendingCode=st.pendingCode||'';
+  Object.assign(RM, st.RM); QM.ended=!!st.ended; QM.sent=st.sent||null; QM.pendingCode=st.pendingCode||''; QM.live=st.live||null;
   document.getElementById('rm-courts-val').textContent=RM.courts; document.getElementById('rm-score-target').textContent=RM.scoreTarget;
   qmSetPartner(RM.partner||'rotate'); qmSetSystem(RM.system); rmSetScoreFormat(RM.scoreFormat); rmSetGender(RM.gender);
   var v=document.getElementById('qm-venue'); if(v) v.value=RM.venue||'';
   if(QM.ended){ rmRenderDoneScreen(rmGetLeaderboard()); rmGo('done'); qmRenderSend(); }
   else { rmGo('match'); rmSwitchTab('courts'); rmRenderMatchScreen(); rmUpdateLiveBar(); rmUpdateFairBar(); }
   return true;
+}
+
+/* ── Share to team: public live page (/live/<code>) ──
+   Uses the existing public live service (POST /api/live create → update → finalize,
+   the same one venue PlayRank uses). The link is created the first time the
+   organiser shares; after that every score/round is pushed (debounced) so the
+   team sees the standings update on their own phones. */
+var QM_LIVE_T=null;
+function qmLiveSession(){ var s=rmLiveSnapshot(false); return s; }
+function qmLivePost(body){
+  return fetch(QM_BASE+'/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;});});
+}
+function qmLiveEnsure(){
+  if(QM.live&&QM.live.code) return Promise.resolve(QM.live);
+  return qmLivePost({action:'create', session:qmLiveSession(), venue:RM.venue||'Quick match'}).then(function(d){
+    var url=d.url||(location.origin+'/live/'+d.code);
+    if(!/^https?:\/\/(trekkr\.online|[a-z0-9-]+\.vercel\.app)\//.test(url)) url='https://trekkr.online/live/'+d.code;
+    QM.live={code:d.code,key:d.key,url:url}; qmSave(); return QM.live;
+  });
+}
+function qmLivePush(snap, final){
+  if(!QM.live||!QM.live.code) return;
+  clearTimeout(QM_LIVE_T);
+  var run=function(){ qmLivePost({action:final?'finalize':'update', code:QM.live.code, key:QM.live.key, session:snap, venue:RM.venue||'Quick match'}).catch(function(){}); };
+  if(final) run(); else QM_LIVE_T=setTimeout(run,1200);
+}
+function qmLiveShareText(url){ return '🎾 Live standings · '+(RM.venue||'Quick match')+' ('+qmSysLabel()+')\n'+url; }
+function qmShareTeam(btn){
+  var label=btn?btn.innerHTML:'';
+  if(btn){ btn.disabled=true; btn.textContent='Creating link…'; }
+  qmLiveEnsure().then(function(L){
+    if(btn){ btn.disabled=false; btn.innerHTML=label; }
+    var txt=qmLiveShareText(L.url);
+    if(navigator.share){ navigator.share({title:'Live standings',text:txt}).catch(function(){ qmShareSheet(L.url,txt); }); }
+    else qmShareSheet(L.url,txt);
+  }).catch(function(e){ if(btn){ btn.disabled=false; btn.innerHTML=label; } alert('Could not create the share link: '+e.message); });
+}
+function qmShareSheet(url,txt){
+  var el=document.getElementById('qm-share-sheet');
+  if(!el){ el=document.createElement('div'); el.id='qm-share-sheet'; el.className='rm-modal-overlay'; el.onclick=function(e){ if(e.target===el) el.classList.add('hidden'); }; document.body.appendChild(el); }
+  el.innerHTML='<div class="rm-modal" onclick="event.stopPropagation()"><div class="rm-modal-handle"></div>'
+    +'<div class="rm-modal-title">Share to team</div>'
+    +'<p style="font-size:12.5px;color:var(--txt2);margin:0 0 8px">Players open this link to follow the courts and standings live on their own phone.</p>'
+    +'<input class="rm-input" id="qm-share-url" readonly value="'+qmEsc(url)+'" onclick="this.select()"/>'
+    +'<div class="rm-grid2" style="margin-top:10px"><button class="rm-btn-full rm-btn-ghost" id="qm-share-copy">Copy link</button>'
+    +'<a class="rm-btn-full rm-btn-primary" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a></div>'
+    +'<button class="link" id="qm-share-close" style="display:block;margin:12px auto 0;background:none;border:0;font-weight:700;color:var(--txt3);cursor:pointer">Close</button></div>';
+  el.classList.remove('hidden');
+  document.getElementById('qm-share-close').onclick=function(){ el.classList.add('hidden'); };
+  document.getElementById('qm-share-copy').onclick=function(){
+    var b=this, ok=function(){ b.textContent='✓ Copied'; };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok,function(){ var i=document.getElementById('qm-share-url'); i.select(); document.execCommand('copy'); ok(); });
+    else { var i=document.getElementById('qm-share-url'); i.select(); document.execCommand('copy'); ok(); }
+  };
 }
 
 /* ── send results: Regular Match → opponent confirms → ELO ── */
