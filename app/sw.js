@@ -5,7 +5,7 @@
      lalu diperbarui di latar belakang untuk pembukaan berikutnya.
    - API & Supabase tidak pernah di-cache.
    Bump CACHE hanya bila daftar SHELL berubah; update kode tidak lagi butuh bump. */
-var CACHE = "trekkr-app-v49";
+var CACHE = "trekkr-app-v50";
 var SHELL = [
   "/app",
   "/app/index.html",
