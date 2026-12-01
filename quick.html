@@ -833,7 +833,7 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
             </div>
 
             <div class="qm-newhint">
-              💡 New player? Type a <b>full 2-word name</b> (e.g. <b>Budi Santoso</b>).
+              💡 Not on Trekkr? Type their <b>full name</b> and tap <b>+ Add as a new player</b>.
             </div>
 
             <div id="rm-confirmed-quick" style="display:none;margin-bottom:12px"></div>
@@ -1246,7 +1246,10 @@ function rmRenderPlayers() {
   ).slice(0, q ? 60 : 30);
   const listEl = document.getElementById('rm-player-list');
   if (!filtered.length && q) {
-    listEl.innerHTML = `<div style="padding:8px 0 16px;font-size:13px;color:var(--txt3)">No Trekkr player "<strong style="color:var(--on)">${q.replace(/[<>&]/g,'')}</strong>". Players need a Trekkr profile so their rating can update — they can create one at <b>trekkr.online/join</b>.</div>`;
+    const qs = document.getElementById('rm-search').value.trim().replace(/[<>&"']/g,'');
+    listEl.innerHTML = `<div style="padding:6px 0 10px;font-size:12.5px;color:var(--txt3)">"<strong style="color:var(--on)">${qs}</strong>" is not on Trekkr yet.</div>
+      <button class="rm-btn-full rm-btn-primary qm-addnew" onclick="rmOpenAdd(document.getElementById('rm-search').value)">+ Add "${qs}" as a new player</button>
+      <div style="font-size:11px;color:var(--txt3);margin-top:6px;line-height:1.4">A Trekkr profile is created when you send the results, so their rating counts too. They can claim it later.</div>`;
     return;
   }
   if (!filtered.length) {
@@ -1335,6 +1338,7 @@ function rmUpdateRec() {
     return;
   }
   const active = c*4, byePerRound = n-active;
+  if (byePerRound < 0) { banner.style.display='none'; return; }
   let rec, detail;
   if (byePerRound === 0) {
     rec = Math.max(6, n-1);
@@ -1356,7 +1360,8 @@ function rmOpenAdd(rawName) {
   document.getElementById('rm-ln').value = words.slice(1).map(cap).join(' ');
   document.getElementById('rm-add-error').classList.add('hidden');
   document.getElementById('rm-add-preview').classList.add('hidden');
-  rmSetAddGender('M');
+  rmSetAddGender(RM.gender==='F'?'F':'M');
+  rmUpdateAddPreview();
   document.getElementById('rm-modal-add').classList.remove('hidden');
   setTimeout(()=>document.getElementById(words.length>1?'rm-ln':'rm-fn').focus(),100);
 }
@@ -1376,8 +1381,10 @@ function rmHandleAdd() {
   const fn=document.getElementById('rm-fn').value.trim(), ln=document.getElementById('rm-ln').value.trim();
   if(!fn||!ln){rmShowErr('rm-add-error','First and last name are required');return;}
   const fullName = [fn,ln].map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
-  if(RM.allPlayers.find(p=>p.name.toLowerCase()===fullName.toLowerCase())){rmShowErr('rm-add-error',`"${fullName}" already exists. Pick from the list.`);return;}
-  const np = { name:fullName, displayName:fullName, gender:RM.newGender, elo:RM.startElo, matchCount:0, verified:false };
+  if(!/^[\p{L}][\p{L}'.-]*( [\p{L}][\p{L}'.-]*)+$/u.test(fullName.replace(/\s+/g,' '))){rmShowErr('rm-add-error','Use letters only for the first and last name.');return;}
+  if(RM.allPlayers.find(p=>p.name.toLowerCase()===fullName.toLowerCase()||(p.displayName||'').toLowerCase()===fullName.toLowerCase())){rmShowErr('rm-add-error',`"${fullName}" already exists. Pick from the list.`);return;}
+  if(RM.gender!=='MIXED'&&RM.newGender!==RM.gender){rmShowErr('rm-add-error',`This session is ${RM.gender==='F'?"women's":"men's"} — pick ${RM.gender==='F'?'Female':'Male'} or change the category.`);return;}
+  const np = { name:fullName, displayName:fullName, gender:RM.newGender, elo:RM.startElo, matchCount:0, verified:false, newPlayer:true };
   RM.allPlayers.push(np);
   RM.selectedPlayers.push({...np});
   document.getElementById('rm-search').value='';
@@ -2824,7 +2831,10 @@ function qmSend(){
     function next(){
       if(k>=others.length) return Promise.resolve();
       say('Adding players… '+(k+1)+'/'+others.length);
-      return qmApi('regular/add',{code:d.code,player:others[k]}).then(function(){k++;return next();});
+      var sp=RM.selectedPlayers.find(function(p){return p.name===others[k];})||{};
+      var body={code:d.code,player:others[k]};
+      if(sp.newPlayer){ body.create=true; body.gender=sp.gender||RM.gender; body.elo=sp.elo||RM.startElo; }
+      return qmApi('regular/add',body).then(function(){k++;return next();});
     }
     return next().then(function(){ say('Sending '+G.length+' games…'); return qmApi('regular/submit',{code:d.code,games:G}); })
       .then(function(){ QM.sent={code:d.code}; QM.pendingCode=''; qmSave(); qmRenderSend(); });

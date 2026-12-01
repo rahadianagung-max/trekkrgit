@@ -1256,7 +1256,29 @@ async function rmMembership(action, body) {
     if (!isCreator) return respond(403, { error: "Only the organiser can add players" });
     const want = String(b.player || "").trim();
     if (!want) return respond(400, { error: "Type a player name" });
-    const rec = (await playerLookup())[normName(want)];
+    let rec = (await playerLookup())[normName(want)];
+    // Quick match "instant add" (Des 2026): with create:true the organiser can add a
+    // brand-new player — a fresh, unverified Players row (+ INITIAL ELO_Log row, the
+    // same shape addPlayer writes) is created, claimable later by that player.
+    if (!rec && b.create === true) {
+      const clean = want.replace(/\s+/g, " ");
+      if (!/^[\p{L}][\p{L}'.-]*( [\p{L}][\p{L}'.-]*)+$/u.test(clean) || clean.length > 60) return respond(400, { error: "Type the new player's full name (first and last name)" });
+      if ((m.players || []).length >= (m.max_players || 0)) return respond(400, { error: "This match is full" });
+      const gNew = String(b.gender || "").toUpperCase().startsWith("F") ? "F" : "M";
+      if (!rmGenderOk(m, gNew)) return respond(400, { error: `This match is for ${m.gender} players` });
+      const eloNew = Math.max(600, Math.min(3200, parseInt(b.elo, 10) || 1350));
+      const nameNew = clean.split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      const sheets = getSheets(), now = new Date().toISOString();
+      await sheets.spreadsheets.values.append({
+        spreadsheetId: SHEET_ID, range: `${TABS.players}!A:I`, valueInputOption: "USER_ENTERED",
+        requestBody: { values: [[nameNew, "", "FALSE", nameNew, gNew, "", "", "", now]] },
+      });
+      await sheets.spreadsheets.values.append({
+        spreadsheetId: SHEET_ID, range: `${TABS.elo_log}!A:G`, valueInputOption: "USER_ENTERED",
+        requestBody: { values: [["INITIAL", nameNew, eloNew, 0, 0, 0, now]] },
+      });
+      rec = { name: nameNew, display: nameNew, gender: gNew, created: true };
+    }
     if (!rec) return respond(400, { error: `"${want.slice(0, 60)}" is not a Trekkr player yet — pick a name from the list or ask them to create a profile` });
     if (rmIn(m, rec.name)) return respond(200, { ok: true, already: true, player: rec.name });
     if ((m.players || []).length >= (m.max_players || 0)) return respond(400, { error: "This match is full" });
@@ -1266,7 +1288,7 @@ async function rmMembership(action, body) {
       if ((m.min_rating != null && rt < m.min_rating) || (m.max_rating != null && rt > m.max_rating)) return respond(400, { error: `${rec.display}'s rating (${rt}) is outside this match's range` });
     }
     await supaRest("POST", "regular_match_players", [{ match_id: m.id, player_name: rec.name, display: rec.display, gender: rec.gender }], "return=minimal");
-    return respond(200, { ok: true, player: rec.name });
+    return respond(200, { ok: true, player: rec.name, created: !!rec.created });
   }
   if (action === "remove") {
     if (!isCreator) return respond(403, { error: "Only the organiser can remove players" });
