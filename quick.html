@@ -579,6 +579,43 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 #rm-done .rm-podium-base{display:none !important}
 #rm-done .rm-done-hero{padding-bottom:8px !important}
 #rm-done .rm-done{gap:6px !important}
+/* tombol segmen: tanpa animasi; 3 pilihan sistem muat satu baris */
+#rm-root .rm-seg-btn{transition:none !important;white-space:nowrap}
+#rm-setup .qm-c-sys .rm-segment:first-of-type .rm-seg-btn{font-size:10.5px !important;padding:8px 3px !important;letter-spacing:.03em}
+/* Pair Teams: daftar pair 2 kolom & scroll di dalam, tombol Start selalu terlihat */
+#rm-teams.active .rm-players{display:flex;flex-direction:column;height:calc(100dvh - var(--qm-top) - 16px);padding:8px 0 0 !important;box-sizing:border-box}
+#rm-teams .rm-back{margin-bottom:4px !important;font-size:12px !important}
+#rm-teams .rm-players>p:first-of-type{font-size:18px !important;margin:0}
+#rm-teams .rm-players>p:nth-of-type(2){font-size:11.5px !important;margin:2px 0 6px !important}
+#rm-teams #rm-teams-formed{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+#rm-teams #rm-teams-formed .rm-court-card{margin:0 !important;padding:6px 8px !important;flex-wrap:wrap;gap:4px !important;box-shadow:none !important}
+#rm-teams #rm-teams-formed .rm-court-badge{font-size:9.5px !important;padding:1px 6px !important}
+#rm-teams #rm-teams-formed .rm-court-card>div{font-size:12px;flex:0 0 100% !important;order:3;gap:3px !important}
+#rm-teams #rm-teams-formed .rm-court-card>div>div[style*="border-radius:50%"]{display:none !important}
+#rm-teams #rm-teams-formed .rm-court-card span{font-size:12px !important}
+#rm-teams #rm-teams-formed .rm-chip{font-size:10px !important;padding:1px 6px !important;margin-left:auto}
+#rm-teams #rm-teams-formed .rm-empty{grid-column:1/-1}
+#rm-teams .rm-players>div[style*="Not paired"],#rm-teams .rm-players>div[style*="margin:16px 0 8px"]{margin:6px 0 4px !important}
+#rm-teams #rm-teams-pool{max-height:96px;overflow-y:auto;gap:5px !important}
+#rm-teams .rm-players>div[style*="margin-top:16px"]{margin-top:6px !important}
+#rm-teams .rm-players>div[style*="height:90px"]{display:none}
+#rm-teams .rm-bottom-bar{position:static !important;margin:0 !important;padding:8px 0 10px !important;border-top:0 !important;background:transparent !important}
+/* pemain duduk: chip sebaris */
+#rm-match .rm-bye-card{padding:6px 9px !important}
+#rm-match #rm-bye-title{margin-bottom:3px !important;font-size:11px !important}
+#rm-match #rm-bye-players{display:flex;flex-wrap:wrap;gap:4px 10px}
+#rm-match #rm-bye-players>div{padding:0 !important;gap:4px !important}
+#rm-match #rm-bye-players>div>div{width:18px !important;height:18px !important;font-size:8px !important}
+#rm-match #rm-bye-players span{font-size:12px !important}
+/* 3+ court: kartu court lebih pendek (analisa cukup bar %) */
+#rm-court-cards.qm-many .qm-ins .tk{display:none}
+#rm-court-cards.qm-many .qm-ins{margin-top:4px !important;padding-top:0 !important;border-top:0 !important}
+#rm-court-cards.qm-many .qm-ins .lbl{font-size:9.5px !important}
+#rm-court-cards.qm-many .rm-court-hdr{margin-bottom:2px !important}
+#rm-court-cards.qm-many .rm-score-team-name{margin-bottom:2px !important}
+#rm-court-cards.qm-many .rm-score-input{height:36px !important;font-size:19px !important}
+#rm-court-cards.qm-many .rm-score-vs{margin-top:12px !important}
+#rm-court-cards.qm-many .rm-court-card{margin-bottom:6px !important;padding:6px 9px !important}
 @media (max-height:720px){#rm-done .rm-rank-row{padding:1px 7px !important;margin-bottom:2px !important}#rm-done .rm-done-title{font-size:17px !important}#rm-done .rm-rank-meta{display:none}#rm-done .rm-podium-crown{display:none}#rm-done .qm-send p{margin-bottom:4px !important}}
 </style>
 </head>
@@ -626,6 +663,11 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
               <div class="rm-segment">
                 <button class="rm-seg-btn active" id="qm-sys-americano" onclick="qmSetSystem('americano')">Americano</button>
                 <button class="rm-seg-btn" id="qm-sys-mexicano" onclick="qmSetSystem('mexicano')">Mexicano</button>
+                <button class="rm-seg-btn" id="qm-sys-kotc" onclick="qmSetSystem('kotc')">King of Court</button>
+              </div>
+              <div class="rm-segment qm-pt-seg" style="margin-top:6px">
+                <button class="rm-seg-btn active" id="qm-pt-rotate" onclick="qmSetPartner('rotate')">Rotating partners</button>
+                <button class="rm-seg-btn" id="qm-pt-fixed" onclick="qmSetPartner('fixed')">Fixed pairs</button>
               </div>
               <p class="rm-hint" id="qm-sys-hint"></p>
             </div>
@@ -809,13 +851,16 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
           <div class="rm-players">
             <button class="rm-back" onclick="rmGo('players')" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;color:var(--on-v);cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:16px">← Back to Players</button>
             <p style="font-family:'Saira Condensed',sans-serif;font-size:20px;font-weight:800;text-transform:uppercase">Pair Teams</p>
-            <p style="font-size:13px;color:var(--txt2);margin:6px 0 14px">Tap two players to form a pair. The pairing stays for the whole league session.</p>
+            <p style="font-size:13px;color:var(--txt2);margin:6px 0 14px">Tap two players to form a pair. The pairing stays for the whole session.</p>
             <div id="rm-teams-plan" style="display:none;margin-bottom:12px;padding:12px 14px;background:var(--blue-lt);border:1.5px solid var(--blue-mid);border-radius:var(--r-rm-sm);font-size:12.5px;line-height:1.55;color:var(--txt)"></div>
             <div class="rm-alert rm-alert-red hidden" id="rm-teams-error"></div>
             <div id="rm-teams-formed"></div>
             <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--txt3);margin:16px 0 8px">Not paired yet</div>
             <div id="rm-teams-pool" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-            <button class="rm-btn-full rm-btn-ghost" style="margin-top:16px" onclick="rmAutoPairRest()">🎲 Auto-pair the rest (balanced by ELO)</button>
+            <div style="display:flex;gap:8px;margin-top:16px">
+              <button class="rm-btn-full rm-btn-ghost" onclick="qmRandomPairRest()">🎲 Random pairs</button>
+              <button class="rm-btn-full rm-btn-ghost" onclick="rmAutoPairRest()">⚖️ Balanced (ELO)</button>
+            </div>
             <div style="height:90px"></div>
             <div class="rm-bottom-bar">
               <button class="rm-btn-full rm-btn-primary" id="rm-teams-start" onclick="rmConfirmTeams()" disabled>Pair everyone first</button>
@@ -850,7 +895,7 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
               <div id="rm-court-cards"></div>
               <div id="rm-bye-section" style="display:none">
                 <div class="rm-bye-card">
-                  <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px">⏸ Resting This Round</div>
+                  <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px" id="rm-bye-title">⏸ Resting This Round</div>
                   <div id="rm-bye-players"></div>
                 </div>
               </div>
@@ -1031,7 +1076,7 @@ const RM = {
   teams: [], _teamPick: null,
   playerStats: {}, rounds: [], currentRound: 0,
   newGender: 'M', matchId: '', activeTab: 'courts',
-  venue: '', system: 'americano', lastFlags: [], flagged: null,
+  venue: '', system: 'americano', partner: 'rotate', lastFlags: [], flagged: null,
   league: { pairs: 14, hours: 4, mins: 17, start: '19:00', k: 4, kAuto: true, winners: 3, schedule: [] },
 };
 var RM_LIVE = { code: '', key: '', busy: false };
@@ -1090,6 +1135,12 @@ function rmChangeCourts(d) {
   if (RM.format === 'league') {
     document.getElementById('rm-courts-hint').textContent = `At least ${RM.courts*2} pairs needed`;
     rmLeagueRenderSetup();
+  } else if (RM.system === 'kotc') {
+    if (RM.courts < 3) { RM.courts = 3; document.getElementById('rm-courts-val').textContent = 3; }
+    document.getElementById('rm-courts-hint').textContent = `Exactly ${RM.courts*4+2} players (${RM.courts*2+1} pairs)`;
+    document.getElementById('rm-sel-min').textContent = ` / ${RM.courts*4+2}`;
+  } else if (RM.partner === 'fixed') {
+    document.getElementById('rm-courts-hint').textContent = `At least ${RM.courts*4} players (even)`;
   }
   rmUpdateStartBtn();
   rmUpdateRec();
@@ -1253,9 +1304,17 @@ function rmUpdateStartBtn() {
     else { btn.textContent=`Pair ${n/2} teams →`; btn.disabled=false; }
     return;
   }
-  const min = RM.courts*4, n = RM.selectedPlayers.length;
+  const min = RM.courts*4, n = RM.selectedPlayers.length, fixed = RM.partner === 'fixed';
+  if (RM.system === 'kotc') {
+    const need = RM.courts*4+2;
+    if (n < need) { btn.textContent=`${need-n} more players needed`; btn.disabled=true; }
+    else if (n > need) { btn.textContent=`Remove ${n-need} — King of the Court needs exactly ${need}`; btn.disabled=true; }
+    else { btn.textContent=fixed?`Pair ${n/2} teams →`:`Start King of the Court (${n}) →`; btn.disabled=false; }
+    return;
+  }
   if (n < min) { btn.textContent=`${min-n} more players needed`; btn.disabled=true; }
-  else { btn.textContent=`Start Match (${n} players) →`; btn.disabled=false; }
+  else if (fixed && n % 2) { btn.textContent='Odd number of players — pairs need 2 each'; btn.disabled=true; }
+  else { btn.textContent=fixed?`Pair ${n/2} teams →`:`Start Match (${n} players) →`; btn.disabled=false; }
 }
 function rmUpdateRec() {
   const n = RM.selectedPlayers.length, c = RM.courts;
@@ -1270,6 +1329,11 @@ function rmUpdateRec() {
     return;
   }
   if (n < 4) { banner.style.display='none'; return; }
+  if (RM.system === 'kotc') {
+    banner.style.display='block';
+    document.getElementById('rm-rec-text').innerHTML = `King of the Court: ${c} courts · <strong>${c*4+2} players</strong>. Winners move up a court, losers move down; the losers on the bottom court sit out one round. Whoever wins the King court (court 1) in the last round wins.`;
+    return;
+  }
   const active = c*4, byePerRound = n-active;
   let rec, detail;
   if (byePerRound === 0) {
@@ -1372,6 +1436,8 @@ function rmGenerateAmericanoRound(isFirst=false) {
 }
 function rmGenerateRound(isFirst=false) {
   if (RM.format === 'league') return rmGenerateLeagueRound(RM.rounds.filter(r=>r.submitted).length);
+  if (RM.system === 'kotc') return qmKotcRound(isFirst);
+  if (RM.partner === 'fixed') return RM.system === 'americano' ? qmFixedAmericanoRound() : qmFixedMexicanoRound(isFirst);
   if (RM.system === 'americano') return qmAmericanoRound();
   const courts=RM.courts, maxPlay=courts*4;
   const players=[...RM.selectedPlayers]
@@ -1703,8 +1769,9 @@ function rmConfirmTeams(){
 function rmStartMatch() {
   const min=RM.courts*4;
   if(RM.selectedPlayers.length<min){rmShowErr('rm-players-error',`At least ${min} players for ${RM.courts} courts`);return;}
+  if(RM.format!=='league'&&RM.system==='kotc'&&(RM.courts<3||RM.selectedPlayers.length!==RM.courts*4+2)){rmShowErr('rm-players-error',`King of the Court needs at least 3 courts and exactly ${RM.courts*4+2} players.`);return;}
   rmHideErr('rm-players-error');
-  if(rmIsTeamMode()){
+  if(rmIsTeamMode()||(RM.format!=='league'&&RM.partner==='fixed')){
     if(RM.selectedPlayers.length%2!==0){rmShowErr('rm-players-error','Team format needs an even number of players to pair.');return;}
     if(RM.gender==='MIXED'){
       const m=RM.selectedPlayers.filter(p=>(p.gender||'M').toUpperCase()!=='F').length, f=RM.selectedPlayers.length-m;
@@ -1927,7 +1994,7 @@ function rmDemoPublish(final){
     const lg=RM.format==='league', top=lg?rmLeagueTable()[0]:rmGetLeaderboard()[0];
     const recap=final&&top?{headline:(lg?top.name:String(top.name).split(' ')[0])+' take the night',
       line:lg?`Won ${top.w} of ${top.played}, point diff ${top.pd>=0?'+':''}${top.pd}. Quick match.`
-             :`${top.wins}W ${top.losses}L · ${RM.system==='americano'?'Americano':'Mexicano'}. Ratings update after an opponent confirms.`, ai:false}:null;
+             :`${top.wins}W ${top.losses}L · ${qmSysLabel()}. Ratings update after an opponent confirms.`, ai:false}:null;
     localStorage.setItem(RM_DEMO_LIVE_KEY, JSON.stringify({code:'quick',status:final?'final':'live',data:snap,recap,updatedAt:new Date().toISOString()}));
   }catch(e){}
 }
@@ -1949,6 +2016,8 @@ function rmRenderMatchScreen() {
   document.getElementById('rm-round-pill').textContent=lg?`Slot ${round.roundNum}/${total} · ${rmLeagueClock(round.roundNum-1)}`:`Round ${round.roundNum}`;
   document.getElementById('rm-lb-badge').textContent=lg?`Slot ${round.roundNum}/${total}`:`Round ${round.roundNum}`;
   const sub=document.getElementById('rm-submit-btn');
+  { const sb=document.getElementById('rm-sched-btn'); if(sb) sb.style.display=(!lg&&(RM.system==='kotc'||RM.partner==='fixed'))?'none':'';
+    const bt=document.getElementById('rm-bye-title'); if(bt) bt.textContent=(!lg&&RM.system==='kotc')?'⏸ Sitting out · enters the bottom court next round':'⏸ Resting This Round'; }
   rmPrlTick(round,total);
   if(lg && round.submitted){
     // Whole schedule played: nothing left to score — show the finish panel.
@@ -1970,10 +2039,11 @@ function rmRenderMatchScreen() {
     RM.scoreFormat==='race'?`Race to ${RM.scoreTarget}`:`Best of ${RM.scoreTarget}`;
   const done=round.matches.filter(m=>m.score1!==null&&m.score2!==null).length;
   document.getElementById('rm-courts-progress').textContent=`${done}/${round.matches.length} done`;
+  document.getElementById('rm-court-cards').classList.toggle('qm-many', round.matches.length>=3);
   document.getElementById('rm-court-cards').innerHTML=round.matches.map((m,i)=>`
     <div class="rm-court-card">
       <div class="rm-court-hdr">
-        <span class="rm-court-badge">Court ${m.court}${lg?` · ${rmLeagueClock(round.roundNum-1)}`:''}</span>
+        <span class="rm-court-badge">${!lg&&RM.system==='kotc'&&m.court===1?'👑 King · ':''}Court ${m.court}${lg?` · ${rmLeagueClock(round.roundNum-1)}`:''}</span>
         <span id="rm-court-status-${i}" class="${m.score1!==null?'rm-court-status-done':'rm-court-status-pend'}">${m.score1!==null?'✓ Done':'Awaiting score'}</span>
       </div>
       <div class="rm-score-row">
@@ -2064,7 +2134,7 @@ function rmUpdateFairBar() {
     return;
   }
   const submitted=RM.rounds.filter(r=>r.submitted).length;
-  if(submitted===0){bar.className='rm-fair-bar';return;}
+  if(submitted===0||RM.system==='kotc'){bar.className='rm-fair-bar';return;}
   const counts={};
   Object.keys(RM.playerStats).filter(p=>RM.playerStats[p].active!==false).forEach(p=>{counts[p]=0;});
   RM.rounds.filter(r=>r.submitted).forEach(r=>{
@@ -2130,6 +2200,7 @@ function rmSubmitRound() {
   return true;
 }
 function rmGetLeaderboard(){
+  if(RM.format!=='league'&&RM.system==='kotc') return qmKotcStandings();
   return Object.values(RM.playerStats).sort((a,b)=>b.wins-a.wins||b.pointDiff-a.pointDiff||b.elo-a.elo);
 }
 function rmRenderLeagueLeaderboard(el){
@@ -2271,7 +2342,7 @@ function rmRenderLeaderboard(){
       ${rmAva(p.name,38,13)}
       <div style="flex:1;min-width:0">
         <div class="rm-lb-name">${p.name}</div>
-        <div class="rm-lb-elo">${p.elo} ELO · ${rmTier(p.elo)}</div>
+        <div class="rm-lb-elo">${p.kotcLabel?p.kotcLabel+' · ':''}${p.elo} ELO · ${rmTier(p.elo)}</div>
       </div>
       <div style="text-align:right">
         <div class="rm-lb-wl">${p.wins}W – ${p.losses}L</div>
@@ -2335,7 +2406,9 @@ function rmRenderDoneScreen(standings){
   document.getElementById('rm-done-sub').textContent=RM.format==='league'
     ?`PlayRank League · ${(RM.teams||[]).length} pairs · ${doneRounds} slots`
     :`${doneRounds} rounds · ${RM.selectedPlayers.length} players`;
-  document.getElementById('rm-done-meta').textContent=`${now} · ${RM.venue||'Quick match'} · ${RM.system==='americano'?'Americano':'Mexicano'}`;
+  document.getElementById('rm-done-meta').textContent=`${now} · ${RM.venue||'Quick match'} · ${qmSysLabel()}`;
+  if(RM.format!=='league'&&RM.system==='kotc'&&standings[0]&&standings[1]&&standings[0].kotcPos===1&&standings[1].kotcPos===1)
+    document.getElementById('rm-done-sub').textContent=`👑 Kings: ${standings[0].name.split(' ')[0]} & ${standings[1].name.split(' ')[0]} · ${doneRounds} rounds`;
   const fl=document.getElementById('rm-done-flags'); if(fl) fl.style.display='none';
   if(RM.format==='league') return rmRenderLeagueDone(standings);
   const p1=standings[0],p2=standings[1],p3=standings[2];
@@ -2397,15 +2470,30 @@ function qmWib(ms){ return new Date((ms||Date.now())+7*3600e3).toISOString(); }
 
 /* ── system choice ── */
 function qmSetSystem(sys){
-  RM.system = sys==='mexicano' ? 'mexicano' : 'americano';
-  ['americano','mexicano'].forEach(function(x){ var b=document.getElementById('qm-sys-'+x); if(b) b.classList.toggle('active',x===RM.system); });
-  qmSysHint(); if(document.getElementById('rm-rec-banner')) rmUpdateRec();
+  RM.system = sys==='mexicano' ? 'mexicano' : sys==='kotc' ? 'kotc' : 'americano';
+  ['americano','mexicano','kotc'].forEach(function(x){ var b=document.getElementById('qm-sys-'+x); if(b) b.classList.toggle('active',x===RM.system); });
+  qmSysHint(); rmChangeCourts(0); if(document.getElementById('rm-rec-banner')) rmUpdateRec();
+}
+function qmSetPartner(pt){
+  RM.partner = pt==='fixed' ? 'fixed' : 'rotate';
+  ['rotate','fixed'].forEach(function(x){ var b=document.getElementById('qm-pt-'+x); if(b) b.classList.toggle('active',x===RM.partner); });
+  qmSysHint(); rmChangeCourts(0); if(document.getElementById('rm-rec-banner')) rmUpdateRec();
+}
+function qmSysLabel(){
+  var s = RM.system==='kotc' ? 'King of the Court' : RM.system==='mexicano' ? 'Mexicano' : 'Americano';
+  return RM.partner==='fixed' ? s+' (fixed pairs)' : s;
 }
 function qmSysHint(){
   var h=document.getElementById('qm-sys-hint'); if(!h) return;
-  h.textContent = RM.system==='americano'
-    ? 'Americano — partners rotate every round so everyone plays with and against as many players as possible. Works with any number of courts.'
-    : 'Mexicano — round 1 is drawn by rating, then courts are re-drawn by the standings: winners meet winners.';
+  var fx = RM.partner==='fixed';
+  h.textContent = RM.system==='kotc'
+    ? (fx ? 'King of the Court · fixed pairs — round 1 is drawn at random. Winning pairs move up a court, losing pairs move down; the pair on court 1 (King) at the end wins. Min 3 courts, exactly 1 pair sits out.'
+          : 'King of the Court — round 1 is drawn at random. Winners move up a court, losers move down, and everyone swaps partner on the new court. Whoever wins court 1 (King) last wins. Min 3 courts, exactly 1 pair sits out.')
+    : RM.system==='americano'
+    ? (fx ? 'Americano · fixed pairs — every pair meets as many other pairs as possible.'
+          : 'Americano — partners rotate every round so everyone plays with and against as many players as possible.')
+    : (fx ? 'Mexicano · fixed pairs — pairs are ranked by the standings: the top 2 pairs play court 1, the next 2 court 2, and so on.'
+          : 'Mexicano — players are ranked by the standings every round: the top 4 play court 1, the next 4 court 2. Lose and you drop a court.');
 }
 
 /* ── Americano on any number of courts ──
@@ -2438,6 +2526,121 @@ function qmAmericanoRound(){
     if(bestPlan.total===0) break;
   }
   return {matches:bestPlan.plan.map((b,i)=>({court:i+1,team1:b.t1,team2:b.t2,score1:null,score2:null})), byePlayers};
+}
+
+/* ══ FIXED PAIRS + KING OF THE COURT ═════════════════════════════════════
+   Fixed pairs: RM.teams (formed on the "Pair Teams" screen) stay together all
+   session. Americano → every pair meets as many different pairs as possible;
+   Mexicano → pairs ranked by the standings, #1 v #2 on court 1, #3 v #4 on
+   court 2, …  King of the Court (≥3 courts, exactly 4×courts+2 players): round 1
+   drawn at random; then winners move up a court, losers move down, the losers of
+   the bottom court sit out and the waiting pair enters the bottom court. Rotating
+   partners: the two pairs arriving on a court swap partners (fewest repeats);
+   fixed pairs move intact. Winner = the pair that wins court 1 in the last round. */
+function qmShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function qmRandomPairRest(){
+  const paired=rmPairedSet();
+  let pool=RM.selectedPlayers.filter(p=>!paired.has(p.name));
+  if(RM.gender==='MIXED'){ return rmAutoPairRest(); }
+  pool=qmShuffle(pool);
+  while(pool.length>=2){const a=pool.shift(),b=pool.shift();RM.teams.push({id:rmTeamId(),players:[a.name,b.name],active:true});}
+  RM._teamPick=null; rmDrawTeams();
+}
+function qmPObj(n){ return {...(RM.selectedPlayers.find(p=>p.name===n)||{name:n}),...(RM.playerStats[n]||{}),name:n}; }
+function qmActiveTeams(){
+  return (RM.teams||[]).filter(t=>t.active!==false&&t.players.every(n=>!RM.playerStats[n]||RM.playerStats[n].active!==false));
+}
+function qmTeamStat(t){
+  const a=RM.playerStats[t.players[0]]||{}, b=RM.playerStats[t.players[1]]||{};
+  return {wins:a.wins||0, pd:a.pointDiff||0, elo:((a.elo||RM.startElo)+(b.elo||RM.startElo))/2};
+}
+function qmTeamCounts(){
+  const played={}, bye={}, vs={};
+  (RM.teams||[]).forEach(t=>{played[t.id]=0;bye[t.id]=0;vs[t.id]={};});
+  const idOf={}; (RM.teams||[]).forEach(t=>t.players.forEach(n=>idOf[n]=t.id));
+  RM.rounds.filter(r=>r.submitted).forEach(r=>{
+    r.matches.forEach(m=>{ const a=idOf[m.team1[0].name], b=idOf[m.team2[0].name];
+      if(a&&b){ played[a]++; played[b]++; vs[a][b]=(vs[a][b]||0)+1; vs[b][a]=(vs[b][a]||0)+1; } });
+    const seen={}; (r.byePlayers||[]).forEach(n=>{ const id=idOf[n]; if(id&&!seen[id]){ seen[id]=1; bye[id]++; } });
+  });
+  return {played,bye,vs};
+}
+function qmTeamMatch(court,a,b){ return {court, team1:a.players.map(qmPObj), team2:b.players.map(qmPObj), score1:null, score2:null}; }
+function qmFixedAmericanoRound(){
+  const T=qmActiveTeams(), {played,bye,vs}=qmTeamCounts(), rnd={};
+  T.forEach(t=>rnd[t.id]=Math.random());
+  const order=T.slice().sort((a,b)=>(played[a.id]-played[b.id])||(bye[b.id]-bye[a.id])||(rnd[a.id]-rnd[b.id]));
+  const need=Math.min(RM.courts*2, Math.floor(order.length/2)*2);
+  const act=order.slice(0,need), rest=order.slice(need);
+  let best=null;
+  for(let it=0; it<(need>2?400:1); it++){
+    const arr=it===0?act.slice():qmShuffle(act); let cost=0;
+    for(let i=0;i<arr.length;i+=2) cost+=(vs[arr[i].id][arr[i+1].id]||0);
+    if(!best||cost<best.cost) best={cost,arr};
+    if(best.cost===0) break;
+  }
+  const matches=[]; for(let i=0;i<best.arr.length;i+=2) matches.push(qmTeamMatch(i/2+1,best.arr[i],best.arr[i+1]));
+  return {matches, byePlayers:rest.flatMap(t=>t.players)};
+}
+function qmFixedMexicanoRound(isFirst){
+  const T=qmActiveTeams(), {bye}=qmTeamCounts();
+  const st={}; T.forEach(t=>st[t.id]=qmTeamStat(t));
+  const ranked=T.slice().sort(isFirst?(a,b)=>st[b.id].elo-st[a.id].elo
+    :(a,b)=>(st[b.id].wins-st[a.id].wins)||(st[b.id].pd-st[a.id].pd)||(st[b.id].elo-st[a.id].elo));
+  const need=Math.min(RM.courts*2, Math.floor(ranked.length/2)*2), extra=ranked.length-need;
+  let rest=[];
+  if(extra>0) rest=ranked.slice().sort((a,b)=>(bye[a.id]-bye[b.id])||(st[b.id].wins-st[a.id].wins)).slice(0,extra);
+  const act=ranked.filter(t=>rest.indexOf(t)<0), matches=[];
+  for(let i=0;i<act.length;i+=2) matches.push(qmTeamMatch(i/2+1,act[i],act[i+1]));
+  return {matches, byePlayers:rest.flatMap(t=>t.players)};
+}
+function qmKotcSplit(P,Q){
+  // Two pairs arrive on one court. Fixed pairs stay intact; rotating partners swap
+  // so each new team has one player from each arriving pair (fewest repeat partners).
+  if(RM.partner==='fixed') return [P,Q];
+  const {partnerCount}=rmBuildHistory(), pc=(a,b)=>((partnerCount[a]&&partnerCount[a][b])||0);
+  const o1=[[P[0],Q[0]],[P[1],Q[1]]], o2=[[P[0],Q[1]],[P[1],Q[0]]];
+  const c1=pc(P[0],Q[0])+pc(P[1],Q[1]), c2=pc(P[0],Q[1])+pc(P[1],Q[0]);
+  return c1<c2?o1:c2<c1?o2:(Math.random()<.5?o1:o2);
+}
+function qmKotcRound(isFirst){
+  const C=RM.courts, done=RM.rounds.filter(r=>r.submitted), last=done[done.length-1];
+  const mk=(court,t1,t2)=>({court, team1:t1.map(qmPObj), team2:t2.map(qmPObj), score1:null, score2:null});
+  if(isFirst||!last){
+    let pairs;
+    if(RM.partner==='fixed') pairs=qmShuffle(qmActiveTeams()).map(t=>t.players.slice());
+    else { const ps=qmShuffle(RM.selectedPlayers.map(p=>p.name)); pairs=[]; for(let i=0;i+1<ps.length;i+=2) pairs.push([ps[i],ps[i+1]]); }
+    const matches=[]; for(let k=0;k<C;k++) matches.push(mk(k+1,pairs[2*k],pairs[2*k+1]));
+    return {matches, byePlayers:(pairs.slice(2*C).flat())};
+  }
+  const res=last.matches.slice().sort((a,b)=>a.court-b.court).map(m=>{
+    const t1=m.team1.map(p=>p.name), t2=m.team2.map(p=>p.name), w=m.score1>m.score2;
+    return {W:w?t1:t2, L:w?t2:t1};
+  });
+  const wait=(last.byePlayers||[]).slice(0,2), arrive=[];
+  for(let k=0;k<C;k++){
+    if(k===0) arrive.push([res[0].W, res[1]?res[1].W:wait]);
+    else if(k===C-1) arrive.push([res[k-1].L, wait]);
+    else arrive.push([res[k-1].L, res[k+1].W]);
+  }
+  const matches=arrive.map((a,k)=>{ const [t1,t2]=qmKotcSplit(a[0],a[1]); return mk(k+1,t1,t2); });
+  return {matches, byePlayers:res[C-1].L.slice()};
+}
+function qmKotcStandings(){
+  const C=RM.courts, done=RM.rounds.filter(r=>r.submitted), last=done[done.length-1], cur=RM.rounds[RM.currentRound];
+  const pos={}, label={};
+  if(last){
+    last.matches.forEach(m=>{ const w=m.score1>m.score2;
+      m.team1.forEach(p=>pos[p.name]=2*m.court-(w?1:0)); m.team2.forEach(p=>pos[p.name]=2*m.court-(w?0:1)); });
+    (last.byePlayers||[]).forEach(n=>pos[n]=2*C+1);
+  }
+  const at=cur&&!cur.submitted?cur:last;
+  if(at){
+    at.matches.forEach(m=>[...m.team1,...m.team2].forEach(p=>{ label[p.name]=m.court===1?'👑 King court':'Court '+m.court; if(!last) pos[p.name]=2*m.court-1; }));
+    (at.byePlayers||[]).forEach(n=>{ label[n]='Sitting out'; if(!last) pos[n]=2*C+1; });
+  }
+  return Object.values(RM.playerStats).map(p=>Object.assign({},p,{kotcPos:pos[p.name]||2*C+2,kotcLabel:label[p.name]||''}))
+    .sort((a,b)=>a.kotcPos-b.kotcPos||b.wins-a.wins||(b.pointDiff||0)-(a.pointDiff||0)||b.elo-a.elo);
 }
 
 /* ── per-court analysis on the Courts tab ──
@@ -2553,7 +2756,7 @@ rmGoToPlayers=function(){
 /* ── save / resume on this phone ── */
 function qmSave(){
   try{ localStorage.setItem(QM_STATE_KEY, JSON.stringify({ v:1, savedAt:Date.now(), me:QM.me&&QM.me.name, ended:QM.ended, sent:QM.sent, pendingCode:QM.pendingCode,
-    RM:{courts:RM.courts,gender:RM.gender,format:RM.format,scoreFormat:RM.scoreFormat,scoreTarget:RM.scoreTarget,system:RM.system,venue:RM.venue,startElo:RM.startElo,
+    RM:{courts:RM.courts,gender:RM.gender,format:RM.format,scoreFormat:RM.scoreFormat,scoreTarget:RM.scoreTarget,system:RM.system,partner:RM.partner,teams:RM.teams,venue:RM.venue,startElo:RM.startElo,
         selectedPlayers:RM.selectedPlayers,playerStats:RM.playerStats,rounds:RM.rounds,currentRound:RM.currentRound,matchId:RM.matchId} })); }catch(e){}
 }
 function qmClear(){ try{ localStorage.removeItem(QM_STATE_KEY); localStorage.removeItem(RM_DEMO_LIVE_KEY); }catch(e){} }
@@ -2564,7 +2767,7 @@ function qmRestore(){
   if(!st||!st.RM||!st.RM.rounds||!st.RM.rounds.length||Date.now()-st.savedAt>36*3600e3||qmKey(st.me)!==qmKey(QM.me.name)){ qmClear(); return false; }
   Object.assign(RM, st.RM); QM.ended=!!st.ended; QM.sent=st.sent||null; QM.pendingCode=st.pendingCode||'';
   document.getElementById('rm-courts-val').textContent=RM.courts; document.getElementById('rm-score-target').textContent=RM.scoreTarget;
-  qmSetSystem(RM.system); rmSetScoreFormat(RM.scoreFormat); rmSetGender(RM.gender);
+  qmSetPartner(RM.partner||'rotate'); qmSetSystem(RM.system); rmSetScoreFormat(RM.scoreFormat); rmSetGender(RM.gender);
   var v=document.getElementById('qm-venue'); if(v) v.value=RM.venue||'';
   if(QM.ended){ rmRenderDoneScreen(rmGetLeaderboard()); rmGo('done'); qmRenderSend(); }
   else { rmGo('match'); rmSwitchTab('courts'); rmRenderMatchScreen(); rmUpdateLiveBar(); rmUpdateFairBar(); }
@@ -2611,10 +2814,10 @@ function qmSend(){
   var first=RM.rounds.length?RM.rounds[0].startedAt:Date.now();
   var startIso=qmWib(Math.min(first,Date.now()-60e3)), endIso=qmWib();
   var create=QM.pendingCode?Promise.resolve({code:QM.pendingCode}):qmApi('regular/create',{
-      title:'Quick match · '+(RM.system==='americano'?'Americano':'Mexicano'), venue:RM.venue||'Quick match',
+      title:'Quick match · '+qmSysLabel(), venue:RM.venue||'Quick match',
       date:startIso.slice(0,10), startTime:startIso.slice(11,16), endTime:endIso.slice(11,16),
       format:'individual', maxPlayers:Math.max(4,names.length), gender:'Open', minRating:null, maxRating:null, pricePerPlayer:'', visibility:'private',
-      note:'Quick match · '+(RM.system==='americano'?'Americano':'Mexicano')+' · '+RM.courts+' court'+(RM.courts>1?'s':'')+' · '+RM.rounds.filter(r=>r.submitted).length+' rounds' });
+      note:'Quick match · '+qmSysLabel()+' · '+RM.courts+' court'+(RM.courts>1?'s':'')+' · '+RM.rounds.filter(r=>r.submitted).length+' rounds' });
   create.then(function(d){
     QM.pendingCode=d.code; qmSave();
     var others=names.filter(x=>qmKey(x)!==qmKey(QM.me.name)), k=0;
