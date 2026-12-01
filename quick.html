@@ -444,6 +444,8 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 .qm-msg{font-size:13px;margin-top:8px}
 .qm-msg.err{color:#DC2626}.qm-msg.ok{color:#15803D}
 .qm-est{font-size:11px;color:#9A9AA2;font-weight:600}
+.qm-sp-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.qm-sp{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--bdr,#E4E4E7);border-radius:999px;padding:4px 4px 4px 10px;font-size:12.5px;font-weight:700;background:#fff}.qm-sp.new{border-color:#15803D;color:#15803D}.qm-sp button{border:0;background:#F4F4F5;border-radius:999px;width:22px;height:22px;cursor:pointer;font-weight:800;color:#DC2626}.qm-sp-add{display:flex;gap:8px;margin-top:10px}.qm-sp-add input{flex:1;min-width:0;border:1.5px solid var(--bdr,#E4E4E7);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}.qm-sp-add button{border:0;border-radius:10px;padding:0 14px;font-weight:800;background:#0D0D0D;color:#fff;cursor:pointer}
+
 .qm-ins{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bdr,#E4E4E7)}.qm-ins .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#E4E4E7;margin:6px 0}.qm-ins .bar i{display:block;height:100%}.qm-ins .lbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700}.qm-ins .tk{font-size:12px;color:var(--txt2,#52525B);line-height:1.45}
 
 </style>
@@ -1592,12 +1594,13 @@ function rmOpenSched(){
   const lg=RM.format==='league';
   RM._sched=lg
     ?{mode:'league',slots:JSON.parse(JSON.stringify(RM.league.schedule||[])),orig:JSON.stringify(RM.league.schedule||[]),sel:null}
-    :{mode:'weekly',courts:round.matches.map(m=>({court:m.court,t1:m.team1.map(p=>p.name),t2:m.team2.map(p=>p.name)})),bye:(round.byePlayers||[]).slice(),sel:null,
+    :{mode:'weekly',courts:round.matches.map(m=>({court:m.court,t1:m.team1.map(p=>p.name),t2:m.team2.map(p=>p.name)})),bye:(round.byePlayers||[]).slice(),sel:null,added:[],removed:[],
       orig:round.matches.map(m=>[...m.team1,...m.team2].map(p=>p.name).join('|'))};
   document.getElementById('rm-sched-title').textContent=lg?'Edit order of play':`Edit line-up · Round ${round.roundNum}`;
   document.getElementById('rm-sched-hint').innerHTML=lg
     ?'Tap a match, then tap another match to <b>swap their places</b> (slot &amp; court). Matches already scored are locked.'
-    :'Tap a player, then tap another player to <b>swap them</b> — across teams, courts or the resting list. Courts whose line-up changes will have their score cleared.';
+    :'Tap a player, then tap another player to <b>swap them</b> — across teams, courts or the resting list. Courts whose line-up changes will have their score cleared. Add or remove players at the bottom.';
+  if(!lg && typeof qmEnsurePlayers==='function') qmEnsurePlayers();
   rmSchedErr('');
   rmRenderSched();
   document.getElementById('rm-modal-sched').classList.remove('hidden');
@@ -1642,7 +1645,8 @@ function rmRenderSched(){
       const changed=[...c.t1,...c.t2].join('|')!==S.orig[i];
       return `<div class="rm-sched-court"><h5><span>Court ${c.court}</span>${changed?'<em>line-up changed · score resets</em>':''}</h5><div class="rm-sched-row">`
         +c.t1.map((n,j)=>chip(`c${i}-t1-${j}`,n,changed)).join('')+`<span class="vs">VS</span>`+c.t2.map((n,j)=>chip(`c${i}-t2-${j}`,n,changed)).join('')+`</div></div>`;
-    }).join('')+(S.bye.length?`<div class="rm-sched-court"><h5><span>Resting this round</span></h5><div class="rm-sched-row">${S.bye.map((n,j)=>chip('bye-'+j,n,false)).join('')}</div></div>`:'');
+    }).join('')+(S.bye.length?`<div class="rm-sched-court"><h5><span>Resting this round</span></h5><div class="rm-sched-row">${S.bye.map((n,j)=>chip('bye-'+j,n,false)).join('')}</div></div>`:'')
+      +(typeof qmSchedPlayersHtml==='function'?qmSchedPlayersHtml():'');
     return;
   }
   const orig=JSON.parse(S.orig), tn=id=>rmTeamName(RM.teams.find(t=>t.id===id));
@@ -1668,6 +1672,12 @@ function rmSaveSched(){
       return old?{...m,score1:old.score1,score2:old.score2}:m;
     });
   } else {
+    (S.added||[]).forEach(p=>{
+      if(!RM.selectedPlayers.some(x=>x.name===p.name)) RM.selectedPlayers.push({...p});
+      if(RM.playerStats[p.name]) RM.playerStats[p.name].active=true;
+      else RM.playerStats[p.name]={...p,wins:0,losses:0,pointsFor:0,pointsAgainst:0,pointDiff:0,active:true};
+    });
+    (S.removed||[]).forEach(n=>{ if(RM.playerStats[n]) RM.playerStats[n].active=false; });
     round.matches=round.matches.map((m,i)=>{
       const c=S.courts[i];
       if([...c.t1,...c.t2].join('|')===S.orig[i]) return m;
@@ -1678,9 +1688,10 @@ function rmSaveSched(){
   rmCloseSched();
   rmRenderMatchScreen();
   if(RM.activeTab==='history') rmRenderHistory();
-  if(typeof rmSaveState==='function') rmSaveState('match');
-  try{ if(typeof rmLivePush==='function') rmLivePush(false); else if(typeof rmDemoPublish==='function') rmDemoPublish(); }catch(e){}
-  rmSetStatus('ok','✓ Schedule updated — player link &amp; TV refresh in a few seconds.');
+  if(typeof qmSave==='function') qmSave();
+  try{ if(typeof rmDemoPublish==='function') rmDemoPublish(false); }catch(e){}
+  rmUpdateFairBar();
+  rmSetStatus('ok','✓ Line-up updated.');
 }
 
 function rmOpenManage(){ /* not used in Quick Match */ }
@@ -2325,6 +2336,60 @@ function qmAutoScore(i,side){
   else if(v<T) ot.value=T;
   else if(ot.value!==''&&parseInt(ot.value,10)>=T){ ot.value=''; if(round) round.matches[i][side===1?'score2':'score1']=null; }
   rmUpdateScore(i);
+}
+
+/* ── Edit line-up: add / remove players ──
+   Remove: a resting player takes their place on court (or they just leave the
+   resting list); they stop being scheduled from the next round, earlier games
+   still count. Add: any Trekkr player of the session category joins the
+   resting list — swap them onto a court right away or they play next round. */
+function qmEnsurePlayers(){
+  if(QM_PLAYERS) return;
+  Promise.all([fetch(QM_BASE+'/players').then(r=>r.json()), fetch(QM_BASE+'/elo/latest').then(r=>r.json()).catch(()=>({}))]).then(([pr,er])=>{
+    const em=(er&&er.players)||{};
+    QM_PLAYERS=((pr&&pr.players)||[]).filter(p=>p.name&&!/^[\d\s]+$/.test(p.name.trim())).map(p=>({
+      name:p.name, displayName:p.displayName||p.name, gender:(p.gender||'M').toUpperCase(), photoUrl:p.photoUrl||'',
+      elo:(em[p.name]&&em[p.name].elo)||RM.startElo, matchCount:((em[p.name]&&em[p.name].w)||0)+((em[p.name]&&em[p.name].l)||0), verified:!!p.verified }));
+    if(RM._sched) rmRenderSched();
+  }).catch(()=>{});
+}
+function qmSchedNames(){ const S=RM._sched; return S.courts.flatMap(c=>[...c.t1,...c.t2]).concat(S.bye); }
+function qmSchedPlayersHtml(){
+  const S=RM._sched; if(!S||S.mode!=='weekly') return '';
+  const inS=qmSchedNames(), addedSet=new Set((S.added||[]).map(p=>p.name));
+  const pool=(QM_PLAYERS||[]).filter(p=>(RM.gender==='MIXED'||p.gender===RM.gender)&&!inS.includes(p.name));
+  return `<div class="rm-sched-court"><h5><span>Players in session · ${inS.length}</span></h5>`
+    +`<div class="qm-sp-list">${inS.map(n=>`<span class="qm-sp${addedSet.has(n)?' new':''}">${qmEsc(String(n).split(' ')[0])}<button type="button" title="Remove ${qmEsc(n)}" data-n="${qmEsc(n)}" onclick="qmSchedRemove(this.dataset.n)">✕</button></span>`).join('')}</div>`
+    +`<div class="qm-sp-add"><input id="qm-sp-in" list="qm-sp-dl" placeholder="${QM_PLAYERS?'Add a player — type a name':'Loading players…'}" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();qmSchedAdd();}"/>`
+    +`<datalist id="qm-sp-dl">${pool.slice(0,400).map(p=>`<option value="${qmEsc(p.name)}">`).join('')}</datalist><button type="button" onclick="qmSchedAdd()">+ Add</button></div></div>`;
+}
+function qmSchedAdd(){
+  const S=RM._sched, inp=document.getElementById('qm-sp-in'); if(!S||!inp) return;
+  const q=inp.value.trim().toLowerCase(); if(!q) return;
+  if(!QM_PLAYERS){ rmSchedErr('Player list is still loading — try again in a moment.'); return; }
+  const rec=QM_PLAYERS.find(p=>p.name.toLowerCase()===q)||QM_PLAYERS.find(p=>(p.displayName||'').toLowerCase()===q);
+  if(!rec){ rmSchedErr(`"${inp.value.trim()}" is not a Trekkr player — pick a name from the list.`); return; }
+  if(RM.gender!=='MIXED'&&rec.gender!==RM.gender){ rmSchedErr(`${rec.displayName} is not in this session's category.`); return; }
+  if(qmSchedNames().includes(rec.name)){ rmSchedErr(`${rec.displayName} is already in the session.`); return; }
+  S.bye.push(rec.name);
+  S.removed=(S.removed||[]).filter(n=>n!==rec.name);
+  if(!RM.selectedPlayers.some(x=>x.name===rec.name)||(RM.playerStats[rec.name]&&RM.playerStats[rec.name].active===false)) S.added.push(rec);
+  rmSchedErr(''); rmRenderSched();
+  const i2=document.getElementById('qm-sp-in'); if(i2) i2.focus();
+}
+function qmSchedRemove(n){
+  const S=RM._sched; if(!S) return;
+  if(qmSchedNames().length<=4){ rmSchedErr('At least 4 players are needed.'); return; }
+  const bi=S.bye.indexOf(n);
+  if(bi>=0) S.bye.splice(bi,1);
+  else {
+    if(!S.bye.length){ rmSchedErr(`Nobody is resting to take ${String(n).split(' ')[0]}'s place — add a player first, then remove.`); return; }
+    const sub=S.bye.shift();
+    S.courts.forEach(c=>['t1','t2'].forEach(t=>{ const j=c[t].indexOf(n); if(j>=0) c[t][j]=sub; }));
+  }
+  if((S.added||[]).some(p=>p.name===n)) S.added=S.added.filter(p=>p.name!==n);
+  else S.removed.push(n);
+  S.sel=null; rmSchedErr(''); rmRenderSched();
 }
 
 /* ── venue required before picking players ── */
