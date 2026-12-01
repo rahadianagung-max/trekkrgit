@@ -1223,7 +1223,9 @@ async function rmCreate(body) {
   return respond(200, { ok: true, code });
 }
 
-// POST /api/regular/join | leave | remove | cancel
+// POST /api/regular/join | leave | remove | cancel | add
+// add (Quick match, Des 2026): the organiser adds an existing Trekkr player by
+// name. Additive; results still only count after an opponent confirms (rmConfirm).
 async function rmMembership(action, body) {
   const b = body || {};
   const me = await rmMe(b.token);
@@ -1249,6 +1251,22 @@ async function rmMembership(action, body) {
     if (isCreator) return respond(400, { error: "The organiser can't leave — cancel the match instead" });
     await supaRest("PATCH", `regular_match_players?match_id=eq.${m.id}&player_name=ilike.${encodeURIComponent(String(me.name).replace(/[\\%_*(),]/g, ""))}&status=eq.joined`, { status: "left" }, "return=minimal");
     return respond(200, { ok: true });
+  }
+  if (action === "add") {
+    if (!isCreator) return respond(403, { error: "Only the organiser can add players" });
+    const want = String(b.player || "").trim();
+    if (!want) return respond(400, { error: "Type a player name" });
+    const rec = (await playerLookup())[normName(want)];
+    if (!rec) return respond(400, { error: `"${want.slice(0, 60)}" is not a Trekkr player yet — pick a name from the list or ask them to create a profile` });
+    if (rmIn(m, rec.name)) return respond(200, { ok: true, already: true, player: rec.name });
+    if ((m.players || []).length >= (m.max_players || 0)) return respond(400, { error: "This match is full" });
+    if (!rmGenderOk(m, rec.gender)) return respond(400, { error: `This match is for ${m.gender} players` });
+    if (m.min_rating != null || m.max_rating != null) {
+      const rt = rmRatingOf(await ligaPlayerRating(rec.name));
+      if ((m.min_rating != null && rt < m.min_rating) || (m.max_rating != null && rt > m.max_rating)) return respond(400, { error: `${rec.display}'s rating (${rt}) is outside this match's range` });
+    }
+    await supaRest("POST", "regular_match_players", [{ match_id: m.id, player_name: rec.name, display: rec.display, gender: rec.gender }], "return=minimal");
+    return respond(200, { ok: true, player: rec.name });
   }
   if (action === "remove") {
     if (!isCreator) return respond(403, { error: "Only the organiser can remove players" });
@@ -1757,7 +1775,7 @@ const netlifyHandler = async (event) => {
     if (path === "account/activity" && method === "GET") return await accountActivity(params);
     if (path === "regular/list" && method === "GET") return await rmList(params);
     if (path === "regular/create" && method === "POST") return await rmCreate(body);
-    if (["regular/join", "regular/leave", "regular/remove", "regular/cancel"].includes(path) && method === "POST") return await rmMembership(path.slice(8), body);
+    if (["regular/join", "regular/leave", "regular/remove", "regular/cancel", "regular/add"].includes(path) && method === "POST") return await rmMembership(path.slice(8), body);
     if (path === "regular/submit" && method === "POST") return await rmSubmit(body);
     if ((path === "regular/confirm" || path === "regular/dispute") && method === "POST") return await rmConfirm(path.slice(8), body);
     if (path.startsWith("regular/") && method === "GET") return await rmDetail(decodeURIComponent(path.slice(8)), params);
