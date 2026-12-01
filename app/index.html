@@ -13,8 +13,8 @@ gtag('js',new Date());
 u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"/>
-<title>Trekkr Player</title>
-<meta name="description" content="Your padel passport, ranking & events — Trekkr ELO."/>
+<title>Trekkr</title>
+<meta name="description" content="Quick Match, live ELO, rankings & your padel passport — Trekkr."/>
 <link rel="manifest" href="/app/manifest.webmanifest"/>
 <meta name="theme-color" content="#090D14"/>
 <!-- iOS PWA -->
@@ -65,8 +65,26 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
   <script src="/app/app.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
+      // Versi baru: SW baru langsung aktif (skipWaiting) → tawarkan muat ulang,
+      // supaya kode yang sedang berjalan tidak tertinggal dari server.
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController) { hadController = true; return; }
+        if (document.getElementById("updbar")) return;
+        var b = document.createElement("div");
+        b.id = "updbar"; b.className = "updbar";
+        b.innerHTML = '<span>Versi baru Trekkr siap.</span><button type="button">Muat ulang</button>';
+        b.querySelector("button").onclick = function () { location.reload(); };
+        document.body.appendChild(b);
+      });
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("/app/sw.js", { scope: "/app/" }).catch(function(){});
+        navigator.serviceWorker.register("/app/sw.js", { scope: "/app/", updateViaCache: "none" }).then(function (reg) {
+          // App yang ter-install jarang di-reload penuh (terutama iPhone):
+          // cek update setiap kali app dibuka lagi.
+          document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") reg.update().catch(function(){});
+          });
+        }).catch(function(){});
       });
     }
   </script>

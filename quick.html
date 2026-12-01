@@ -455,13 +455,25 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 
 <div class="sim-top">
   <div class="sim-top-in">
-    <a class="sim-back" href="/">← Trekkr</a>
+    <a class="sim-back" id="qm-back" href="/">← Trekkr</a>
     <span class="sim-brand">Quick Match</span>
     <span class="sim-tag">PlayRank</span>
     <span class="sim-spacer"></span>
   </div>
 </div>
 
+<script>
+// Dibuka dari app Trekkr (tab Quick Match / shortcut ikon) atau sebagai app ter-install:
+// tombol kembali mengarah ke /app, bukan ke home website.
+(function(){try{
+  var fromApp=/[?&]from=app\b/.test(location.search);
+  if(fromApp) sessionStorage.setItem('tk_from_app','1');
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(fromApp||standalone||sessionStorage.getItem('tk_from_app')==='1'){
+    var a=document.getElementById('qm-back'); if(a){a.href='/app';a.textContent='← App';}
+  }
+}catch(e){}})();
+</script>
 <div id="qm-gate"><div class="qm-box">Loading…</div></div>
 
 <div id="rm-root" style="display:none">
