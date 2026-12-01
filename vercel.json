@@ -30,6 +30,7 @@
     { "source": "/playrank", "destination": "/playrank.html" },
     { "source": "/eligibility", "destination": "/eligibility.html" },
     { "source": "/playrank-demo", "destination": "/playrank-demo.html" },
+    { "source": "/quick", "destination": "/quick.html" },
     { "source": "/playrank-demo/tv", "destination": "/venue/tv.html" },
     { "source": "/liga-trekkr", "destination": "/liga-trekkr.html" },
     { "source": "/liga-trekkr-v2", "destination": "/liga-trekkr-v2.html" },

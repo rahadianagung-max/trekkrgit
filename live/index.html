@@ -849,7 +849,7 @@ function prlFinalHtml(d){
   return '<div class="prl-card"><div class="prl-chips"><span class="prl-chip v">League finished · '+k+' match/pair</span><span class="prl-chip k">'+T+' pairs'+(d.courts?' · '+d.courts+' courts':'')+'</span></div>'+
       '<span class="prl-lbl">// Official league classification</span><h2 class="prl-h1">'+(W===1?'Champion':'Champions')+'<br><span>'+(W===1?'League winner':'Top '+W)+'</span></h2>'+
       '<p class="prl-sub">🎉 Congratulations to the '+(W===1?'champion':'winners')+'! PlayRank League · Fixed Partner ('+cat+')'+(d.venue?' · '+esc(d.venue):'')+'</p>'+
-      '<div class="prl-foot"><span>● Trekkr ELO ratings updated</span><span>'+(IS_DEMO?'simulation':'#playrankleague')+'</span></div></div>'+
+      '<div class="prl-foot"><span>● Trekkr ELO ratings updated</span><span>'+(IS_QUICK?'quick match':IS_DEMO?'simulation':'#playrankleague')+'</span></div></div>'+
     '<div class="prl-sec"><span class="t"><span class="prl-sq"></span>Championship podium</span><span class="prl-chip g">'+W+(W===1?' winner':' winners')+'</span></div>'+
     (c?'<div class="prl-card o" style="overflow:hidden"><div class="prl-wm">01</div><div class="prl-champ">'+
       '<div class="top"><div class="prl-chips" style="margin:0"><span class="prl-chip o">🏆 Champion</span><span class="prl-chip k" style="color:var(--prl-volt)">'+((c.l||0)===0?'Undefeated':'Record')+' // '+(c.w||0)+'-'+(c.l||0)+'</span></div>'+
@@ -869,7 +869,7 @@ function prlFinalHtml(d){
     '<div class="prl-card"><span class="prl-lbl" style="color:var(--prl-orange)">// Player link &amp; TV</span><h4 style="margin:2px 0 0;font:900 14px var(--prl-sans);text-transform:uppercase">Share results</h4>'+
       '<div class="prl-url"><span>🔗 '+esc(location.host+location.pathname)+'</span><button id="prlCopy">Copy</button></div>'+
       '<div class="prl-2"><button class="prl-btn wa sm" id="prlWA">➤ WhatsApp</button><a class="prl-btn v sm" href="'+tv+'" target="_blank" rel="noopener">📺 Venue TV</a></div></div>'+
-    '<a class="prl-btn" href="'+(IS_DEMO?'/playrank-demo':'https://trekkr.online/rankings')+'">'+(IS_DEMO?'↻ Back to simulation':'🏅 Player ratings →')+'</a>'+
+    '<a class="prl-btn" href="'+(IS_QUICK?'/quick':IS_DEMO?'/playrank-demo':'https://trekkr.online/rankings')+'">'+(IS_QUICK?'← Back to Quick Match':IS_DEMO?'↻ Back to simulation':'🏅 Player ratings →')+'</a>'+
     '<p class="note">Powered by <b style="color:var(--prl-orange)">Trekkr</b> · ranked padel for Indonesia</p>';
 }
 // IG story (1080×1920) — drawn by the shared playrank-story.js.
@@ -927,7 +927,7 @@ function render(){
   $('view-final').hidden=!isFinal;
   if(isFinal){ renderFinal(d); if(!IS_DEMO) stopPoll(); }
   else renderLive(d);
-  document.title=(d.venue?d.venue+' · ':'')+'PlayRank Live · Trekkr'+(IS_DEMO?' (demo)':'');
+  document.title=(d.venue?d.venue+' · ':'')+'PlayRank Live · Trekkr'+(IS_QUICK?' (quick match)':IS_DEMO?' (demo)':'');
 }
 
 function showError(title,msg){
@@ -940,9 +940,11 @@ function showError(title,msg){
 var lastStamp=null;
 // /live/demo: the PlayRank simulation (/playrank-demo) keeps its session in this
 // browser's localStorage (no server), in the same shape GET /api/live returns.
-var IS_DEMO = CODE==='demo';
+var IS_QUICK = CODE==='quick';            // Quick Match (/quick) — local session on this phone
+var IS_DEMO = CODE==='demo' || IS_QUICK;
+var LOCAL_KEY = IS_QUICK ? 'tk_quick_live' : 'tk_demo_live';
 function demoState(){
-  var raw=null; try{ raw=localStorage.getItem('tk_demo_live'); }catch(e){}
+  var raw=null; try{ raw=localStorage.getItem(LOCAL_KEY); }catch(e){}
   if(!raw) return Promise.reject({kind:'nodemo'});
   try{ return Promise.resolve(JSON.parse(raw)); }catch(e){ return Promise.reject({kind:'nodemo'}); }
 }
@@ -952,7 +954,7 @@ function fetchState(initial){
       var stamp=(j.updatedAt||'')+'|'+(j.status||'');
       if(stamp!==lastStamp || initial){ lastStamp=stamp; STATE=j; render(); }
     }).catch(function(){
-      if(initial||!STATE) showError('No demo running','Start a session in the PlayRank simulation first — trekkr.online/playrank-demo — then open the player link from there.');
+      if(initial||!STATE) showError(IS_QUICK?'No quick match on this phone':'No demo running',IS_QUICK?'Start a Quick Match first — trekkr.online/quick — then open the standings from there.':'Start a session in the PlayRank simulation first — trekkr.online/playrank-demo — then open the player link from there.');
     });
   }
   return fetch(API_BASE+'/live?code='+encodeURIComponent(CODE),{headers:{'Accept':'application/json'}})
@@ -977,7 +979,7 @@ function fetchState(initial){
 function startPoll(){ stopPoll(); POLL=setInterval(function(){ if(!document.hidden) fetchState(false); },IS_DEMO?1500:5000); }
 // demo: react instantly when the simulation tab writes a new snapshot
 window.addEventListener('storage',function(e){
-  if(!IS_DEMO||e.key!=='tk_demo_live') return;
+  if(!IS_DEMO||e.key!==LOCAL_KEY) return;
   fetchState(!STATE).then(function(){ if(STATE&&STATE.status!=='final') startPoll(); });
 });
 function stopPoll(){ if(POLL){ clearInterval(POLL); POLL=null; } }
