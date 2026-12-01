@@ -14,7 +14,7 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Trekkr — Play padel, join competitions, track your ELO</title>
-<meta name="description" content="Find a padel match, join Liga Trekkr and tournaments, and track your progress with the Trekkr ELO rating and player passport."/>
+<meta name="description" content="Start a Quick Match — Americano or Mexicano — and every game counts toward your Trekkr ELO rating. Rankings, Trekkr League, Academy and the latest tournaments."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="/trekkr-theme.css"/>
@@ -27,7 +27,10 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 .hm-hero h1{margin:8px 0 0;font:700 clamp(46px,9vw,92px)/.9 var(--disp);letter-spacing:-.05em;text-transform:uppercase}
 .hm-hero h1 span{color:var(--orange)}
 .hm-hero .sub{margin:12px 0 0;font:500 16px/1.5 var(--body);color:#334155;max-width:46ch}
-.hm-cta{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:20px;max-width:520px}
+.hm-cta{display:grid;grid-template-columns:1fr;gap:10px;margin-top:22px;max-width:560px}
+.hm-qm{padding:22px 20px!important;font-size:18px!important;box-shadow:6px 6px 0 var(--ink);white-space:normal;max-width:100%}
+.hm-qm span,.hm-qm small{white-space:normal}
+.hm-qm small{font-size:11px!important;margin-top:4px}
 .hm-cta .btn{padding:16px 14px;font-size:13px}
 .hm-cta .btn small{display:block;font:700 9.5px var(--mono);letter-spacing:.06em;opacity:.85;text-transform:none}
 .hm-cta .btn span{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
@@ -120,7 +123,7 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 .fres .pn{flex:1;min-width:0;font:800 14px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fres .none{padding:10px 12px;border:2px dashed var(--ink);border-top-width:0;font:700 12px var(--mono);color:var(--muted)}
 /* community: player count + newest players */
-.cm{display:grid;grid-template-columns:auto 1fr;gap:14px;margin-top:22px;align-items:stretch}
+.cm{display:grid;grid-template-columns:auto 1fr;gap:14px;margin-top:26px;align-items:stretch}
 .cm:empty{display:none}
 .cm-n{border:3px solid var(--ink);background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--orange);padding:14px 18px;display:flex;flex-direction:column;justify-content:center;min-width:170px}
 .cm-n b{font:800 40px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--volt)}
@@ -150,53 +153,33 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 <main>
   <section class="hm-hero">
     <div class="container">
-      <div>
-        <div class="hm-hi" id="hmHi"></div>
-        <h1>Ready to <span>play?</span></h1>
-        <p class="sub">Find a match, join a competition, and keep progressing.</p>
-        <div class="hm-cta">
-          <a class="btn btn--primary" href="/quick" id="ctaQuick"><span>Quick Match →<small>Courts, players &amp; scores in minutes</small></span></a>
-          <a class="btn btn--ink" href="/match?new=1"><span>+ Create Schedule Match<small>Book ahead, invite players at your level</small></span></a>
-        </div>
+      <div class="hm-hi" id="hmHi"></div>
+      <h1>Ready to <span>play?</span></h1>
+      <p class="sub">Set your courts, add players and play. Trekkr builds the rounds, keeps score and ranks every match.</p>
+      <div class="hm-cta">
+        <a class="btn btn--primary hm-qm" href="/quick" id="ctaQuick"><span>Quick Match →<small>Americano or Mexicano · courts, players &amp; scores in minutes</small></span></a>
       </div>
+      <!-- Community: player count + newest players -->
+      <div class="cm" id="nums"></div>
     </div>
   </section>
 
   <div class="container">
-    <!-- Find a match -->
-    <section class="hm-sec" id="play">
-      <div class="hm-head"><div><h2>Find a match</h2><p class="lead">Upcoming sessions and player-created matches. Every match counts toward your rating.</p></div></div>
-      <div class="fl" id="filters" role="group" aria-label="Filter sessions"></div>
-      <div class="acts" id="acts" aria-live="polite"></div>
-    </section>
-
-    <!-- Progress / passport -->
-    <section class="hm-sec" id="progress"><div id="pgMob" class="pg-wrap"></div></section>
-
-    <!-- My activity -->
-    <section class="hm-sec" id="my-activity">
-      <div class="hm-head"><div><h2>My activity</h2><p class="lead" id="maLead">Sessions you've booked.</p></div></div>
-      <div id="ma"></div>
-    </section>
-
-    <!-- Competitions -->
-    <section class="hm-sec" id="compete">
-      <div class="hm-head"><div><h2>Competitions</h2><p class="lead">Leagues and tournaments that feed your Trekkr record.</p></div><a href="/tournament">Overview →</a></div>
-      <div class="cp" id="cp"></div>
-    </section>
-
-    <!-- More -->
+    <!-- Explore -->
     <section class="hm-sec" id="more">
       <div class="hm-head"><div><h2>Explore Trekkr</h2></div></div>
       <div class="mo">
-        <a href="/rankings"><span class="ic">📊</span><span><b>Rankings</b><small>National ELO board</small></span></a>
-        <a href="/venues"><span class="ic">🏟️</span><span><b>Venues</b><small>Venues &amp; communities</small></span></a>
-        <a href="https://academy.trekkr.online/?ref=trekkr"><span class="ic">🎓</span><span><b>Academy</b><small>Trekkr Academy training</small></span></a>
         <a href="/how-trekkr-works"><span class="ic">⚙️</span><span><b>How it works</b><small>ELO, levels &amp; calibration</small></span></a>
+        <a href="/rankings"><span class="ic">📊</span><span><b>Ranking</b><small>National ELO board</small></span></a>
+        <a href="https://liga.trekkr.online"><span class="ic">⚡</span><span><b>Trekkr League</b><small>Weekly league nights by division</small></span></a>
+        <a href="https://academy.trekkr.online/?ref=trekkr"><span class="ic">🎓</span><span><b>Academy</b><small>Trekkr Academy training</small></span></a>
       </div>
-      <div class="find" role="search"><input id="homeFind" type="search" placeholder="Find a player by name…" autocomplete="off" aria-label="Find a player"/></div>
-      <div class="fres" id="homeFindRes" aria-live="polite"></div>
-      <div class="cm" id="nums"></div>
+    </section>
+
+    <!-- Latest recorded tournaments -->
+    <section class="hm-sec" id="tournaments">
+      <div class="hm-head"><div><h2>Latest tournaments</h2><p class="lead">The 4 most recent tournaments recorded on Trekkr.</p></div><a href="/tournament">All tournaments →</a></div>
+      <div class="cp" id="cp"></div>
     </section>
     <div class="hm-end"></div>
   </div>
@@ -212,246 +195,27 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 <nav id="tk-tabbar"></nav>
 <script src="/trekkr-nav.js" defer></script>
 <script src="/trekkr-auth.js"></script>
-<script src="/passport-insights.js"></script>
 <script>
-/* Home — activity-first. Every number and card comes from the live API:
-   /api/schedule (PlayRank sessions) · /api/liga/sessions (Liga) ·
-   /api/competitions · /api/account/activity (my bookings) ·
-   /api/players/<name> (my rating) · /api/home-summary · /api/elo/leaderboard.
-   Nothing here writes data or changes ratings. */
+/* Home — Quick Match first. Live data: /api/home-summary (player count + just
+   joined) · /api/competitions (latest recorded tournaments). Read-only. */
 (function(){
   var BASE=(location.hostname==='trekkr.online'||(location.hostname.endsWith('.vercel.app')&&location.hostname.startsWith('trekkrgit')))?'/api':'https://trekkr.online/api';
-  var PPI=window.PPI;
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function slug(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'');}
   function ini(n){return(String(n||'').trim().split(/\s+/).map(function(w){return w[0]||'';}).slice(0,2).join('')||'?').toUpperCase();}
   function fmt(n){return Math.round(Number(n)||0).toLocaleString('en-US');}
-  function elo(n){return '<span class="tk-elo">'+fmt(n)+'</span>';}
-  function rp(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');}
   function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
   function av(name,photo,sz){var st=' style="width:'+sz+'px;height:'+sz+'px"';
     return photo?'<div class="tk-ph"'+st+'><img src="'+esc(photo)+'" alt="" loading="lazy" onerror="this.parentNode.textContent=\''+esc(ini(name))+'\'"/></div>':'<div class="tk-ph"'+st+'>'+esc(ini(name))+'</div>';}
-  var DAY=864e5;
-  function today(){var d=new Date(Date.now()+7*3600e3);return d.toISOString().slice(0,10);} // Asia/Jakarta date
-  function addDays(iso,n){var d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
-  function dLabel(iso){try{var d=new Date(String(iso).slice(0,10)+'T00:00:00');var t=today();
-    if(iso===t)return 'Today';if(iso===addDays(t,1))return 'Tomorrow';
-    return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}catch(e){return iso;}}
-  var DIVN={D1:'Division 1',D2:'Division 2',D3:'Division 3'};
-  function cat(g){g=String(g||'').toUpperCase();return /^MIX/.test(g)?'Mixed':(g.charAt(0)==='W'||g.charAt(0)==='F')?'Women':g?'Men':'';}
+  function dLabel(iso){try{return new Date(String(iso).slice(0,10)+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return iso;}}
 
-  /* ---------- who is viewing ---------- */
-  var ST={me:null,stats:null,acts:[],filter:'all',area:''};
-  function cachedMe(){try{return localStorage.getItem('trekkr_player_token')?JSON.parse(localStorage.getItem('trekkr_player_me')||'null')||{player:null}:null;}catch(e){return null;}}
-  function token(){return window.TrekkrAuth?TrekkrAuth.token().catch(function(){return '';}):Promise.resolve('');}
+  /* greeting */
+  function hi(me){var p=me&&me.player;$('hmHi').textContent=p?'Hi, '+(p.display_name||p.name).split(' ')[0]+' 👋':'';}
+  try{hi(localStorage.getItem('trekkr_player_token')?JSON.parse(localStorage.getItem('trekkr_player_me')||'null'):null);}catch(e){}
+  window.addEventListener('trekkr:me',function(e){hi(e.detail);});
 
-  /* ---------- progress card ---------- */
-  function pgHtml(){
-    var me=ST.me,p=me&&me.player,s=ST.stats;
-    if(!me){ // guest
-      return '<div class="pg"><div class="pg-k">Your Trekkr passport</div><h3>Your padel journey starts here.</h3>'+
-        '<p>Play at a Trekkr venue and every match builds your rating, level and match history — all in one player passport.</p>'+
-        '<div class="pg-row"><a class="btn btn--primary" href="#play">Find your first match</a><a class="btn btn--volt" href="/login">Sign in</a></div></div>';
-    }
-    if(!p){ // signed in, no player profile yet
-      return '<div class="pg"><div class="pg-k">Signed in</div><h3>Claim your player profile.</h3>'+
-        '<p>Link your account to your Trekkr player record (or create one) to see your rating and book sessions.</p>'+
-        '<div class="pg-row"><a class="btn btn--primary" href="/join">Claim / create profile</a><a class="btn btn--volt" href="#play">Find a match</a></div></div>';
-    }
-    var head='<div class="pg-k">My progress</div><div class="pg-top">'+av(p.display_name||p.name,p.photo_url,46)+'<div><div class="pg-nm">'+esc(p.display_name||p.name)+'</div>';
-    if(!s) return head+'<div class="pg-lv">Loading…</div></div></div><span class="sk"></span><span class="sk" style="width:60%"></span>';
-    if(s.error) return head+'</div></div><p class="pg-tr">Couldn\'t load your stats right now.</p><a class="btn btn--volt" href="/player/'+slug(p.name)+'">Open my passport →</a></div>';
-    var n=s.totalMatches||0;
-    if(!n||s.unrated){ // no rated history yet: no rating shown
-      return head+'<div class="pg-lv">No rated matches yet</div></div></div>'+
-        '<p class="pg-tr">Your rating appears after your first recorded match and settles after 16.</p>'+
-        '<div class="pg-row"><a class="btn btn--primary" href="#play">Find your first match</a><a class="btn btn--volt" href="/player/'+slug(p.name)+'">My passport</a></div></div>';
-    }
-    var cal=n<16, tier=PPI?PPI.tierOf(s.currentElo):null;
-    var lv=cal?'Calibrating · '+n+' of 16 matches':(tier?tier.name:'');
-    var ch=PPI&&s.history?PPI.ratingChange(s.history,s.currentElo,30):null;
-    var tr=ch&&ch.matches>=3&&ch.spansPeriod?('Last 30 days: <span class="'+(ch.delta>=0?'up':'dn')+'">'+(ch.delta>=0?'▲ +':'▼ ')+ch.delta+'</span> over '+ch.matches+' rated matches.'):
-      (ch&&ch.matches>0?'Only '+ch.matches+' rated match'+(ch.matches===1?'':'es')+' in the last 30 days — too few for a trend.':'No rated matches in the last 30 days.');
-    return head+'<div class="pg-lv">'+esc(lv)+'</div></div></div>'+
-      '<div class="pg-grid"><div><b class="e">'+fmt(s.currentElo)+'</b><small>'+(cal?'Provisional':'Trekkr rating')+'</small></div><div><b>'+fmt(n)+'</b><small>Matches</small></div><div><b>'+(s.winRate||0)+'%</b><small>Win rate</small></div></div>'+
-      '<p class="pg-tr">'+tr+'</p><a class="btn btn--volt" href="/player/'+slug(p.name)+'">Open my passport →</a></div>';
-  }
-  function renderPg(){$('pgMob').innerHTML=pgHtml();}
-  function loadStats(){
-    var p=ST.me&&ST.me.player;if(!p){renderPg();return;}
-    ST.stats=null;renderPg();
-    getJSON(BASE+'/players/'+encodeURIComponent(p.name)).then(function(d){
-      ST.stats=Object.assign({},(d&&d.stats)||{},{history:(d&&d.history)||[]});renderPg();renderActs();
-    }).catch(function(){ST.stats={error:1};renderPg();});
-  }
-
-  /* ---------- activities ---------- */
-  var FILTERS=[
-    {k:'all',l:'All'},
-    {k:'week',l:'This week',f:function(a){return a.date<=addDays(today(),6);}},
-    {k:'beg',l:'Beginner-friendly',f:function(a){return a.kind==='liga'?a.division==='D1':a.kind==='rm'?(a.minR==null||a.minR<=900):/beginner/i.test(a.level||'');}},
-    {k:'lvl',l:'My level',need:'rated',f:function(a){
-      var e=ST.stats&&ST.stats.currentElo;if(!e)return false;
-      if(a.kind==='liga'){var dv=PPI.divisionOf(e).name;return DIVN[a.division]===dv;}
-      if(a.kind==='rm')return (a.minR==null||e>=a.minR)&&(a.maxR==null||e<=a.maxR);
-      return !a.level||/open/i.test(a.level)||a.level.toLowerCase()===PPI.tierOf(e).name.toLowerCase();}},
-    {k:'men',l:'Men',f:function(a){return a.cat==='Men'||a.cat==='Mixed';}},
-    {k:'women',l:'Women',f:function(a){return a.cat==='Women'||a.cat==='Mixed';}}
-  ];
-  function rated(){return !!(ST.stats&&ST.stats.currentElo&&ST.stats.totalMatches&&!ST.stats.unrated);}
-  function areaOf(a){return a.area?String(a.area).split(',')[0].trim():a.venue;}
-  function visible(){
-    var f=FILTERS.filter(function(x){return x.k===ST.filter;})[0];
-    return ST.acts.filter(function(a){return (!f||!f.f||f.f(a))&&(!ST.area||areaOf(a)===ST.area);});
-  }
-  function card(a){
-    var when=dLabel(a.date)+(a.startTime?' · '+a.startTime:'');
-    var right=(a.kind==='liga'||a.kind==='rm')?(a.spotsLeft>0?a.spotsLeft+' spot'+(a.spotsLeft===1?'':'s')+' left':'Full'):(a.cat||'');
-    var chips=[];
-    if(a.kind==='liga'){chips.push('<span class="tk-chip tk-chip--v">⚡ Liga · '+esc(DIVN[a.division]||'')+'</span>','<span class="tk-chip">8 matches</span>');}
-    else if(a.kind==='rm'){chips.push('<span class="tk-chip tk-chip--kv">Regular match</span>','<span class="tk-chip">'+(a.format==='fixed'?'Fixed partner':'Rotating')+'</span>');if(a.range)chips.push('<span class="tk-chip">'+esc(a.range)+'</span>');}
-    else{chips.push('<span class="tk-chip tk-chip--kv">PlayRank</span>');if(a.level)chips.push('<span class="tk-chip">'+esc(a.level)+'</span>');}
-    if(a.capacity)chips.push('<span class="tk-chip">Up to '+a.capacity+' players</span>');
-    if(a.prizePool)chips.push('<span class="tk-chip tk-chip--g">🏆 '+esc(a.prizePool)+'</span>');
-    if(a.myStatus)chips.push('<span class="tk-chip tk-chip--ok">'+(a.myStatus==='CONFIRMED'?'✓ You\'re in':'You\'re on the list')+'</span>');
-    var title=a.gameName||(a.kind==='liga'?'Liga Trekkr · '+(DIVN[a.division]||''):'PlayRank session');
-    var where=[a.courtName||a.venue,a.courtName&&a.courtName!==a.venue?a.venue:'',a.area?String(a.area).split(',')[0]:''].filter(Boolean).join(' · ');
-    var cta=a.kind==='liga'?(a.myStatus?'View':(a.spotsLeft>0?'Join':'Waitlist')):a.kind==='rm'?(a.myStatus?'View':(a.spotsLeft>0?'Join':'View')):'View & book';
-    if(a.kind==='rm'&&a.organiser&&!a.note)a.note='Organised by '+a.organiser;
-    return '<a class="ac" href="'+esc(a.href)+'">'+
-      '<div class="ac-d"><span>'+esc(when)+'</span><em'+(a.kind==='liga'&&a.spotsLeft<=0?' style="color:#F87171"':'')+'>'+esc(right)+'</em></div>'+
-      '<div class="ac-b"><div class="ac-t">'+esc(title)+'</div><div class="ac-l">📍 <b>'+esc(where)+'</b>'+(a.endTime?' · until '+esc(a.endTime):'')+'</div>'+
-      (a.note?'<div class="ac-n">'+esc(a.note.length>140?a.note.slice(0,137)+'…':a.note)+'</div>':'')+
-      '<div class="ac-m">'+chips.join('')+'</div></div>'+
-      '<div class="ac-f"><div class="ac-p">'+(a.pricePerPlayer?rp(a.pricePerPlayer)+'<small>per player</small>':'<small>Price at venue</small>')+'</div><span class="ac-go'+(a.kind==='pr'?' k':'')+'">'+cta+' →</span></div></a>';
-  }
-  function renderFilters(){
-    var areas={};ST.acts.forEach(function(a){var x=areaOf(a);if(x)areas[x]=(areas[x]||0)+1;});
-    var akeys=Object.keys(areas).sort();
-    var h=FILTERS.filter(function(f){return f.need!=='rated'||rated();}).map(function(f){
-      var n=f.f?ST.acts.filter(f.f).length:ST.acts.length;
-      return '<button type="button" data-f="'+f.k+'" class="'+(ST.filter===f.k?'on':'')+'"'+(!n&&f.k!=='all'?' disabled':'')+' aria-pressed="'+(ST.filter===f.k)+'">'+f.l+'<i>'+n+'</i></button>';
-    }).join('');
-    if(akeys.length>1)h+='<select id="flArea" aria-label="Area"><option value="">All areas</option>'+akeys.map(function(k){return '<option'+(ST.area===k?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select>';
-    $('filters').innerHTML=ST.acts.length?h:'';
-    var sel=$('flArea');if(sel)sel.onchange=function(){ST.area=sel.value;renderActs();};
-  }
-  function renderActs(){
-    renderFilters();
-    var list=visible();
-    if(!ST.acts.length){
-      $('acts').innerHTML='<div class="st"><b>No open sessions right now.</b><span>Venues publish new PlayRank and Liga sessions every week. Browse venues to see their regular schedules, or check back soon.</span>'+
-        '<div class="row"><a class="btn btn--primary" href="/venues">Browse venues</a><a class="btn btn--outline" href="https://liga.trekkr.online">About Liga Trekkr</a></div></div>';
-      return;
-    }
-    $('acts').innerHTML=list.length?list.slice(0,12).map(card).join(''):
-      '<div class="st"><b>Nothing matches this filter.</b><span>Try another filter or show all sessions.</span><div class="row"><button type="button" class="btn btn--outline" id="flReset">Show all</button></div></div>';
-    var r=$('flReset');if(r)r.onclick=function(){ST.filter='all';ST.area='';renderActs();};
-  }
-  $('filters').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b||b.disabled)return;ST.filter=b.getAttribute('data-f');renderActs();});
-  function loadActs(){
-    $('acts').innerHTML=[0,1,2].map(function(){return '<div class="ac sk" aria-hidden="true"></div>';}).join('');
-    token().then(function(t){
-      return Promise.all([
-        getJSON(BASE+'/schedule?from='+today()).catch(function(){return null;}),
-        getJSON(BASE+'/liga/sessions'+(t?'?token='+encodeURIComponent(t):'')).catch(function(){return null;}),
-        getJSON(BASE+'/regular/list'+(t?'?token='+encodeURIComponent(t):'')).catch(function(){return null;})
-      ]);
-    }).then(function(r){
-      var sched=r[0],liga=r[1],reg=r[2];
-      ST.myRegular=((reg&&reg.matches)||[]).filter(function(m){return m.me&&m.me.joined;});
-      if(ST.maData!==undefined)renderMa(ST.maData);
-      if(!sched&&!liga&&!reg){$('acts').innerHTML='<div class="st"><b>Couldn\'t load sessions.</b><span>Check your connection and try again.</span><div class="row"><button type="button" class="btn btn--primary" id="actRetry">Retry</button></div></div>';$('actRetry').onclick=loadActs;return;}
-      var out=[];
-      ((sched&&sched.schedule)||[]).forEach(function(s){
-        if(String(s.type).toUpperCase()==='LIGA'||String(s.status).toUpperCase()!=='OPEN')return;
-        out.push({kind:'pr',date:s.date,startTime:s.startTime,endTime:s.endTime,venue:s.venue,area:s.area,courtName:s.courtName,gameName:s.gameName,
-          level:s.level,cat:cat(s.gender),capacity:s.capacity,pricePerPlayer:s.pricePerPlayer,prizePool:s.prizePool,note:s.note,
-          href:'/app?venue='+slug(s.venue)});
-      });
-      ((liga&&liga.sessions)||[]).forEach(function(s){
-        out.push({kind:'liga',date:s.date,startTime:s.startTime,endTime:s.endTime,venue:s.venue,area:s.area,courtName:s.courtName,gameName:s.gameName,
-          division:s.division,cat:cat(s.gender),capacity:s.capacity,pricePerPlayer:s.pricePerPlayer,prizePool:s.prizePool,spotsLeft:s.spotsLeft,myStatus:s.myStatus,
-          href:'/liga-trekkr-v2?join='+encodeURIComponent(s.id)});
-      });
-      ((reg&&reg.matches)||[]).forEach(function(m){
-        if(m.status!=='open'||m.visibility!=='public')return;
-        var lv=function(e){return PPI?PPI.tierOf(e).name:e;};
-        var c=(m.min_rating==null&&m.max_rating==null)?'All levels':(function(a,b){return a===b?a:a+' – '+b;})(m.min_rating!=null?lv(m.min_rating):'Beginner',m.max_rating!=null?lv(m.max_rating):'Platinum');
-        out.push({kind:'rm',date:m.date,startTime:m.start_time,endTime:m.end_time,venue:m.venue,area:m.area,gameName:m.title||'Regular match',
-          cat:m.gender==='Open'?'Mixed':m.gender,range:c,minR:m.min_rating,maxR:m.max_rating,format:m.format,capacity:m.max_players,pricePerPlayer:m.price_per_player,spotsLeft:m.spotsLeft,
-          myStatus:m.me&&m.me.joined?'CONFIRMED':null,organiser:m.creator_name,href:'/match/'+encodeURIComponent(m.code)});
-      });
-      out.sort(function(a,b){return (a.date+(a.startTime||''))<(b.date+(b.startTime||''))?-1:1;});
-      ST.acts=out;renderActs();
-    });
-  }
-
-  /* ---------- my activity ---------- */
-  function renderMa(d){
-    var el=$('ma');
-    if(!ST.me){$('maLead').textContent='Sign in to see the sessions you\'ve booked.';
-      el.innerHTML='<div class="st"><b>Your bookings live here.</b><span>Sign in with your Trekkr account to book sessions and keep track of them.</span><div class="row"><a class="btn btn--primary" href="/login">Sign in</a><a class="btn btn--outline" href="#play">Browse sessions</a></div></div>';return;}
-    if(!ST.me.player){el.innerHTML='<div class="st"><b>No player profile linked yet.</b><span>Claim or create your Trekkr profile to book sessions.</span><div class="row"><a class="btn btn--primary" href="/join">Claim / create profile</a></div></div>';return;}
-    if(d==='loading'){el.innerHTML='<div class="ma"><a class="ac sk" style="min-height:64px"></a></div>';return;}
-    if(d==='error'){el.innerHTML='<div class="st"><b>Couldn\'t load your bookings.</b><div class="row"><button type="button" class="btn btn--outline" id="maRetry">Retry</button></div></div>';$('maRetry').onclick=loadMa;return;}
-    ST.maData=d;
-    var up=((d&&d.upcoming)||[]).slice();
-    (ST.myRegular||[]).forEach(function(m){up.push({type:'REGULAR',code:m.code,date:m.date,startTime:m.start_time,venue:m.venue,gameName:m.title||'Regular match',gender:m.gender==='Open'?'':m.gender,
-      status:m.status==='open'?'CONFIRMED':m.status==='pending_confirm'?'PENDING_RESULT':m.status==='disputed'?'DISPUTED':'CONFIRMED'});});
-    up.sort(function(a,b){return (a.date+(a.startTime||''))<(b.date+(b.startTime||''))?-1:1;});
-    if(!up.length){el.innerHTML='<div class="st"><b>No upcoming sessions.</b><span>Book a PlayRank or Liga session and it shows up here.</span><div class="row"><a class="btn btn--primary" href="#play">Find a match</a></div></div>';return;}
-    el.innerHTML='<div class="ma">'+up.slice(0,6).map(function(u){
-      var dt=new Date(String(u.date).slice(0,10)+'T00:00:00');
-      var liga=String(u.type).toUpperCase()==='LIGA';
-      var st=u.status==='PENDING_RESULT'?'<span class="tk-chip tk-chip--v">Confirm result</span>':u.status==='DISPUTED'?'<span class="tk-chip">Disputed</span>':u.status==='CONFIRMED'?'<span class="tk-chip tk-chip--ok">'+(u.type==='REGULAR'?'Joined':'Confirmed')+'</span>':u.status==='WAITING'?'<span class="tk-chip">Waiting list</span>':'<span class="tk-chip tk-chip--g">Verify profile</span>';
-      var href=u.type==='REGULAR'?'/match/'+encodeURIComponent(u.code):liga?'/liga-trekkr-v2?join='+encodeURIComponent(u.sessionId):'/app?venue='+encodeURIComponent(u.venueSlug);
-      return '<a href="'+esc(href)+'"><div class="dt"><small>'+dt.toLocaleDateString('en-GB',{month:'short'})+'</small><b>'+dt.getDate()+'</b></div>'+
-        '<div><div class="t">'+esc(u.gameName||(liga?'Liga Trekkr · '+(DIVN[u.division]||''):'PlayRank'))+'</div><div class="s">'+esc([u.startTime,u.courtName||u.venue,cat(u.gender),u.partner?'with '+u.partner:''].filter(Boolean).join(' · '))+'</div></div>'+st+'</a>';
-    }).join('')+'</div>';
-  }
-  function loadMa(){
-    if(!ST.me||!ST.me.player){renderMa();return;}
-    renderMa('loading');
-    token().then(function(t){if(!t)throw new Error('no token');return getJSON(BASE+'/account/activity?token='+encodeURIComponent(t));})
-      .then(function(d){renderMa(d);}).catch(function(){renderMa('error');});
-  }
-
-  /* ---------- competitions ---------- */
-  function loadCp(){
-    var base='<a class="k" href="https://liga.trekkr.online"><span class="tk-chip tk-chip--v" style="align-self:flex-start">⚡ Liga Trekkr</span><h3>Play at your level</h3><p>Weekly league nights by division: 8 matches each, win the night, win the month, get promoted.</p><span class="go">Liga Trekkr →</span></a>'+
-      '<a href="https://turnamenpadel.com/?ref=trekkr"><span class="tk-chip" style="align-self:flex-start">TurnamenPadel</span><h3>Tournaments</h3><p>Register for upcoming tournaments. Verified results sync to your Trekkr passport.</p><span class="go">See tournaments →</span></a>';
-    $('cp').innerHTML=base;
-    getJSON(BASE+'/competitions').then(function(d){
-      var list=(d&&d.competitions)||[];
-      // The 3 most recent tournaments by their real event date (col H in the
-      // Competitions tab, exposed as `date`). Sorting by date — not recorded
-      // order — keeps the list correct even when an older event is recorded
-      // after a newer one. The retired Asean Padel Tournament is excluded.
-      var tn=list.filter(function(c){return String(c.type||'').toLowerCase()==='tournament'&&String(c.slug||'').toLowerCase()!=='aseanpadeltournament';});
-      var recent=tn.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));}).slice(0,3);
-      var more=recent.map(function(c){
-        var href='https://venue.trekkr.online/tournament/'+encodeURIComponent(c.slug);
-        var isLive=/ongoing|live/i.test(c.status||'');
-        var meta=[c.location,(c.date?dLabel(c.date):'')].filter(Boolean).join(' · ');
-        return '<a href="'+esc(href)+'"><span class="tk-chip'+(isLive?' tk-chip--ok':'')+'" style="align-self:flex-start">'+(isLive?'● Ongoing Tournament':'Results · Tournament')+'</span><h3>'+esc(c.name)+'</h3>'+(meta?'<p>'+esc(meta)+'</p>':'')+'<span class="go">'+(isLive?'Standings →':'Results →')+'</span></a>';
-      }).join('');
-      $('cp').innerHTML=base+more;
-    }).catch(function(){});
-  }
-
-  /* ---------- player search + numbers ---------- */
-  (function(){
-    var inp=$('homeFind'),res=$('homeFindRes'),t,seq=0;
-    function search(){var q=(inp.value||'').trim();if(q.length<2){res.innerHTML='';return;}var my=++seq;
-      getJSON(BASE+'/elo/leaderboard?'+new URLSearchParams({search:q,limit:6}).toString()).then(function(d){if(my!==seq)return;
-        var list=((d&&d.leaderboard)||[]).filter(function(p){return !(PPI&&PPI.isWalkoverName(p.name));});
-        res.innerHTML=list.length?list.map(function(p){return '<a href="/player/'+slug(p.name)+'">'+av(p.name,p.photoUrl,32)+'<span class="pn">'+esc(p.name)+'</span>'+elo(p.elo)+'</a>';}).join(''):'<div class="none">No players found.</div>';
-      }).catch(function(){res.innerHTML='';});}
-    inp.addEventListener('input',function(){clearTimeout(t);t=setTimeout(search,250);});
-    inp.addEventListener('keydown',function(e){if(e.key==='Enter')search();});
-  })();
+  /* player count + just joined (right under Quick Match) */
   getJSON(BASE+'/home-summary').then(function(d){
     if(!d||!d.playerCount)return;
     var np=(d.newPlayers||[]).slice(0,3);
@@ -462,22 +226,20 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
       }).join('')+'</div></div>':'');
   }).catch(function(){});
 
-  /* ---------- boot ---------- */
-  function applyMe(me){
-    var had=JSON.stringify(ST.me&&ST.me.player&&ST.me.player.name||null);
-    ST.me=me;
-    var p=me&&me.player;
-    $('hmHi').textContent=p?'Hi, '+(p.display_name||p.name).split(' ')[0]+' 👋':'';
-    if(had!==JSON.stringify(p&&p.name||null)||!ST.stats){loadStats();loadMa();}
-  }
-  ST.me=cachedMe();
-  applyMe(ST.me);
-  // trekkr-nav.js re-checks the account (≤ every 5 min) and broadcasts the result.
-  window.addEventListener('trekkr:me',function(e){
-    var me=e.detail&&(e.detail.player||e.detail.email)?e.detail:(localStorage.getItem('trekkr_player_token')?{player:null}:null);
-    if(JSON.stringify(me&&me.player&&me.player.name||null)!==JSON.stringify(ST.me&&ST.me.player&&ST.me.player.name||null)||(!!me)!==(!!ST.me))applyMe(me);
-  });
-  loadActs();loadCp();
+  /* latest 4 recorded tournaments — by real event date (col H, `date`);
+     the retired Asean Padel Tournament is excluded */
+  $('cp').innerHTML=[0,1,2,3].map(function(){return '<a class="sk" aria-hidden="true" style="min-height:120px;border-style:dashed;box-shadow:none"></a>';}).join('');
+  getJSON(BASE+'/competitions').then(function(d){
+    var list=(d&&d.competitions)||[];
+    var tn=list.filter(function(c){return String(c.type||'').toLowerCase()==='tournament'&&String(c.slug||'').toLowerCase()!=='aseanpadeltournament';});
+    var recent=tn.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));}).slice(0,4);
+    $('cp').innerHTML=recent.length?recent.map(function(c){
+      var href='https://venue.trekkr.online/tournament/'+encodeURIComponent(c.slug);
+      var isLive=/ongoing|live/i.test(c.status||'');
+      var meta=[c.location,(c.date?dLabel(c.date):'')].filter(Boolean).join(' · ');
+      return '<a href="'+esc(href)+'"><span class="tk-chip'+(isLive?' tk-chip--ok':'')+'" style="align-self:flex-start">'+(isLive?'● Ongoing':'Results')+'</span><h3>'+esc(c.name)+'</h3>'+(meta?'<p>'+esc(meta)+'</p>':'')+'<span class="go">'+(isLive?'Standings →':'Results →')+'</span></a>';
+    }).join(''):'<div class="st"><b>No tournaments recorded yet.</b></div>';
+  }).catch(function(){$('cp').innerHTML='<div class="st"><b>Couldn\'t load tournaments.</b><span>Check your connection and refresh.</span></div>';});
 })();
 </script>
 <script src="/ecosystem.js" data-site="trekkr"></script>
