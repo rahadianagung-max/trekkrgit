@@ -455,13 +455,9 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
     <span class="sim-brand">Quick Match</span>
     <span class="sim-tag">PlayRank</span>
     <span class="sim-spacer"></span>
-    <a class="sim-btn ghost" href="/match?new=1" style="text-decoration:none">Schedule instead</a>
   </div>
 </div>
 
-<div class="sim-note" id="qm-note">
-  🎾 <b>Quick Match</b> — set courts and choose <b>Americano</b> or <b>Mexicano</b>, add players, and the rounds are drawn automatically. Score each round; standings and ELO estimates update live. When you finish, send the results: ratings change once a player from the opposing team confirms with their Trekkr account.
-</div>
 <div id="qm-gate"><div class="qm-box">Loading…</div></div>
 
 <div id="rm-root" style="display:none">
@@ -682,6 +678,7 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <button class="rm-tab active" id="rmtab-courts" onclick="rmSwitchTab('courts')">🎾 Courts</button>
               <button class="rm-tab" id="rmtab-leaderboard" onclick="rmSwitchTab('leaderboard')">🏆 Leaderboard</button>
               <button class="rm-tab" id="rmtab-history" onclick="rmSwitchTab('history')">📋 History</button>
+              <button class="rm-tab" id="rmtab-analysis" onclick="rmSwitchTab('analysis')">📊 Analysis</button>
             </div>
 
             <!-- Courts -->
@@ -737,6 +734,12 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
               <div style="margin-top:20px">
                 <button class="rm-btn-full rm-btn-danger rm-end-btn" onclick="rmShowEndConfirm()">🏁 End Match</button>
               </div>
+            </div>
+
+            <!-- Analysis: the same live standings & stats page (/live/quick), embedded -->
+            <div class="rm-tab-panel hidden" id="rm-tp-analysis" style="padding:12px 0">
+              <iframe id="qm-analysis" title="Live analysis" style="width:100%;height:78vh;border:1px solid var(--bdr,#E4E4E7);border-radius:14px;background:#fff" loading="lazy"></iframe>
+              <a class="rm-btn-full rm-btn-ghost" href="/live/quick" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;text-decoration:none">Open full screen ↗</a>
             </div>
 
             <!-- History -->
@@ -1777,13 +1780,14 @@ function rmDemoPublish(final){
 
 function rmSwitchTab(tab) {
   RM.activeTab=tab;
-  ['courts','leaderboard','history'].forEach(t=>{
+  ['courts','leaderboard','history','analysis'].forEach(t=>{
     document.getElementById('rmtab-'+t).classList.toggle('active',t===tab);
     document.getElementById('rm-tp-'+t).classList.toggle('active',t===tab);
     document.getElementById('rm-tp-'+t).classList.toggle('hidden',t!==tab);
   });
   if(tab==='leaderboard') rmRenderLeaderboard();
   if(tab==='history') rmRenderHistory();
+  if(tab==='analysis'){ rmDemoPublish(false); const f=document.getElementById('qm-analysis'); if(f){ if(!f.src) f.src='/live/quick'; else try{ f.contentWindow.location.reload(); }catch(e){ f.src='/live/quick'; } } }
 }
 function rmRenderMatchScreen() {
   const round=RM.rounds[RM.currentRound];
