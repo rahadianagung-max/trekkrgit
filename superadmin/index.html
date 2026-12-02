@@ -438,8 +438,25 @@ async function loadPlayers(){
   try{const d=await TrekkrAPI.getPlayers(),e=await TrekkrAPI.getLatestElo();
     allPC=d.players.map(p=>({...p,elo:e.players?.[p.name]?.elo||1350}));renderPlayers(allPC)}catch(e){console.warn(e)}
 }
-function renderPlayers(pl){document.getElementById('playersTbody').innerHTML=pl.map(p=>{const nm=p.name.replace(/'/g,"\\'");return `<tr><td class="photo-cell"><img src="${p.photoUrl||DA}" onerror="this.src='${DA}'"></td><td><strong>${p.displayName||p.name}</strong></td><td><span class="badge ${p.gender==='F'?'badge-lime':'badge-muted'}">${p.gender}</span></td><td>${p.elo}</td><td>${p.ig||'—'}</td><td>${p.region||'—'}</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="editPlayer('${nm}')">Edit</button> <button class="btn btn-ghost btn-sm" style="border-color:rgba(255,56,48,.4);color:#e03b30" onclick="deletePlayerUI('${nm}')">Delete</button></td></tr>`;}).join('')}
-function filterPlayers(){const q=document.getElementById('playerSearch').value.toLowerCase();renderPlayers(allPC.filter(p=>p.name.toLowerCase().includes(q)||(p.displayName||'').toLowerCase().includes(q)||(p.ig||'').toLowerCase().includes(q)))}
+function renderPlayers(pl){document.getElementById('playersTbody').innerHTML=pl.map(p=>{const nm=p.name.replace(/'/g,"\\'");return `<tr><td class="photo-cell"><img src="${p.photoUrl||DA}" onerror="this.src='${DA}'"></td><td><strong>${p.displayName||p.name}</strong></td><td><span class="badge ${p.gender==='F'?'badge-lime':'badge-muted'}">${p.gender}</span></td><td>${p.elo}</td><td>${p.ig||'—'}</td><td>${p.region||'—'}</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="editPlayer('${nm}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="setLevelUI('${nm}')">Level</button> <button class="btn btn-ghost btn-sm" style="border-color:rgba(255,56,48,.4);color:#e03b30" onclick="deletePlayerUI('${nm}')">Delete</button></td></tr>`;}).join('')}
+function filterPlayers(){const q=document.getElementById('playerSearch').value.toLowerCase(),qs=q.replace(/[^a-z0-9]+/g,'');renderPlayers(allPC.filter(p=>p.name.toLowerCase().includes(q)||(p.displayName||'').toLowerCase().includes(q)||(p.ig||'').toLowerCase().includes(q)||(qs&&p.name.toLowerCase().replace(/[^a-z0-9]+/g,'').includes(qs))))}
+// Set level (superadmin): writes one CURATION row to ELO_Log — the new latest rating.
+// Match history is untouched; the player keeps their wins/losses.
+const SA_TIERS=[['Beginner',750],['Upper Beginner',900],['Lower Bronze',1200],['Bronze',1500],['Upper Bronze',1800],['Silver',2100],['Gold',2500],['Platinum',3000]];
+async function setLevelUI(name){
+  const p=allPC.find(x=>x.name===name);if(!p)return;
+  const st=document.getElementById('playerActionStatus');
+  const list=SA_TIERS.map(t=>t[0]+' = '+t[1]).join('\n');
+  const raw=prompt('Set level / ELO untuk "'+(p.displayName||p.name)+'" (sekarang '+p.elo+').\n\nKetik ELO baru, atau nama level (pakai batas bawahnya):\n'+list,'');
+  if(raw===null||!raw.trim())return;
+  const t=SA_TIERS.find(x=>x[0].toLowerCase()===raw.trim().toLowerCase());
+  const elo=t?t[1]:parseInt(raw,10);
+  if(!Number.isFinite(elo)||elo<400||elo>3500){alert('ELO harus angka 400–3500 atau nama level.');return;}
+  if(!confirm('Ubah ELO "'+(p.displayName||p.name)+'" dari '+p.elo+' menjadi '+elo+'?\n\nDitulis sebagai baris CURATION di ELO_Log. Riwayat match tidak berubah.'))return;
+  try{const r=await fetch(crApi()+'/elo/set-level',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,elo,adminKey:AK()})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Gagal');
+    st.className='status-msg success';st.textContent='✓ '+d.name+': '+d.oldElo+' → '+d.newElo+'.';await loadPlayers();filterPlayers();}
+  catch(e){st.className='status-msg error';st.textContent=e.message||'Gagal mengubah level.'}
+}
 
 /* ===== EXPORT DATA: pilih beberapa nama → tarik seluruh data ke CSV ===== */
 let EXP_SEL=new Set();

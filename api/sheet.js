@@ -1814,6 +1814,7 @@ const netlifyHandler = async (event) => {
     if (path === "home-summary" && method === "GET") return withCdnCache(await cached60("home-summary", getHomeSummary), 60, 300);
     if (path === "elo/record-match" && method === "POST") return gate(SUPER) || await recordManualMatch(body);
     if (path === "elo/import-matches" && method === "POST") return gate(SUPER) || await importMatches(body);
+    if (path === "elo/set-level" && method === "POST") return gate(SUPER) || await setPlayerLevel(body);
 
     if (path === "parse" && method === "POST") return await parseAmericanoUrl(body);
 
@@ -4563,6 +4564,39 @@ async function importMatches(body) {
 }
 
 // ── ELO / LEADERBOARD ──
+// POST /api/elo/set-level { name, elo } — superadmin only (Des 2026).
+// Deliberate re-level: appends one CURATION row to ELO_Log (same 7 columns as
+// every ELO row: session, player, new_elo, elo_change=0, wins=0, losses=0, time).
+// The latest row is the player's rating, so this sets it without touching any
+// match history or the ELO calculation; wins/losses 0 keeps match counts intact.
+async function setPlayerLevel(body) {
+  const b = body || {};
+  const want = String(b.name || "").trim();
+  const elo = parseInt(b.elo, 10);
+  if (!want) return respond(400, { error: "name required" });
+  if (!Number.isFinite(elo) || elo < 400 || elo > 3500) return respond(400, { error: "elo must be between 400 and 3500" });
+  const sheets = getSheets();
+  const res = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `${TABS.elo_log}!A2:C` });
+  // Prefer the Players-tab spelling; fall back to the ELO_Log spelling for rated
+  // players who have no Players row.
+  const rec = (await playerLookup())[normName(want)];
+  let canon = rec ? rec.name : "", current = null;
+  const key = normName(canon || want);
+  for (const r of (res.data.values || [])) {
+    if (r[1] && normName(r[1]) === key) { if (!rec) canon = r[1]; current = parseInt(r[2], 10); }
+  }
+  if (!canon) return respond(404, { error: `Player "${want.slice(0, 60)}" not found` });
+  const old = Number.isFinite(current) ? current : 1350;
+  const now = new Date().toISOString();
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: SHEET_ID, range: `${TABS.elo_log}!A:G`, valueInputOption: "USER_ENTERED",
+    // elo_change 0: a re-level is not a result — a non-zero delta would show up as a
+    // fake win/loss streak and "last change" on the passport.
+    requestBody: { values: [["CURATION", canon, elo, 0, 0, 0, now]] },
+  });
+  return respond(200, { success: true, name: canon, oldElo: old, newElo: elo });
+}
+
 async function getLatestElo() {
   const sheets = getSheets();
   const res = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `${TABS.elo_log}!A2:G` });
