@@ -451,6 +451,8 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 #qm-gate .qm-box{background:#fff;border:1px solid #E4E4E7;border-radius:14px;padding:18px}
 .qm-send{margin:14px 0;padding:16px;border:2px solid #0D0D0D;border-radius:14px;background:#fff;text-align:left}
 .qm-send h4{margin:0 0 6px;font:800 16px 'Plus Jakarta Sans',sans-serif}
+.qm-vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qm-vgrid .rm-input{width:100%;min-width:0}
+.qm-opt{font-weight:500;text-transform:none;letter-spacing:0;opacity:.6}
 .qm-send-kicker{font:800 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#FF5900;margin-bottom:2px}
 .qm-send h4.qm-send-h{font:800 21px/1.12 'Space Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;text-transform:uppercase}
 .qm-send p{margin:0 0 10px;font-size:13px;color:#52525B;line-height:1.5}
@@ -667,9 +669,13 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
             <p class="rm-section-title" id="rm-setup-title">Match Setup</p>
 
             <div class="rm-card qm-c-venue">
-              <div class="rm-card-label">Venue</div>
-              <input class="rm-input" id="qm-venue" list="qm-vlist" placeholder="Pick a venue or type one" oninput="RM.venue=this.value.trim()" autocomplete="off"/>
-              <datalist id="qm-vlist"></datalist>
+              <div class="qm-vgrid">
+                <div><div class="rm-card-label">Match name <span class="qm-opt">optional</span></div>
+                <input class="rm-input" id="qm-name" maxlength="40" placeholder="e.g. Rabu Kenceng" oninput="RM.matchName=this.value.trim()" autocomplete="off"/></div>
+                <div><div class="rm-card-label">Venue</div>
+                <input class="rm-input" id="qm-venue" list="qm-vlist" placeholder="Pick a venue" oninput="RM.venue=this.value.trim()" autocomplete="off"/>
+                <datalist id="qm-vlist"></datalist></div>
+              </div>
             </div>
             <div class="rm-card qm-c-sys">
               <div class="rm-card-label">System</div>
@@ -959,7 +965,7 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
             <div id="rm-done-league"></div>
             <div class="rm-done-hero">
               <div class="rm-done-emoji">🎉</div>
-              <div class="rm-done-title">Quick Match Complete!</div>
+              <div class="rm-done-title" id="rm-done-title">Quick Match Complete!</div>
               <div class="rm-done-sub" id="rm-done-sub"></div>
               <div style="font-size:12px;opacity:.6;margin-top:4px" id="rm-done-meta"></div>
               <div id="rm-done-flags" style="display:none;margin:12px auto 0;max-width:420px;padding:11px 14px;background:var(--gold-lt);border:1.5px solid var(--gold);border-radius:var(--r-rm-sm);text-align:left"></div>
@@ -2427,6 +2433,7 @@ function rmRenderDoneScreen(standings){
   document.getElementById('rm-done-sub').textContent=RM.format==='league'
     ?`PlayRank League · ${(RM.teams||[]).length} pairs · ${doneRounds} slots`
     :`${doneRounds} rounds · ${RM.selectedPlayers.length} players`;
+  { const t=document.getElementById('rm-done-title'); if(t) t.textContent=RM.matchName?RM.matchName+' — complete!':'Quick Match Complete!'; }
   document.getElementById('rm-done-meta').textContent=`${now} · ${RM.venue||'Quick match'} · ${qmSysLabel()}`;
   if(RM.format!=='league'&&RM.system==='kotc'&&standings[0]&&standings[1]&&standings[0].kotcPos===1&&standings[1].kotcPos===1)
     document.getElementById('rm-done-sub').textContent=`👑 Kings: ${standings[0].name.split(' ')[0]} & ${standings[1].name.split(' ')[0]} · ${doneRounds} rounds`;
@@ -2770,14 +2777,15 @@ var _qmGoToPlayers=rmGoToPlayers;
 rmGoToPlayers=function(){
   var v=document.getElementById('qm-venue'); RM.venue=(v&&v.value||'').trim();
   if(!RM.venue){ alert('Enter the venue first.'); if(v) v.focus(); return; }
-  try{ localStorage.setItem('tk_qm_venue',RM.venue); }catch(e){}
+  var nm=document.getElementById('qm-name'); RM.matchName=(nm&&nm.value||'').trim().slice(0,40);
+  try{ localStorage.setItem('tk_qm_venue',RM.venue); localStorage.setItem('tk_qm_name',RM.matchName); }catch(e){}
   _qmGoToPlayers();
 };
 
 /* ── save / resume on this phone ── */
 function qmSave(){
   try{ localStorage.setItem(QM_STATE_KEY, JSON.stringify({ v:1, savedAt:Date.now(), me:QM.me&&QM.me.name, ended:QM.ended, sent:QM.sent, pendingCode:QM.pendingCode, live:QM.live,
-    RM:{courts:RM.courts,gender:RM.gender,format:RM.format,scoreFormat:RM.scoreFormat,scoreTarget:RM.scoreTarget,system:RM.system,partner:RM.partner,teams:RM.teams,venue:RM.venue,startElo:RM.startElo,
+    RM:{courts:RM.courts,gender:RM.gender,format:RM.format,scoreFormat:RM.scoreFormat,scoreTarget:RM.scoreTarget,system:RM.system,partner:RM.partner,teams:RM.teams,venue:RM.venue,matchName:RM.matchName||'',startElo:RM.startElo,
         selectedPlayers:RM.selectedPlayers,playerStats:RM.playerStats,rounds:RM.rounds,currentRound:RM.currentRound,matchId:RM.matchId} })); }catch(e){}
 }
 function qmClear(){ try{ localStorage.removeItem(QM_STATE_KEY); localStorage.removeItem(RM_DEMO_LIVE_KEY); }catch(e){} }
@@ -2790,6 +2798,7 @@ function qmRestore(){
   document.getElementById('rm-courts-val').textContent=RM.courts; document.getElementById('rm-score-target').textContent=RM.scoreTarget;
   qmSetPartner(RM.partner||'rotate'); qmSetSystem(RM.system); rmSetScoreFormat(RM.scoreFormat); rmSetGender(RM.gender);
   var v=document.getElementById('qm-venue'); if(v) v.value=RM.venue||'';
+  var nmi=document.getElementById('qm-name'); if(nmi) nmi.value=RM.matchName||'';
   if(QM.ended){ rmRenderDoneScreen(rmGetLeaderboard()); rmGo('done'); qmRenderSend(); }
   else { rmGo('match'); rmSwitchTab('courts'); rmRenderMatchScreen(); rmUpdateLiveBar(); rmUpdateFairBar(); }
   return true;
@@ -2820,7 +2829,8 @@ function qmLivePush(snap, final){
   var run=function(){ qmLivePost({action:final?'finalize':'update', code:QM.live.code, key:QM.live.key, session:snap, venue:RM.venue||'Quick match'}).catch(function(){}); };
   if(final) run(); else QM_LIVE_T=setTimeout(run,1200);
 }
-function qmLiveShareText(url){ return '🎾 Live standings · '+(RM.venue||'Quick match')+' ('+qmSysLabel()+')\n'+url; }
+function qmMatchLabel(){ return (RM.matchName?RM.matchName+' · ':'')+(RM.venue||'Quick match'); }
+function qmLiveShareText(url){ return '🎾 Live standings · '+qmMatchLabel()+' ('+qmSysLabel()+')\n'+url; }
 function qmShareTeam(btn){
   var label=btn?btn.innerHTML:'';
   if(btn){ btn.disabled=true; btn.textContent='Creating link…'; }
@@ -2861,7 +2871,7 @@ function qmGames(){
   return {games:out,draws};
 }
 function qmShareText(code){
-  return '🎾 Quick match'+(RM.venue?' @ '+RM.venue:'')+' — results sent to Trekkr. Ratings update once they\'re approved: '+location.origin+'/match/'+code;
+  return '🎾 '+(RM.matchName?RM.matchName+' — quick match':'Quick match')+(RM.venue?' @ '+RM.venue:'')+' — results sent to Trekkr. Ratings update once they\'re approved: '+location.origin+'/match/'+code;
 }
 function qmRenderSend(){
   var el=document.getElementById('qm-send'); if(!el) return;
@@ -2932,6 +2942,8 @@ function qmBoot(){
       if(!qmRestore()){
         var last=''; try{ last=localStorage.getItem('tk_qm_venue')||''; }catch(e){}
         document.getElementById('qm-venue').value=last; RM.venue=last;
+        var lastN=''; try{ lastN=localStorage.getItem('tk_qm_name')||''; }catch(e){}
+        document.getElementById('qm-name').value=lastN; RM.matchName=lastN;
         rmGo('setup');
       }
     });
