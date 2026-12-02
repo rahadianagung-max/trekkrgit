@@ -1150,7 +1150,7 @@ async function rmList(params) {
     try {
       const pj = (await supaRest("GET", `regular_match_players?player_name=ilike.${encodeURIComponent(String(me.name).replace(/[\\%_*(),]/g, ""))}&status=eq.joined&select=match_id`)) || [];
       const ids = pj.map((x) => x.match_id).filter((id) => !rows.some((r) => r.id === id));
-      if (ids.length) mine = (await supaRest("GET", `regular_matches?id=in.(${ids.join(",")})&status=in.(open,pending_confirm,disputed)&select=${RM_PUBLIC_FIELDS}`)) || [];
+      if (ids.length) mine = (await supaRest("GET", `regular_matches?id=in.(${ids.join(",")})&status=in.(open,pending_confirm,pending_approval,disputed)&select=${RM_PUBLIC_FIELDS}`)) || [];
     } catch (e) {}
   }
   const all = rows.concat(mine);
@@ -1323,9 +1323,14 @@ async function rmSubmit(body) {
     games.push({ t1: [names[0], names[1]], t2: [names[2], names[3]], s1, s2 });
   }
   if (!games.length) return respond(400, { error: "Add at least one game" });
-  await supaRest("PATCH", `regular_matches?id=eq.${m.id}`, { games, status: "pending_confirm", submitted_by: me.name, submitted_at: new Date().toISOString(), disputed_by: null }, "return=minimal");
-  return respond(200, { ok: true, status: "pending_confirm" });
+  // Quick Match: tanpa konfirmasi lawan — langsung antre approval superadmin
+  // (mencegah match palsu). Regular match lain tetap dikonfirmasi tim lawan.
+  const next = rmIsQuick(m) ? "pending_approval" : "pending_confirm";
+  await supaRest("PATCH", `regular_matches?id=eq.${m.id}`, { games, status: next, submitted_by: me.name, submitted_at: new Date().toISOString(), disputed_by: null }, "return=minimal");
+  return respond(200, { ok: true, status: next });
 }
+
+function rmIsQuick(m) { return /^quick match\b/i.test(String((m && m.title) || "")); }
 
 // Who may confirm: another participant who played, and — when the submitter
 // played too — who faced the submitter in at least one game.
@@ -1359,6 +1364,13 @@ async function rmConfirm(action, body) {
   // Claim the confirmation atomically so ELO is written exactly once.
   const claimed = await supaRest("PATCH", `regular_matches?id=eq.${m.id}&status=eq.pending_confirm`, { status: "confirmed", confirmed_by: me.name, confirmed_at: new Date().toISOString() }, "return=representation");
   if (!claimed || !claimed.length) return respond(409, { error: "Already confirmed" });
+  return await rmRecordResults(m, "pending_confirm");
+}
+
+// Tulis hasil match yang sudah dikonfirmasi/di-approve ke Sessions + ELO_Log
+// (+ riwayat venue). Status sudah diklaim "confirmed" oleh pemanggil; bila gagal,
+// status dikembalikan ke `revertTo` supaya bisa dicoba lagi.
+async function rmRecordResults(m, revertTo) {
   try {
     const sheets = getSheets();
     const matches = (m.games || []).map((g) => ({ p1t1: g.t1[0], p2t1: g.t1[1], p1t2: g.t2[0], p2t2: g.t2[1], scoreT1: g.s1, scoreT2: g.s2 }));
@@ -1384,9 +1396,31 @@ async function rmConfirm(action, body) {
     return respond(200, { ok: true, status: "confirmed", sessionId, results: results.map((r) => ({ player: r.player, new_elo: r.new_elo, elo_change: r.elo_change, w: r.w, l: r.l })) });
   } catch (e) {
     console.error("[regular] confirm:", e.message);
-    await supaRest("PATCH", `regular_matches?id=eq.${m.id}&status=eq.confirmed`, { status: "pending_confirm", confirmed_by: null, confirmed_at: null }, "return=minimal").catch(() => {});
+    await supaRest("PATCH", `regular_matches?id=eq.${m.id}&status=eq.confirmed`, { status: revertTo, confirmed_by: null, confirmed_at: null }, "return=minimal").catch(() => {});
     return respond(500, { error: "Couldn't record the results — try again" });
   }
+}
+
+// ── Approval superadmin untuk Quick Match ──
+// GET  /api/regular/approvals?key=…           → antrean pending_approval
+// POST /api/regular/approve|reject { code, adminKey }
+async function rmApprovals() {
+  const rows = (await supaRest("GET", `regular_matches?status=eq.pending_approval&order=submitted_at.asc&limit=100&select=${RM_PUBLIC_FIELDS}`)) || [];
+  return respond(200, { matches: rows }, { "Cache-Control": "no-store" });
+}
+async function rmReview(action, body, admin) {
+  const b = body || {};
+  const m = await rmGet(String(b.code || ""));
+  if (!m) return respond(404, { error: "Match not found" });
+  if (m.status !== "pending_approval") return respond(400, { error: "This match is not waiting for approval" });
+  const by = "Trekkr admin (" + String((admin && admin.u) || "superadmin") + ")";
+  if (action === "reject") {
+    await supaRest("PATCH", `regular_matches?id=eq.${m.id}&status=eq.pending_approval`, { status: "rejected", disputed_by: by }, "return=minimal");
+    return respond(200, { ok: true, status: "rejected" });
+  }
+  const claimed = await supaRest("PATCH", `regular_matches?id=eq.${m.id}&status=eq.pending_approval`, { status: "confirmed", confirmed_by: by, confirmed_at: new Date().toISOString() }, "return=representation");
+  if (!claimed || !claimed.length) return respond(409, { error: "Already reviewed" });
+  return await rmRecordResults(m, "pending_approval");
 }
 
 // POST /api/venue/book { token, sessionId }
@@ -1800,6 +1834,12 @@ const netlifyHandler = async (event) => {
     if (["regular/join", "regular/leave", "regular/remove", "regular/cancel", "regular/add"].includes(path) && method === "POST") return await rmMembership(path.slice(8), body);
     if (path === "regular/submit" && method === "POST") return await rmSubmit(body);
     if ((path === "regular/confirm" || path === "regular/dispute") && method === "POST") return await rmConfirm(path.slice(8), body);
+    if (path === "regular/approvals" && method === "GET") return gate(SUPER) || await rmApprovals();
+    if ((path === "regular/approve" || path === "regular/reject") && method === "POST") {
+      const adm = verifyAdminKey((body && body.adminKey) || params.key, SUPER);
+      if (!adm) return respond(401, ADMIN_KEY_DENIED);
+      return await rmReview(path.slice(8), body, adm);
+    }
     if (path.startsWith("regular/") && method === "GET") return await rmDetail(decodeURIComponent(path.slice(8)), params);
     if (path === "liga/players" && method === "GET") return await ligaPlayerSearch(params);
     if (path === "venue/booking/cancel" && method === "POST") return await cancelBooking(body);

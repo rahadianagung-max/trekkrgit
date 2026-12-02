@@ -158,6 +158,7 @@ body{background-color:#fff;background-image:linear-gradient(to right,rgba(9,13,2
       <button class="a-tab" onclick="switchTab('export');loadExportPlayers()">Export Data</button>
       <button class="a-tab" onclick="switchTab('edits');loadEditRequests()">Edit Requests</button>
       <button class="a-tab" onclick="switchTab('claims');loadClaimRequests()">Claim Requests</button>
+      <button class="a-tab" onclick="switchTab('qmapprove');loadMatchApprovals()">Match Approvals <span id="qa-count"></span></button>
       <button class="a-tab" onclick="switchTab('names');loadNameRequests()">Name Changes</button>
       <button class="a-tab" onclick="switchTab('leads');loadLeads()">Leads</button>
       <button class="a-tab" onclick="switchTab('import')">Import Tournament</button>
@@ -230,6 +231,13 @@ body{background-color:#fff;background-image:linear-gradient(to right,rgba(9,13,2
         <div class="section-title">CLAIM REQUESTS · PENDING</div>
         <p style="font-size:11px;color:var(--muted2);margin-bottom:14px;line-height:1.5">Permintaan pemain mengklaim profil miliknya (login email &amp; password). <b>Approve</b> menautkan akun ke profil, mengaktifkan login, &amp; mengirim email konfirmasi ke pemain. <b>Reject</b> menolak permintaan.</p>
         <div id="cr-list"><p style="color:var(--muted2);font-size:12px">Memuat…</p></div>
+      </div>
+    </div>
+    <div class="tab-pane" id="tab-qmapprove">
+      <div class="section">
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">QUICK MATCH · MENUNGGU APPROVAL <button class="btn btn-ghost btn-sm" onclick="loadMatchApprovals()">↻ Refresh</button></div>
+        <p style="font-size:11px;color:var(--muted2);margin-bottom:14px;line-height:1.5">Hasil Quick Match yang dikirim pemain. ELO baru dihitung &amp; dicatat setelah <b>Approve</b>. <b>Reject</b> bila hasil tampak palsu (pemain tidak dikenal, skor janggal, match ganda) — hasilnya tidak dihitung.</p>
+        <div id="qa-list"><p style="color:var(--muted2);font-size:12px">Memuat…</p></div>
       </div>
     </div>
     <div class="tab-pane" id="tab-names">
@@ -432,7 +440,7 @@ function showDash(s){document.getElementById('loginScreen').style.display='none'
 function doLogout(){TrekkrAPI.logout();location.reload()}
 function switchTab(id){document.querySelectorAll('.a-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));var btn=document.querySelector(`[onclick^="switchTab('${id}')"]`);if(btn)btn.classList.add('active');var pane=document.getElementById(`tab-${id}`);if(pane)pane.classList.add('active')}
 
-async function loadAll(){await Promise.all([loadPlayers(),loadVenues(),loadAdmins()])}
+async function loadAll(){loadMatchApprovals();await Promise.all([loadPlayers(),loadVenues(),loadAdmins()])}
 
 async function loadPlayers(){
   try{const d=await TrekkrAPI.getPlayers(),e=await TrekkrAPI.getLatestElo();
@@ -955,6 +963,35 @@ async function loadClaimRequests(){
     box.innerHTML=(nm?'<div style="margin-bottom:12px"><button class="btn btn-primary" onclick="approveMatchingClaims()">✓ Setujui semua yang emailnya cocok ('+nm+')</button></div>':'')
       +(cl.length?cl.map(renderCR).join(""):'<p style="color:var(--muted2);font-size:13px">Tidak ada permintaan klaim pending.</p>');
   }catch(e){ box.innerHTML='<p style="color:var(--coral,#e03b30);font-size:12px">Gagal memuat.</p>'; }
+}
+// ── Quick Match approvals ──
+function qaEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function qaRender(m){
+  var g=m.games||[], names={}; g.forEach(function(x){x.t1.concat(x.t2).forEach(function(n){names[n]=1;});});
+  var when=m.submitted_at?new Date(m.submitted_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
+  var rows=g.map(function(x,i){var w1=x.s1>x.s2;return '<tr><td>'+(i+1)+'</td><td'+(w1?' style="font-weight:800"':'')+'>'+qaEsc(x.t1.join(' + '))+'</td><td style="font-family:JetBrains Mono,monospace;white-space:nowrap">'+x.s1+' – '+x.s2+'</td><td'+(!w1?' style="font-weight:800"':'')+'>'+qaEsc(x.t2.join(' + '))+'</td></tr>';}).join('');
+  return '<div class="qa-card" style="border:2px solid #090D14;padding:12px;margin-bottom:12px;background:#fff">'
+    +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><b>'+qaEsc(m.title||'Quick match')+' · '+qaEsc(m.venue||'')+'</b><span style="font-size:11px;color:var(--muted2)">'+qaEsc(m.date||'')+' · dikirim '+qaEsc(m.submitted_by||'')+' · '+qaEsc(when)+'</span></div>'
+    +'<div style="font-size:11px;color:var(--muted2);margin:4px 0 8px">'+g.length+' game · '+Object.keys(names).length+' pemain: '+Object.keys(names).map(function(n){return '<a href="https://trekkr.online/player/'+encodeURIComponent(n.toLowerCase().replace(/[^a-z0-9]+/g,''))+'" target="_blank" rel="noopener">'+qaEsc(n)+'</a>';}).join(', ')+'</div>'
+    +'<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>#</th><th>Tim 1</th><th>Skor</th><th>Tim 2</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-primary btn-sm" onclick="reviewMatch(\''+qaEsc(m.code)+'\',\'approve\',this)">✓ Approve &amp; hitung ELO</button><button class="btn btn-ghost btn-sm" style="border-color:rgba(255,56,48,.4);color:#e03b30" onclick="reviewMatch(\''+qaEsc(m.code)+'\',\'reject\',this)">✕ Reject</button><a class="btn btn-ghost btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://trekkr.online/match/'+encodeURIComponent(m.code)+'">Lihat match</a></div></div>';
+}
+async function loadMatchApprovals(){
+  var box=document.getElementById('qa-list'), cnt=document.getElementById('qa-count');
+  try{ var r=await fetch(crApi()+'/regular/approvals?key='+encodeURIComponent(AK())); var d=await r.json();
+    if(!r.ok) throw new Error((d&&d.error)||'Gagal memuat');
+    var ms=(d&&d.matches)||[]; if(cnt) cnt.textContent=ms.length?'('+ms.length+')':'';
+    if(box) box.innerHTML=ms.length?ms.map(qaRender).join(''):'<p style="color:var(--muted2);font-size:13px">Tidak ada Quick Match yang menunggu approval.</p>';
+  }catch(e){ if(box) box.innerHTML='<p style="color:#e03b30;font-size:12px">'+qaEsc(e.message)+'</p>'; }
+}
+async function reviewMatch(code,action,btn){
+  if(!confirm(action==='approve'?'Approve hasil ini? ELO semua pemain di match ini akan langsung dihitung & dicatat.':'Reject hasil ini? Hasilnya tidak akan dihitung ke ranking.'))return;
+  if(btn) btn.disabled=true;
+  try{ var r=await fetch(crApi()+'/regular/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,adminKey:AK()})}); var d=await r.json();
+    if(!r.ok||!d.ok) throw new Error((d&&d.error)||'Gagal');
+    alert(action==='approve'?'✓ Di-approve. ELO '+((d.results||[]).length)+' pemain sudah dicatat.':'Match di-reject.');
+  }catch(e){ alert('Gagal: '+e.message); if(btn) btn.disabled=false; }
+  loadMatchApprovals();
 }
 var _crList=[];
 // Bulk-approve claims whose verified sign-in email equals the email already on the profile.

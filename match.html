@@ -135,7 +135,7 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
     var a=m.min_rating!=null?TIERS[tierIdx(m.min_rating)][0]:TIERS[0][0], b=m.max_rating!=null?TIERS[tierIdx(m.max_rating)][0]:TIERS[TIERS.length-1][0];
     return a===b?a:a+' – '+b;
   }
-  var STATUS={open:'Open',pending_confirm:'Awaiting confirmation',confirmed:'Counted ✓',disputed:'Disputed',expired:'Expired',cancelled:'Cancelled'};
+  var STATUS={open:'Open',pending_confirm:'Awaiting confirmation',pending_approval:'Awaiting Trekkr review',rejected:'Not counted',confirmed:'Counted ✓',disputed:'Disputed',expired:'Expired',cancelled:'Cancelled'};
 
   var segs=location.pathname.replace(/\/+$/,'').split('/').filter(Boolean);
   var code=segs[0]==='match'&&segs[1]?decodeURIComponent(segs[1]):'';
@@ -277,6 +277,8 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
     var me=M.me||null,games=M.games||[];
     if(M.status==='cancelled')return '<div class="box bad"><b>This match was cancelled.</b></div>';
     if(M.status==='confirmed')return '<h2>Results</h2><div class="box ok"><b>Confirmed by '+esc(M.confirmed_by)+'.</b> These results counted toward everyone\'s Trekkr rating — see the changes on each player\'s passport.</div>'+gameRows(games);
+    if(M.status==='pending_approval')return '<h2>Results</h2><div class="box warn"><b>Waiting for Trekkr review.</b> Entered by '+esc(M.submitted_by)+'. A Trekkr admin checks every Quick Match before it counts — ratings update once the results are approved.</div>'+gameRows(games);
+    if(M.status==='rejected')return '<h2>Results</h2><div class="box bad"><b>Not counted.</b> A Trekkr admin reviewed these results and did not approve them, so they don\'t affect anyone\'s rating.</div>'+gameRows(games);
     if(M.status==='pending_confirm'){
       var canConfirm=me&&me.joined&&slug(me.name)!==slug(M.submitted_by)&&games.some(function(g){return g.t1.concat(g.t2).some(function(n){return slug(n)===slug(me.name);});});
       return '<h2>Results</h2><div class="box warn"><b>Waiting for confirmation.</b> Entered by '+esc(M.submitted_by)+'. A player from the opposing team must confirm within 48 hours, or the results won\'t count.'+
