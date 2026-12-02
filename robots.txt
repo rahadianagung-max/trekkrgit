@@ -1,0 +1,12 @@
+# Trekkr — padel ELO rating & rankings (trekkr.online)
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /reset
+Disallow: /akun
+Disallow: /klaim-admin
+Disallow: /reg-admin
+Disallow: /venue-reset
+Disallow: /index-legacy
+
+Sitemap: https://trekkr.online/sitemap.xml
