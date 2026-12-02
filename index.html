@@ -155,6 +155,16 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 .hm-pw{display:inline-flex;align-items:center;gap:5px;margin-top:12px;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none}
 .hm-pw b{color:var(--ink);border-bottom:2px solid var(--orange)}
 .hm-pw:hover b{color:var(--orange)}
+/* player search (under Just joined) */
+.find{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--paper);margin-top:16px;max-width:560px;padding-left:12px;box-shadow:3px 3px 0 var(--ink)}
+.find span{font-size:15px}
+.find input{flex:1;min-width:0;border:0;outline:0;padding:13px 13px 13px 0;font:700 15px var(--body);background:transparent;color:var(--ink)}
+.fres{max-width:560px}
+.fres:empty{display:none}
+.fres a{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--ink);border-top-width:0;background:var(--paper);color:var(--ink);text-decoration:none}
+.fres a:hover{background:var(--warm)}
+.fres .pn{flex:1;min-width:0;font:800 14px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fres .none{padding:10px 12px;border:2px dashed var(--ink);border-top-width:0;font:700 12px var(--mono);color:var(--muted)}
 /* Get the app CTA (setelah Explore Trekkr) */
 .ga{display:grid;grid-template-columns:auto 1fr;gap:16px 18px;align-items:center;margin-top:14px;padding:20px;border:3px solid var(--ink);background:var(--ink);color:#fff;box-shadow:6px 6px 0 var(--orange)}
 .ga-ic{width:72px;height:72px;border:2px solid #fff;display:block}
@@ -183,6 +193,9 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
       </div>
       <!-- Community: player count + newest players -->
       <div class="cm" id="nums"></div>
+      <!-- Player search (under Just joined) -->
+      <div class="find" role="search"><span aria-hidden="true">🔍</span><input id="homeFind" type="search" placeholder="Find a player by name…" autocomplete="off" aria-label="Find a player"/></div>
+      <div class="fres" id="homeFindRes" aria-live="polite"></div>
     </div>
   </section>
 
@@ -266,6 +279,20 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
       if(deferred){e.preventDefault();deferred.prompt();deferred.userChoice.then(function(){deferred=null;});return;}
       if(isIOS){e.preventDefault();ios.hidden=false;ios.scrollIntoView({behavior:'smooth',block:'nearest'});}
     });
+  })();
+
+  /* player search — national leaderboard search, links to the player passport */
+  (function(){
+    var inp=$('homeFind'),res=$('homeFindRes'),t,seq=0;if(!inp)return;
+    function elo(n){return '<span class="tk-elo">'+fmt(n)+'</span>';}
+    function walk(n){var s=String(n||'').toLowerCase().replace(/[^a-z]/g,'');return s==='walkout'||s==='walkover'||s==='wo'||s==='bye';}
+    function search(){var q=(inp.value||'').trim();if(q.length<2){res.innerHTML='';return;}var my=++seq;
+      getJSON(BASE+'/elo/leaderboard?'+new URLSearchParams({search:q,limit:6}).toString()).then(function(d){if(my!==seq)return;
+        var list=((d&&d.leaderboard)||[]).filter(function(p){return p&&p.name&&!walk(p.name);});
+        res.innerHTML=list.length?list.map(function(p){return '<a href="/player/'+slug(p.name)+'">'+av(p.name,p.photoUrl,32)+'<span class="pn">'+esc(p.display||p.displayName||p.name)+'</span>'+(p.elo!=null?elo(p.elo):'')+'</a>';}).join(''):'<div class="none">No players found.</div>';
+      }).catch(function(){res.innerHTML='';});}
+    inp.addEventListener('input',function(){clearTimeout(t);t=setTimeout(search,250);});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')search();});
   })();
 
   /* greeting */
