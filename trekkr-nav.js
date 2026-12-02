@@ -206,10 +206,55 @@
   }
 
   // ---- Player account (top-right) ----
-  // The signed-in state lives in localStorage on trekkr.online (trekkr-auth.js).
-  // Subdomains can't read it, so there we always show "Masuk".
+  // The signed-in state lives in localStorage on trekkr.online (trekkr-auth.js),
+  // mirrored in the shared "tk_sso" cookie (SSO with academy.trekkr.online).
+  // Other subdomains here still show "Masuk".
   var TK = "trekkr_player_token", ME = "trekkr_player_me", KEYS = ["trekkr_player_token", "trekkr_player_refresh", "trekkr_player_exp", "trekkr_player_me"];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  // ---- SSO: satu sesi untuk trekkr.online & semua *.trekkr.online ----
+  // Sesi tetap disimpan di localStorage (per situs), tapi dicerminkan ke cookie
+  // bersama "tk_sso" (Domain=trekkr.online). Situs lain mengadopsi perubahan
+  // di cookie (login, refresh token, logout) dan mengumumkan perubahan lokalnya.
+  // "trekkr_sso_seen" = isi cookie terakhir yang sudah dilihat situs ini.
+  var SSO_SEEN = "trekkr_sso_seen", SSO_REF = "ftkbankqixnwssfrbqyc";
+  function ssoJwt(t) {
+    try { var p = String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(w.atob(p + "===".slice((p.length + 3) % 4))))); } catch (e) { return null; }
+  }
+  // Hanya token dari project Supabase produksi yang dibagikan (bukan sandbox).
+  function ssoOurs(t) { var j = ssoJwt(t); return !!(j && String(j.iss || "").indexOf(SSO_REF) >= 0); }
+  function ssoRead() {
+    try { var m = w.document.cookie.match(/(?:^|;\s*)tk_sso=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; }
+  }
+  function ssoKey(c) { return c ? (c.o ? "out:" + c.v : String(c.a || "")) : ""; }
+  function ssoPublish() {
+    var at = ls(TK), o;
+    if (at) { if (!ssoOurs(at)) return; o = { a: at, r: ls("trekkr_player_refresh"), e: Number(ls("trekkr_player_exp")) || 0 }; }
+    else o = { o: 1, v: Date.now() };
+    var h = w.location.hostname, v = encodeURIComponent(JSON.stringify(o));
+    if (v.length > 3800) return;
+    try {
+      w.document.cookie = "tk_sso=" + v + "; Path=/; Max-Age=" + (60 * 86400) + "; SameSite=Lax"
+        + ((h === "trekkr.online" || /\.trekkr\.online$/.test(h)) ? "; Domain=trekkr.online" : "")
+        + (w.location.protocol === "https:" ? "; Secure" : "");
+    } catch (e) {}
+    ls(SSO_SEEN, ssoKey(o));
+  }
+  function ssoSync() {
+    var c = ssoRead(), k = ssoKey(c), at = ls(TK);
+    if (c && k !== ls(SSO_SEEN)) {
+      // Situs lain login / refresh / logout sejak terakhir kita lihat: ikuti.
+      ls(SSO_SEEN, k);
+      if (c.o) { if (at) KEYS.forEach(function (k) { ls(k, null); }); }
+      else if (c.a && c.a !== at && ssoOurs(c.a)) {
+        var j0 = ssoJwt(at), j1 = ssoJwt(c.a); if (!j0 || !j1 || j0.sub !== j1.sub) { ls(ME, null); try { sessionStorage.removeItem("trekkr_me_at"); } catch (e) {} }
+        ls(TK, c.a); ls("trekkr_player_refresh", c.r || null); ls("trekkr_player_exp", String(Number(c.e) || 0));
+      }
+      return;
+    }
+    // Cookie tidak berubah, tapi sesi lokal berubah (mis. refresh di sini): umumkan.
+    if (at ? at !== (c && c.a) : (c && !c.o)) ssoPublish();
+  }
+  if (mainSite) ssoSync();
   function slug(n) { return String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
   function renderAcct(me) {
     renderTabbar(me);
@@ -234,6 +279,7 @@
   function logout() {
     try { if (w.TrekkrAuth) w.TrekkrAuth.clear(); } catch (e) {}
     KEYS.forEach(function (k) { ls(k, null); });
+    ssoPublish(); // keluar juga di academy.trekkr.online
     // The Player App (/app) keeps its own Supabase session — sign that out too.
     try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
     try { sessionStorage.removeItem("trekkr_me_at"); } catch (e) {}

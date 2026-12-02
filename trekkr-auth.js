@@ -6,6 +6,8 @@
    - Email magic link + 6-digit code (sent by our API via Brevo).
    - Stores the session in localStorage under the existing key
      "trekkr_player_token" (plus refresh token + expiry) and refreshes it.
+   - SSO: mirrors that session in the shared cookie "tk_sso"
+     (Domain=trekkr.online) so academy.trekkr.online shares the sign-in.
    All OAuth / magic-link returns land on /login, which calls consumeHash()
    and forwards to the page stored with setNext().
    ========================================================================== */
@@ -38,6 +40,55 @@
     });
   }
 
+  // ---- SSO: satu sesi untuk trekkr.online & semua *.trekkr.online ----
+  // Sesi tetap disimpan di localStorage (per situs), tapi dicerminkan ke cookie
+  // bersama "tk_sso" (Domain=trekkr.online). Situs lain mengadopsi perubahan
+  // di cookie (login, refresh token, logout) dan mengumumkan perubahan lokalnya.
+  // "trekkr_sso_seen" = isi cookie terakhir yang sudah dilihat situs ini.
+  var SSO_SEEN = "trekkr_sso_seen", SSO_REF = "ftkbankqixnwssfrbqyc";
+  function ssoJwt(t) {
+    try { var p = String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(w.atob(p + "===".slice((p.length + 3) % 4))))); } catch (e) { return null; }
+  }
+  // Hanya token dari project Supabase produksi yang dibagikan (bukan sandbox).
+  function ssoOurs(t) { var j = ssoJwt(t); return !!(j && String(j.iss || "").indexOf(SSO_REF) >= 0); }
+  function ssoRead() {
+    try { var m = w.document.cookie.match(/(?:^|;\s*)tk_sso=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; }
+  }
+  function ssoKey(c) { return c ? (c.o ? "out:" + c.v : String(c.a || "")) : ""; }
+  function ssoPublish() {
+    var at = ls(TK), o;
+    if (at) { if (!ssoOurs(at)) return; o = { a: at, r: ls(RK), e: Number(ls(EK)) || 0 }; }
+    else o = { o: 1, v: Date.now() };
+    var h = w.location.hostname, v = encodeURIComponent(JSON.stringify(o));
+    if (v.length > 3800) return;
+    try {
+      w.document.cookie = "tk_sso=" + v + "; Path=/; Max-Age=" + (60 * 86400) + "; SameSite=Lax"
+        + ((h === "trekkr.online" || /\.trekkr\.online$/.test(h)) ? "; Domain=trekkr.online" : "")
+        + (w.location.protocol === "https:" ? "; Secure" : "");
+    } catch (e) {}
+    ls(SSO_SEEN, ssoKey(o));
+  }
+  function ssoSync() {
+    var c = ssoRead(), k = ssoKey(c), at = ls(TK);
+    if (c && k !== ls(SSO_SEEN)) {
+      // Situs lain login / refresh / logout sejak terakhir kita lihat: ikuti.
+      ls(SSO_SEEN, k);
+      if (c.o) { if (at) localClear(); }
+      else if (c.a && c.a !== at && ssoOurs(c.a)) {
+        var j0 = ssoJwt(at), j1 = ssoJwt(c.a); if (!j0 || !j1 || j0.sub !== j1.sub) dropMe();
+        ls(TK, c.a); ls(RK, c.r || null); ls(EK, String(Number(c.e) || 0));
+      }
+      return;
+    }
+    // Cookie tidak berubah, tapi sesi lokal berubah (mis. refresh di sini): umumkan.
+    if (at ? at !== (c && c.a) : (c && !c.o)) ssoPublish();
+  }
+  function localClear() { ls(TK, null); ls(RK, null); ls(EK, null); dropMe(); }
+  ssoSync();
+  w.addEventListener("visibilitychange", function () { if (!w.document.hidden) ssoSync(); });
+  // /app (supabase-js) me-refresh token langsung ke localStorage: umumkan berkala.
+  w.setInterval(ssoSync, 30000);
+
   // ---- session storage ----
   function saveSession(d) {
     if (!d || !d.access_token) return false;
@@ -46,21 +97,27 @@
     if (d.refresh_token) ls(RK, d.refresh_token);
     var exp = d.expires_at ? Number(d.expires_at) * 1000 : (Date.now() + (Number(d.expires_in) || 3600) * 1000);
     ls(EK, String(exp));
+    ssoPublish();
     return true;
   }
   // The site nav caches the signed-in player's name/photo; drop it on any change.
   function dropMe() { ls("trekkr_player_me", null); try { w.sessionStorage.removeItem("trekkr_me_at"); } catch (e) {} }
-  function clear() { ls(TK, null); ls(RK, null); ls(EK, null); dropMe(); }
+  function clear() { localClear(); ssoPublish(); }
   var _refreshing = null;
   // Current access token, refreshed when it is about to expire (or already has).
   function token() {
+    ssoSync();
     var at = ls(TK), rt = ls(RK), exp = Number(ls(EK)) || 0;
     if (!at) return Promise.resolve("");
     if (!rt || !exp || exp - Date.now() > 90 * 1000) return Promise.resolve(at);
     if (!_refreshing) {
       _refreshing = gotrue("token?grant_type=refresh_token", { refresh_token: rt })
         .then(function (d) { d.refreshed = true; saveSession(d); return d.access_token; })
-        .catch(function () { return exp > Date.now() ? at : (clear(), ""); })
+        .catch(function () {
+          // Situs lain mungkin baru saja me-refresh: pakai token terbaru dari cookie.
+          ssoSync(); var now = ls(TK); if (now && now !== at) return now;
+          return exp > Date.now() ? at : (clear(), "");
+        })
         .then(function (t) { _refreshing = null; return t; });
     }
     return _refreshing;
