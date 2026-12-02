@@ -41,9 +41,11 @@ const slugOf = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const isWalkover = (n) => /^(walk\s*over|wo|bye|tbd|-)$/i.test(String(n || "").trim());
 
+// Di produksi pakai API domain sendiri; di preview (yang dilindungi Vercel
+// Authentication sehingga fetch ke dirinya sendiri ditolak) pakai API produksi.
 function apiBase(req) {
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "trekkr.online");
-  return "https://" + host + "/api";
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").toLowerCase();
+  return (host === "trekkr.online" || host === "www.trekkr.online" ? "https://" + host : SITE) + "/api";
 }
 async function fetchJSON(url, ms) {
   const ac = new AbortController();
