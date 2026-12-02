@@ -452,6 +452,7 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 .qm-send{margin:14px 0;padding:16px;border:2px solid #0D0D0D;border-radius:14px;background:#fff;text-align:left}
 .qm-send h4{margin:0 0 6px;font:800 16px 'Plus Jakarta Sans',sans-serif}
 .qm-vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qm-vgrid .rm-input{width:100%;min-width:0}
+.qm-lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.qm-lvl{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid #0D0D0D;background:#fff;color:#0D0D0D;padding:6px 4px;font:800 10.5px/1.15 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.qm-lvl small{font:700 10px 'JetBrains Mono',monospace;opacity:.65}.qm-lvl.active{background:#FF5900;color:#fff;border-color:#0D0D0D;box-shadow:2px 2px 0 #0D0D0D}
 .qm-opt{font-weight:500;text-transform:none;letter-spacing:0;opacity:.6}
 .qm-send-kicker{font:800 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#FF5900;margin-bottom:2px}
 .qm-send h4.qm-send-h{font:800 21px/1.12 'Space Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;text-transform:uppercase}
@@ -673,8 +674,8 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
                 <div><div class="rm-card-label">Match name <span class="qm-opt">optional</span></div>
                 <input class="rm-input" id="qm-name" maxlength="40" placeholder="e.g. Rabu Kenceng" oninput="RM.matchName=this.value.trim()" autocomplete="off"/></div>
                 <div><div class="rm-card-label">Venue</div>
-                <input class="rm-input" id="qm-venue" list="qm-vlist" placeholder="Pick a venue" oninput="RM.venue=this.value.trim()" autocomplete="off"/>
-                <datalist id="qm-vlist"></datalist></div>
+                <input class="rm-input" id="qm-venue" placeholder="e.g. Padel On" oninput="RM.venue=this.value.trim()" autocomplete="off"/>
+                </div>
               </div>
             </div>
             <div class="rm-card qm-c-sys">
@@ -1005,6 +1006,10 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
         <button class="rm-seg-btn active" id="rm-add-gM" onclick="rmSetAddGender('M')">♂ Male</button>
         <button class="rm-seg-btn" id="rm-add-gF" onclick="rmSetAddGender('F')">♀ Female</button>
       </div>
+    </div>
+    <div class="rm-input-group" style="margin:10px 0 0">
+      <label class="rm-input-label">Starting level</label>
+      <div class="qm-lvls" id="rm-add-lvls"></div>
     </div>
     <div class="rm-alert rm-alert-blue hidden" id="rm-add-preview" style="margin-top:10px"></div>
     <div style="margin-top:16px" class="rm-grid2">
@@ -1380,7 +1385,8 @@ function rmOpenAdd(rawName) {
   document.getElementById('rm-add-error').classList.add('hidden');
   document.getElementById('rm-add-preview').classList.add('hidden');
   rmSetAddGender(RM.gender==='F'?'F':'M');
-  rmUpdateAddPreview();
+  document.getElementById('rm-add-lvls').innerHTML=QM_NEW_LEVELS.map(([n,e])=>`<button type="button" class="qm-lvl" data-elo="${e}" onclick="rmSetAddLevel(${e})">${n}<small>${e}</small></button>`).join('');
+  rmSetAddLevel(1200);
   document.getElementById('rm-modal-add').classList.remove('hidden');
   setTimeout(()=>document.getElementById(words.length>1?'rm-ln':'rm-fn').focus(),100);
 }
@@ -1390,10 +1396,17 @@ function rmSetAddGender(g) {
   document.getElementById('rm-add-gM').classList.toggle('active',g==='M');
   document.getElementById('rm-add-gF').classList.toggle('active',g==='F');
 }
+// Level awal pemain baru — dipilih organizer, dicek superadmin saat approval.
+const QM_NEW_LEVELS=[['Beginner',750],['Upper Beginner',900],['Lower Bronze',1200],['Bronze',1500],['Upper Bronze',1800]];
+function rmSetAddLevel(elo){
+  RM.newElo=elo;
+  document.querySelectorAll('#rm-add-lvls button').forEach(b=>b.classList.toggle('active',Number(b.dataset.elo)===elo));
+  rmUpdateAddPreview();
+}
 function rmUpdateAddPreview() {
   const fn=document.getElementById('rm-fn').value.trim(), ln=document.getElementById('rm-ln').value.trim();
   const prev=document.getElementById('rm-add-preview');
-  if(fn&&ln){prev.innerHTML=`Name: <strong>${fn} ${ln}</strong> · starting ELO: ${RM.startElo} (${rmTier(RM.startElo)})`;prev.classList.remove('hidden');}
+  if(fn&&ln){const se=RM.newElo||1200;prev.innerHTML=`Name: <strong>${fn} ${ln}</strong> · starts at <strong>${rmTier(se)}</strong> (ELO ${se}). A Trekkr admin checks new players' levels when approving the results.`;prev.classList.remove('hidden');}
   else prev.classList.add('hidden');
 }
 function rmHandleAdd() {
@@ -1403,7 +1416,7 @@ function rmHandleAdd() {
   if(!/^[\p{L}][\p{L}'.-]*( [\p{L}][\p{L}'.-]*)+$/u.test(fullName.replace(/\s+/g,' '))){rmShowErr('rm-add-error','Use letters only for the first and last name.');return;}
   if(RM.allPlayers.find(p=>p.name.toLowerCase()===fullName.toLowerCase()||(p.displayName||'').toLowerCase()===fullName.toLowerCase())){rmShowErr('rm-add-error',`"${fullName}" already exists. Pick from the list.`);return;}
   if(RM.gender!=='MIXED'&&RM.newGender!==RM.gender){rmShowErr('rm-add-error',`This session is ${RM.gender==='F'?"women's":"men's"} — pick ${RM.gender==='F'?'Female':'Male'} or change the category.`);return;}
-  const np = { name:fullName, displayName:fullName, gender:RM.newGender, elo:RM.startElo, matchCount:0, verified:false, newPlayer:true };
+  const np = { name:fullName, displayName:fullName, gender:RM.newGender, elo:RM.newElo||1200, matchCount:0, verified:false, newPlayer:true };
   RM.allPlayers.push(np);
   RM.selectedPlayers.push({...np});
   document.getElementById('rm-search').value='';
@@ -2935,8 +2948,6 @@ function qmBoot(){
       if(!me.player){ gate.innerHTML='<div class="qm-box"><b>No player profile on this account yet.</b><p style="font-size:13px;color:#52525B">Claim or create your Trekkr profile first.</p><a class="sim-btn" style="text-decoration:none" href="/join">Claim / create profile</a></div>'; return; }
       QM.me={name:me.player.name, display:me.player.display_name||me.player.display||me.player.name};
       gate.style.display='none'; root.style.display='';
-      var vs=((r[1]&&r[1].venues)||[]).filter(v=>v.name&&!v.hidden).map(v=>v.name).sort();
-      document.getElementById('qm-vlist').innerHTML=vs.map(v=>'<option value="'+qmEsc(v)+'">').join('');
       var lv=document.getElementById('rm-level'); if(lv){ var card=lv.closest('.rm-card'); if(card) card.style.display='none'; }
       rmSetLevel('lower_bronze'); rmChangeCourts(0); rmSetScoreFormat('race'); qmSetSystem('americano');
       if(!qmRestore()){

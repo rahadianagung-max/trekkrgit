@@ -440,7 +440,7 @@ function showDash(s){document.getElementById('loginScreen').style.display='none'
 function doLogout(){TrekkrAPI.logout();location.reload()}
 function switchTab(id){document.querySelectorAll('.a-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));var btn=document.querySelector(`[onclick^="switchTab('${id}')"]`);if(btn)btn.classList.add('active');var pane=document.getElementById(`tab-${id}`);if(pane)pane.classList.add('active')}
 
-async function loadAll(){loadMatchApprovals();await Promise.all([loadPlayers(),loadVenues(),loadAdmins()])}
+async function loadAll(){await Promise.all([loadPlayers(),loadVenues(),loadAdmins()]);loadMatchApprovals()}
 
 async function loadPlayers(){
   try{const d=await TrekkrAPI.getPlayers(),e=await TrekkrAPI.getLatestElo();
@@ -968,12 +968,13 @@ async function loadClaimRequests(){
 function qaEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function qaRender(m){
   var g=m.games||[], names={}; g.forEach(function(x){x.t1.concat(x.t2).forEach(function(n){names[n]=1;});});
+  var qaPl=Object.keys(names).map(function(n){var pc=(typeof allPC!=='undefined'&&allPC||[]).find(function(x){return String(x.name).toLowerCase()===n.toLowerCase();})||{};var isNew=pc.createdAt&&m.created_at&&Date.parse(pc.createdAt)>=Date.parse(m.created_at)-60000;return '<a href="https://trekkr.online/player/'+encodeURIComponent(n.toLowerCase().replace(/[^a-z0-9]+/g,''))+'" target="_blank" rel="noopener">'+qaEsc(n)+'</a>'+(pc.elo?' <span style="font-family:JetBrains Mono,monospace;color:#FF5900">'+pc.elo+'</span>':'')+(isNew?' <b style="background:#D2F802;color:#090D14;padding:0 4px;font-size:10px">BARU</b>':'');}).join(', ');
   var when=m.submitted_at?new Date(m.submitted_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
   var rows=g.map(function(x,i){var w1=x.s1>x.s2;return '<tr><td>'+(i+1)+'</td><td'+(w1?' style="font-weight:800"':'')+'>'+qaEsc(x.t1.join(' + '))+'</td><td style="font-family:JetBrains Mono,monospace;white-space:nowrap">'+x.s1+' – '+x.s2+'</td><td'+(!w1?' style="font-weight:800"':'')+'>'+qaEsc(x.t2.join(' + '))+'</td></tr>';}).join('');
   return '<div class="qa-card" style="border:2px solid #090D14;padding:12px;margin-bottom:12px;background:#fff">'
     +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><b>'+qaEsc(m.title||'Quick match')+' · '+qaEsc(m.venue||'')+'</b><span style="font-size:11px;color:var(--muted2)">'+qaEsc(m.date||'')+' · dikirim '+qaEsc(m.submitted_by||'')+' · '+qaEsc(when)+'</span></div>'
-    +'<div style="font-size:11px;color:var(--muted2);margin:4px 0 8px">'+g.length+' game · '+Object.keys(names).length+' pemain: '+Object.keys(names).map(function(n){return '<a href="https://trekkr.online/player/'+encodeURIComponent(n.toLowerCase().replace(/[^a-z0-9]+/g,''))+'" target="_blank" rel="noopener">'+qaEsc(n)+'</a>';}).join(', ')+'</div>'
-    +'<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>#</th><th>Tim 1</th><th>Skor</th><th>Tim 2</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    +'<div style="font-size:11px;color:var(--muted2);margin:4px 0 8px">'+g.length+' game · '+Object.keys(names).length+' pemain: '+qaPl+'</div>'
+    +(/BARU<\/b>/.test(qaPl)?'<div style="font-size:11px;color:var(--muted2);margin:-4px 0 8px">Pemain <b>BARU</b> dibuat saat match ini dengan level pilihan organizer — cek dulu levelnya (koreksi lewat tab Players → Level) sebelum Approve.</div>':'')+'<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>#</th><th>Tim 1</th><th>Skor</th><th>Tim 2</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-primary btn-sm" onclick="reviewMatch(\''+qaEsc(m.code)+'\',\'approve\',this)">✓ Approve &amp; hitung ELO</button><button class="btn btn-ghost btn-sm" style="border-color:rgba(255,56,48,.4);color:#e03b30" onclick="reviewMatch(\''+qaEsc(m.code)+'\',\'reject\',this)">✕ Reject</button><a class="btn btn-ghost btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://trekkr.online/match/'+encodeURIComponent(m.code)+'">Lihat match</a></div></div>';
 }
 async function loadMatchApprovals(){
