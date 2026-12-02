@@ -1,16 +1,18 @@
 {
   "regions": ["syd1"],
+  "functions": { "api/seo.js": { "includeFiles": "player/index.html" } },
   "rewrites": [
     { "source": "/leaderboard", "has": [{ "type": "host", "value": "liga.trekkr.online" }], "destination": "/liga-leaderboard.html" },
     { "source": "/v/:slug", "has": [{ "type": "host", "value": "liga.trekkr.online" }], "destination": "/liga-venue.html" },
     { "source": "/simulasi", "has": [{ "type": "host", "value": "liga.trekkr.online" }], "destination": "/liga-simulasi.html" },
+    { "source": "/sitemap.xml", "destination": "/api/seo?type=sitemap" },
     {
       "source": "/api/:match*",
       "destination": "/api/sheet"
     },
     {
       "source": "/player/:match*",
-      "destination": "/player/index.html"
+      "destination": "/api/seo?type=player&slug=:match*"
     },
     {
       "source": "/join",
@@ -53,7 +55,30 @@
   "headers": [
     { "source": "/cinema/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/cinema", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
-    { "source": "/cinema/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    { "source": "/cinema/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/login", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/reset", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/akun", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/claim", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/klaim-admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/venue-onboard", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/venue-reset", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/reg-admin(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/marketintelligence(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/index-legacy(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/tournament-demo(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/playrank-demo(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/liga-trekkr-v2(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/kabari(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/match/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/live/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/passport(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/mobile/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/wave1/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/tests/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/docs/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/analytics/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/supabase/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ],
   "redirects": [
     { "source": "/liga-trekkr", "destination": "https://liga.trekkr.online", "permanent": false },
