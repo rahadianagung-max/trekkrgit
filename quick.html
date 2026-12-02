@@ -451,6 +451,8 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 #qm-gate .qm-box{background:#fff;border:1px solid #E4E4E7;border-radius:14px;padding:18px}
 .qm-send{margin:14px 0;padding:16px;border:2px solid #0D0D0D;border-radius:14px;background:#fff;text-align:left}
 .qm-send h4{margin:0 0 6px;font:800 16px 'Plus Jakarta Sans',sans-serif}
+.qm-send-kicker{font:800 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#FF5900;margin-bottom:2px}
+.qm-send h4.qm-send-h{font:800 21px/1.12 'Space Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;text-transform:uppercase}
 .qm-send p{margin:0 0 10px;font-size:13px;color:#52525B;line-height:1.5}
 .qm-msg{font-size:13px;margin-top:8px}
 .qm-msg.err{color:#DC2626}.qm-msg.ok{color:#15803D}
@@ -569,7 +571,7 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 #rm-done .rm-podium-name{font-size:10.5px !important}
 #rm-done .rm-podium-base{max-height:26px !important;width:64px !important;margin-top:3px !important;font-size:12px !important}
 #rm-done .qm-send{padding:9px 11px !important}
-#rm-done .qm-send h4{font-size:13.5px !important;margin-bottom:3px !important}
+#rm-done .qm-send h4{font-size:18px !important;margin-bottom:3px !important}
 #rm-done .qm-send p{font-size:11.5px !important;margin-bottom:6px !important;line-height:1.35}
 #rm-done .qm-send .sim-btn{padding:7px 12px !important;font-size:12px !important}
 #rm-done .rm-done-card{padding:8px 11px !important}
@@ -627,7 +629,7 @@ body{margin:0;background:var(--bg-rm,#F5F5F7)}
 #rm-court-cards.qm-many .rm-score-input{height:36px !important;font-size:19px !important}
 #rm-court-cards.qm-many .rm-score-vs{margin-top:12px !important}
 #rm-court-cards.qm-many .rm-court-card{margin-bottom:6px !important;padding:6px 9px !important}
-@media (max-height:720px){#rm-done .rm-rank-row{padding:1px 7px !important;margin-bottom:2px !important}#rm-done .rm-done-title{font-size:17px !important}#rm-done .rm-rank-meta{display:none}#rm-done .rm-podium-crown{display:none}#rm-done .qm-send p{margin-bottom:4px !important}}
+@media (max-height:720px){#rm-done .rm-rank-row{padding:1px 7px !important;margin-bottom:2px !important}#rm-done .rm-done-title{font-size:17px !important}#rm-done .rm-rank-meta{display:none}#rm-done .rm-podium-crown{display:none}#rm-done .qm-send p{margin-bottom:4px !important}#rm-done .qm-send-kicker{display:none}#rm-done .qm-send h4{font-size:15px !important;letter-spacing:-.02em !important}#rm-done .qm-send p{font-size:11px !important}}
 </style>
 </head>
 <body>
@@ -1044,7 +1046,7 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
   <div class="rm-modal" onclick="event.stopPropagation()">
     <div class="rm-modal-handle"></div>
     <div class="rm-modal-title">🏁 End Match?</div>
-    <p style="font-size:14px;color:var(--txt2);margin-bottom:20px;line-height:1.6">The session ends and you can send all games to Trekkr. Ratings change once a player from the opposing team confirms. The winner is decided by W/L and point difference.</p>
+    <p style="font-size:14px;color:var(--txt2);margin-bottom:20px;line-height:1.6">The session ends and you can send all games to Trekkr for review. Ratings change once a Trekkr admin approves the results. The winner is decided by W/L and point difference.</p>
     <div style="background:var(--blue-lt);border:1px solid var(--blue-mid);border-radius:var(--r-rm-sm);padding:14px;margin-bottom:16px">
       <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Current Top 3</div>
       <div id="rm-end-top3"></div>
@@ -1076,8 +1078,8 @@ f();addEventListener('resize',f);addEventListener('load',f);})();
    Differences: the organiser signs in with a Trekkr player account, players
    come from the Trekkr player list, ELO shown during play is an ESTIMATE,
    and at the end all games are sent as a Regular Match (regular/create +
-   regular/add + regular/submit). Ratings change only after a player from the
-   opposing team confirms (regular/confirm → server ELO engine).
+   regular/add + regular/submit). Ratings change only after a
+   Trekkr superadmin approves (regular/approve → server ELO engine).
    ══════════════════════════════════════════════════════════════════════ */
 const RM = {
   courts: 2, gender: 'M', format: 'individual',
@@ -2859,12 +2861,12 @@ function qmGames(){
   return {games:out,draws};
 }
 function qmShareText(code){
-  return '🎾 Quick match'+(RM.venue?' @ '+RM.venue:'')+' — results are in. Confirm them so our ratings update: '+location.origin+'/match/'+code;
+  return '🎾 Quick match'+(RM.venue?' @ '+RM.venue:'')+' — results sent to Trekkr. Ratings update once they\'re approved: '+location.origin+'/match/'+code;
 }
 function qmRenderSend(){
   var el=document.getElementById('qm-send'); if(!el) return;
   if(QM.sent){
-    el.innerHTML='<h4>✓ Results sent to Trekkr</h4><p>Ask a player from the opposing team to open the match and tap <b>Confirm results</b> within 48 hours — then everyone\'s rating updates.</p>'+
+    el.innerHTML='<div class="qm-send-kicker">Submitted for review</div><h4 class="qm-send-h">✓ Sent to Trekkr</h4><p>A Trekkr admin reviews every Quick Match to keep the rankings fair. Once approved, everyone\'s rating updates — you can follow it on the match page.</p>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sim-btn" style="text-decoration:none" href="/match/'+encodeURIComponent(QM.sent.code)+'">Open match →</a>'+
       '<a class="sim-btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(qmShareText(QM.sent.code))+'">Share on WhatsApp</a></div>';
     return;
@@ -2872,9 +2874,9 @@ function qmRenderSend(){
   var G=qmGames(), n=G.games.length;
   var names={}; G.games.forEach(g=>g.t1.concat(g.t2).forEach(x=>names[x]=1));
   var np=Object.keys(names).length;
-  el.innerHTML='<h4>Count it toward Trekkr ratings</h4><p>'+n+' game'+(n===1?'':'s')+' · '+np+' players. Sent as one match — ratings update once a player from the opposing team confirms.'+
+  el.innerHTML='<div class="qm-send-kicker">Make it count</div><h4 class="qm-send-h">Record results to Trekkr rankings</h4><p>'+n+' game'+(n===1?'':'s')+' · '+np+' players · checked by a Trekkr admin, then ratings update.'+
     (G.draws.length?' <b>'+G.draws.length+' drawn game(s) will be skipped</b> — rating games need a winner.':'')+'</p>'+
-    '<button class="sim-btn" id="qm-send-btn" onclick="qmSend()"'+(n?'':' disabled')+'>Send results →</button><div class="qm-msg" id="qm-send-msg"></div>';
+    '<button class="sim-btn" id="qm-send-btn" onclick="qmSend()"'+(n?'':' disabled')+'>Send for review →</button><div class="qm-msg" id="qm-send-msg"></div>';
 }
 function qmSend(){
   var btn=document.getElementById('qm-send-btn'), msg=document.getElementById('qm-send-msg');
