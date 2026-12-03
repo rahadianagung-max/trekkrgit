@@ -1998,8 +1998,9 @@ function rmLiveSnapshot(final){
     if(ps&&ps._serverStart!=null) return ps._serverStart;   // server-authoritative baseline (set at End Match)
     const s=RM.selectedPlayers.find(p=>p.name===name);return s?(s.elo||RM.startElo):RM.startElo;
   };
+  // Pemain yang keluar di tengah sesi tetap masuk klasemen kalau sudah pernah main.
   const players=Object.values(RM.playerStats)
-    .filter(p=>p.active!==false)
+    .filter(p=>p.active!==false||((p.wins||0)+(p.losses||0))>0)
     .map(p=>({
       name:p.name, short:(p.name||'').split(' ')[0],
       displayName:p.displayName||p.name, photoUrl:p.photoUrl||'',
