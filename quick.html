@@ -1403,7 +1403,7 @@ function rmOpenAdd(rawName) {
   document.getElementById('rm-modal-add').classList.remove('hidden');
   setTimeout(()=>document.getElementById(words.length>1?'rm-ln':'rm-fn').focus(),100);
 }
-function rmCloseAdd() { document.getElementById('rm-modal-add').classList.add('hidden'); }
+function rmCloseAdd() { const m=document.getElementById('rm-modal-add'); m.classList.add('hidden'); m.style.zIndex=''; RM._addCtx=''; }
 function rmSetAddGender(g) {
   RM.newGender=g;
   document.getElementById('rm-add-gM').classList.toggle('active',g==='M');
@@ -1430,6 +1430,16 @@ function rmHandleAdd() {
   if(RM.allPlayers.find(p=>p.name.toLowerCase()===fullName.toLowerCase()||(p.displayName||'').toLowerCase()===fullName.toLowerCase())){rmShowErr('rm-add-error',`"${fullName}" already exists. Pick from the list.`);return;}
   if(RM.gender!=='MIXED'&&RM.newGender!==RM.gender){rmShowErr('rm-add-error',`This session is ${RM.gender==='F'?"women's":"men's"} — pick ${RM.gender==='F'?'Female':'Male'} or change the category.`);return;}
   const np = { name:fullName, displayName:fullName, gender:RM.newGender, elo:RM.newElo||1200, matchCount:0, verified:false, newPlayer:true };
+  if(RM._addCtx==='sched'){
+    // Tambah pemain baru di tengah match (Edit schedule → Players in session).
+    const S=RM._sched;
+    if(S&&qmSchedNames().some(n=>n.toLowerCase()===fullName.toLowerCase())){rmShowErr('rm-add-error',`${fullName} is already in the session.`);return;}
+    if(S){ S.bye.push(np.name); S.removed=(S.removed||[]).filter(n=>n!==np.name); S.added.push(np); }
+    if(QM_PLAYERS) QM_PLAYERS.push(np);
+    RM.allPlayers.push(np);
+    const inp=document.getElementById('qm-sp-in'); if(inp) inp.value='';
+    rmCloseAdd(); rmRenderSched(); return;
+  }
   RM.allPlayers.push(np);
   RM.selectedPlayers.push({...np});
   document.getElementById('rm-search').value='';
@@ -2766,7 +2776,7 @@ function qmSchedPlayersHtml(){
   const pool=(QM_PLAYERS||[]).filter(p=>(RM.gender==='MIXED'||p.gender===RM.gender)&&!inS.includes(p.name));
   return `<div class="rm-sched-court"><h5><span>Players in session · ${inS.length}</span></h5>`
     +`<div class="qm-sp-list">${inS.map(n=>`<span class="qm-sp${addedSet.has(n)?' new':''}">${qmEsc(String(n).split(' ')[0])}<button type="button" title="Remove ${qmEsc(n)}" data-n="${qmEsc(n)}" onclick="qmSchedRemove(this.dataset.n)">✕</button></span>`).join('')}</div>`
-    +`<div class="qm-sp-add"><input id="qm-sp-in" list="qm-sp-dl" placeholder="${QM_PLAYERS?'Add a player — type a name':'Loading players…'}" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();qmSchedAdd();}"/>`
+    +`<div class="qm-sp-add"><input id="qm-sp-in" list="qm-sp-dl" placeholder="${QM_PLAYERS?'Add a player — Trekkr name or a new full name':'Loading players…'}" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();qmSchedAdd();}"/>`
     +`<datalist id="qm-sp-dl">${pool.slice(0,400).map(p=>`<option value="${qmEsc(p.name)}">`).join('')}</datalist><button type="button" onclick="qmSchedAdd()">+ Add</button></div></div>`;
 }
 function qmSchedAdd(){
@@ -2774,7 +2784,11 @@ function qmSchedAdd(){
   const q=inp.value.trim().toLowerCase(); if(!q) return;
   if(!QM_PLAYERS){ rmSchedErr('Player list is still loading — try again in a moment.'); return; }
   const rec=QM_PLAYERS.find(p=>p.name.toLowerCase()===q)||QM_PLAYERS.find(p=>(p.displayName||'').toLowerCase()===q);
-  if(!rec){ rmSchedErr(`"${inp.value.trim()}" is not a Trekkr player — pick a name from the list.`); return; }
+  if(!rec){
+    // Belum ada di Trekkr → buka form pemain baru (nama, gender, level), lalu masuk ke sesi.
+    const raw=inp.value.trim(); RM._addCtx='sched'; rmSchedErr('');
+    rmOpenAdd(raw); document.getElementById('rm-modal-add').style.zIndex='10050'; return;
+  }
   if(RM.gender!=='MIXED'&&rec.gender!==RM.gender){ rmSchedErr(`${rec.displayName} is not in this session's category.`); return; }
   if(qmSchedNames().includes(rec.name)){ rmSchedErr(`${rec.displayName} is already in the session.`); return; }
   S.bye.push(rec.name);
