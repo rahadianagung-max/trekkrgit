@@ -6976,6 +6976,14 @@ async function livePost(body) {
   if (!row) return respond(404, { error: "not found" });
   if (row.write_key !== key) return respond(403, { error: "bad key" });
 
+  // Quick Match co-host / pindah HP: pemegang write_key (link hand-over dari host)
+  // mengambil cadangan state privat untuk melanjutkan skor di HP lain.
+  if (action === "resume") {
+    if (row.status !== "live") return respond(409, { error: "This match has already finished" });
+    if (!row.resume) return respond(409, { error: "No saved match state yet — enter a score first" });
+    return respond(200, { ok: true, code: row.code, venue: row.venue || "", resume: row.resume }, { "Cache-Control": "no-store" });
+  }
+
   if (action === "update") {
     const patch = { data: session, venue: venue || row.venue, status: "live", updated_at: now };
     const ures = liveResumeBlob(b.resume);
