@@ -6979,9 +6979,8 @@ async function livePost(body) {
   // Quick Match co-host / pindah HP: pemegang write_key (link hand-over dari host)
   // mengambil cadangan state privat untuk melanjutkan skor di HP lain.
   if (action === "resume") {
-    if (row.status !== "live") return respond(409, { error: "This match has already finished" });
-    if (!row.resume) return respond(409, { error: "No saved match state yet — enter a score first" });
-    return respond(200, { ok: true, code: row.code, venue: row.venue || "", resume: row.resume }, { "Cache-Control": "no-store" });
+    if (!row.resume) return respond(409, { error: row.status === "live" ? "No saved match state yet — enter a score first" : "This match has already finished" });
+    return respond(200, { ok: true, code: row.code, venue: row.venue || "", status: row.status || "live", resume: row.resume }, { "Cache-Control": "no-store" });
   }
 
   if (action === "update") {
@@ -7011,7 +7010,8 @@ async function livePost(body) {
       try { recap = await liveAiRecap(session); } catch (e) { console.error("[live] ai:", e.message); }
     }
     if (!recap) recap = liveRecapFallback(session);
-    const patch = { data: session, venue: venue || row.venue, status: "final", recap, resume: null, updated_at: now };
+    // Quick Match co-host: state akhir tetap disimpan supaya HP lain ikut melihat match selesai.
+    const patch = { data: session, venue: venue || row.venue, status: "final", recap, resume: liveResumeBlob(b.resume) || null, updated_at: now };
     try {
       if (supaOn()) await supaRest("PATCH", `live_sessions?code=eq.${encodeURIComponent(code)}`, patch);
       else Object.assign(LIVE_MEM[code], patch);
