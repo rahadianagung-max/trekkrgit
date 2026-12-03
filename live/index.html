@@ -489,12 +489,12 @@ function indexPlayers(players){
 }
 function look(key){return BYKEY[key] || {name:key,elo:1350,w:0,l:0,pd:0,streak:0};}
 function sortStandings(players){
-  return (players||[]).slice().sort(function(a,b){return (b.w-a.w)||(b.pd-a.pd)||(b.elo-a.elo);});
+  return (players||[]).slice().sort(function(a,b){return (b.w-a.w)||(b.pd-a.pd)||((b.elo||0)-(a.elo||0));});
 }
 function claimUrl(name){return 'https://trekkr.online/app?claim='+encodeURIComponent(name);}
 
 // ---- render: live ----
-function tierChip(elo){return '<span class="tier '+tierCls(elo)+'">'+tierName(elo)+'</span>';}
+function tierChip(elo){return elo==null?'':'<span class="tier '+tierCls(elo)+'">'+tierName(elo)+'</span>';}
 function teamBlock(names,noTier){
   return names.map(function(n){var p=look(n);
     return '<div class="team"><div class="who"><div class="nm">'+esc(p.short||firstName(p.name))+'</div>'+
@@ -717,6 +717,7 @@ function renderLive(d){
 
 // ---- render: final ----
 function playerAnalysis(p,i){
+  if(p.elo==null) return 'Played <b>'+(p.w||0)+'–'+(p.l||0)+'</b> ('+((p.pd||0)>=0?'+':'')+(p.pd||0)+' pts) before leaving the session early. Their rating change shows on their Trekkr passport once the results are approved.';
   var d=(p.elo||0)-(p.start||p.elo||0), tn=tierName(p.elo);
   var deltaTxt = d>0 ? '<b class="up">+'+d+' ELO</b>' : d<0 ? '<b class="dn">'+d+' ELO</b>' : '<b>flat on ELO</b>';
   var sn=esc(p.short||firstName(p.name));
@@ -742,7 +743,7 @@ window.__togglePa=function(btn){
 };
 function finalCard(p,i){
   var rkc=i===0?'p1':i===1?'p2':i===2?'p3':'';
-  var d=(p.elo||0)-(p.start||p.elo||0);
+  var d=(p.elo||0)-(p.start||p.elo||0), noElo=p.elo==null;
   var streak=(p.streak||0)>=2?' <span class="elo" style="color:var(--orange-ink)">'+p.streak+'W🔥</span>':'';
   var claim = p.claimed
     ? ' <span class="verified">Verified ✓</span>'
@@ -755,8 +756,8 @@ function finalCard(p,i){
       avatar(p,'lav')+
       '<div class="pl"><div class="pn">'+esc(p.short||firstName(p.name))+' '+tierChip(p.elo)+streak+claim+'</div>'+
         '<div class="pmeta"><span class="rec">'+(p.w||0)+'W–'+(p.l||0)+'L</span> · <span class="'+((p.pd||0)>=0?'up':'dn')+'">'+((p.pd||0)>=0?'+':'')+(p.pd||0)+' pts</span></div>'+btn+'</div>'+
-      '<span class="wl">'+(d>=0?'<span class="up">+'+d:'<span class="dn">'+d)+'</span></span>'+
-      '<span class="elo">'+(p.elo||'')+'</span>'+
+      '<span class="wl">'+(noElo?'':(d>=0?'<span class="up">+'+d:'<span class="dn">'+d)+'</span>')+'</span>'+
+      '<span class="elo">'+(noElo?'—':p.elo)+'</span>'+
     '</div>'+
     '<div class="pa">'+playerAnalysis(p,i)+'</div>'+
   '</div>';
@@ -917,8 +918,28 @@ function renderLeagueFinal(d){
     '<span class="chip">'+(W===1?'1 champion':W+' winners')+'</span>';
 }
 
+// Snapshot lama bisa melewatkan pemain yang dikeluarkan di tengah sesi.
+// Lengkapi klasemen dari riwayat match (W/L/selisih poin; ELO tidak diketahui).
+function fillFromHistory(d){
+  if(!d||isLeague(d)||!Array.isArray(d.history)||!d.history.length) return;
+  var have={}; (d.players=d.players||[]).forEach(function(p){ have[String(p.name).toLowerCase()]=1; });
+  var add={};
+  d.history.forEach(function(g){
+    var sa=+g.sa||0, sb=+g.sb||0;
+    [['a',sa,sb],['b',sb,sa]].forEach(function(t){
+      (g[t[0]]||[]).forEach(function(n){
+        var k=String(n).toLowerCase(); if(have[k]) return;
+        var p=add[k]||(add[k]={name:n,short:firstName(n),displayName:n,w:0,l:0,pd:0,elo:null,start:null,streak:0,photoUrl:'',fromHistory:true});
+        if(t[1]>t[2]) p.w++; else if(t[1]<t[2]) p.l++;
+        p.pd+=t[1]-t[2];
+      });
+    });
+  });
+  Object.keys(add).forEach(function(k){ d.players.push(add[k]); });
+}
 function render(){
   var d=STATE.data||{};
+  fillFromHistory(d);
   document.body.classList.toggle('prl',isLeague(d));
   indexPlayers(d.players);
   $('stateLoading').hidden=true; $('stateError').hidden=true; $('app').hidden=false;
