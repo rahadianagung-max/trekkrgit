@@ -929,7 +929,7 @@ function fillFromHistory(d){
     [['a',sa,sb],['b',sb,sa]].forEach(function(t){
       (g[t[0]]||[]).forEach(function(n){
         var k=String(n).toLowerCase(); if(have[k]) return;
-        var p=add[k]||(add[k]={name:n,short:firstName(n),displayName:n,w:0,l:0,pd:0,elo:null,start:null,streak:0,photoUrl:'',fromHistory:true});
+        var p=add[k]||(add[k]={name:n,short:firstName(n),displayName:n,w:0,l:0,pd:0,elo:null,start:null,streak:0,photoUrl:'',fromHistory:true,claimed:(d.claimedNames||[]).indexOf(k)>=0});
         if(t[1]>t[2]) p.w++; else if(t[1]<t[2]) p.l++;
         p.pd+=t[1]-t[2];
       });

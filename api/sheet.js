@@ -6880,17 +6880,24 @@ async function liveRead(code) {
 // Matched case-insensitively so a snapshot name that differs only in case from
 // the stored profile still resolves.
 async function liveEnrichClaims(data) {
-  if (!data || !Array.isArray(data.players) || !data.players.length || !supaOn()) return data;
+  if (!data || !supaOn()) return data;
+  // Nama yang perlu dicek: klasemen + semua nama di riwayat match (pemain yang
+  // keluar di tengah sesi hanya ada di riwayat). Query hanya nama-nama ini —
+  // daftar "semua profil yang sudah diklaim" sudah >1000 baris dan terpotong
+  // oleh batas baris PostgREST, sehingga banyak pemain salah tampil "Claim".
+  const names = new Set();
+  (Array.isArray(data.players) ? data.players : []).forEach((p) => p && p.name && names.add(String(p.name).trim()));
+  (Array.isArray(data.history) ? data.history : []).forEach((g) => [].concat(g.a || [], g.b || []).forEach((n) => n && names.add(String(n).trim())));
+  const list = [...names].filter(Boolean).slice(0, 80);
+  if (!list.length) return data;
   try {
-    // Coarse filter is a superset (an empty-string claim_email is "not null" to
-    // PostgREST), so re-check strictly in JS: a linked account, or a non-empty email.
-    const rows = await supaRest("GET",
-      "players?or=(user_id.not.is.null,claim_email.not.is.null)&select=name,user_id,claim_email&limit=5000") || [];
+    const inList = list.map((n) => `"${n.replace(/["\\]/g, "")}"`).join(",");
+    const rows = await supaRest("GET", `players?name=in.(${encodeURIComponent(inList)})&select=name,user_id,claim_email&limit=200`) || [];
     const claimed = new Set(
       rows.filter((r) => r.user_id != null || String(r.claim_email || "").trim() !== "")
         .map((r) => String(r.name || "").trim().toLowerCase()).filter(Boolean));
-    if (!claimed.size) return data;
-    data.players = data.players.map((p) => ({ ...p, claimed: claimed.has(String(p.name || "").trim().toLowerCase()) }));
+    if (Array.isArray(data.players)) data.players = data.players.map((p) => ({ ...p, claimed: claimed.has(String(p.name || "").trim().toLowerCase()) }));
+    data.claimedNames = [...claimed];
   } catch (e) { console.error("[live] claim enrich:", e.message); }
   return data;
 }
