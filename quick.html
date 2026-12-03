@@ -2836,7 +2836,7 @@ rmGoToPlayers=function(){
 
 /* ── save / resume on this phone ── */
 function qmSave(){
-  try{ localStorage.setItem(QM_STATE_KEY, JSON.stringify({ v:1, savedAt:Date.now(), me:QM.me&&QM.me.name, ended:QM.ended, sent:QM.sent, pendingCode:QM.pendingCode, live:QM.live,
+  try{ localStorage.setItem(QM_STATE_KEY, JSON.stringify({ v:1, savedAt:Date.now(), me:QM.me&&QM.me.name, ended:QM.ended, sent:QM.sent, pendingCode:QM.pendingCode, live:QM.live, rev:QM.rev||0, remoteEnded:!!QM.remoteEnded,
     RM:{courts:RM.courts,gender:RM.gender,format:RM.format,scoreFormat:RM.scoreFormat,scoreTarget:RM.scoreTarget,system:RM.system,partner:RM.partner,teams:RM.teams,venue:RM.venue,matchName:RM.matchName||'',startElo:RM.startElo,
         selectedPlayers:RM.selectedPlayers,playerStats:RM.playerStats,rounds:RM.rounds,currentRound:RM.currentRound,matchId:RM.matchId} })); }catch(e){}
 }
@@ -2846,7 +2846,7 @@ function qmRestore(){
   if(!raw) return false;
   var st; try{ st=JSON.parse(raw); }catch(e){ return false; }
   if(!st||!st.RM||!st.RM.rounds||!st.RM.rounds.length||Date.now()-st.savedAt>36*3600e3||qmKey(st.me)!==qmKey(QM.me.name)){ qmClear(); return false; }
-  Object.assign(RM, st.RM); QM.ended=!!st.ended; QM.sent=st.sent||null; QM.pendingCode=st.pendingCode||''; QM.live=st.live||null;
+  Object.assign(RM, st.RM); QM.ended=!!st.ended; QM.sent=st.sent||null; QM.pendingCode=st.pendingCode||''; QM.live=st.live||null; QM.rev=st.rev||0; QM.remoteEnded=!!st.remoteEnded;
   qmShowRestored();
   return true;
 }
@@ -2876,7 +2876,7 @@ function qmResumeState(){
   return { rounds:RM.rounds, currentRound:RM.currentRound, courts:RM.courts, gender:RM.gender, format:RM.format,
     scoreFormat:RM.scoreFormat, scoreTarget:RM.scoreTarget, system:RM.system, partner:RM.partner, teams:RM.teams,
     venue:RM.venue, startElo:RM.startElo, selectedPlayers:RM.selectedPlayers, playerStats:RM.playerStats, matchId:RM.matchId,
-    qm:{ ended:!!QM.ended, sent:QM.sent||null, pendingCode:QM.pendingCode||'' }, savedAt:Date.now() };
+    qm:{ ended:!!QM.ended, sent:QM.sent||null, pendingCode:QM.pendingCode||'' }, savedAt:Date.now(), rev:QM.rev||0, dev:QM_DEV };
 }
 var QM_LIVE_P=null;
 function qmLiveEnsure(){
@@ -2892,11 +2892,44 @@ function qmLiveEnsure(){
 function qmLivePush(snap, final){
   // Live page + cadangan dibuat otomatis begitu ada skor, jadi match tetap bisa
   // dipindah ke HP lain walau HP host tiba-tiba mati.
+  if(QM._applying) return;
   if(!QM.live||!QM.live.code){ if(!final) qmLiveEnsure().catch(function(){}); return; }
   clearTimeout(QM_LIVE_T);
-  var run=function(){ return qmLivePost({action:final?'finalize':'update', code:QM.live.code, key:QM.live.key, session:snap, venue:RM.venue||'Quick match', resume:final?undefined:qmResumeState()}).catch(function(){}); };
+  var run=function(){ QM_LIVE_T=null; QM.rev=(QM.rev||0)+1; qmSave(); return qmLivePost({action:final?'finalize':'update', code:QM.live.code, key:QM.live.key, session:snap, venue:RM.venue||'Quick match', resume:(function(){ var rs=qmResumeState(); if(final) rs.qm.ended=true; return rs; })()}).catch(function(){}); };
   if(final) run(); else QM_LIVE_T=setTimeout(run,1200);
 }
+/* ── Sinkron dua arah antar HP (host ↔ co-host) ──
+   Tiap HP mengirim state (+rev) ke server saat ada perubahan dan menarik state
+   terbaru tiap beberapa detik; yang rev-nya lebih tinggi dari HP lain diterapkan. */
+var QM_DEV=(function(){ try{ var d=sessionStorage.getItem('tk_qm_dev'); if(!d){ d=Math.random().toString(36).slice(2,10); sessionStorage.setItem('tk_qm_dev',d); } return d; }catch(e){ return Math.random().toString(36).slice(2,10); } })();
+function qmApplyRemote(r, status){
+  var qm=r.qm||{}; var rev=r.rev||0;
+  ['qm','savedAt','rev','dev'].forEach(function(k){ delete r[k]; });
+  QM._applying=true;
+  try{
+    Object.assign(RM, r); QM.rev=rev;
+    if(qm.ended&&!QM.ended){ QM.ended=true; QM.remoteEnded=true; }
+    if(qm.sent) QM.sent=qm.sent;
+    qmSave();
+    if(QM.ended){ qmShowRestored(); }
+    else { var tab=RM.activeTab||'courts'; if(!document.getElementById('rm-match').classList.contains('active')) rmGo('match'); rmRenderMatchScreen(); rmSwitchTab(tab); rmUpdateLiveBar(); rmUpdateFairBar(); }
+  } finally { QM._applying=false; }
+}
+function qmSyncPull(){
+  if(!QM.live||!QM.live.code||QM._syncBusy||document.visibilityState==='hidden') return;
+  if(QM.ended&&!QM.remoteEnded) return;                       // HP ini yang mengakhiri match
+  if(QM_LIVE_T) return;                                        // perubahan lokal belum terkirim
+  var ae=document.activeElement; if(ae&&ae.tagName==='INPUT'&&ae.closest&&ae.closest('#rm-court-cards')) return;
+  if(!document.getElementById('rm-modal-sched').classList.contains('hidden')) return;
+  QM._syncBusy=true;
+  qmLivePost({action:'resume', code:QM.live.code, key:QM.live.key}).then(function(d){
+    var r=d&&d.resume; if(!r||!r.rounds) return;
+    if(r.dev===QM_DEV) return;
+    if((r.rev||0)>(QM.rev||0)||(d.status==='final'&&!QM.ended)) qmApplyRemote(r, d.status);
+  }).catch(function(){}).then(function(){ QM._syncBusy=false; });
+}
+setInterval(qmSyncPull, 5000);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') qmSyncPull(); });
 /* ── Co-host / pindah HP: link berisi code + write key ── */
 function qmCohostLink(L){
   return location.origin+'/quick?cohost='+encodeURIComponent(L.code+'~'+L.key)+(RM.matchName?'&n='+encodeURIComponent(RM.matchName):'');
@@ -2914,11 +2947,11 @@ function qmCohost(btn){
     if(!el){ el=document.createElement('div'); el.id='qm-share-sheet'; el.className='rm-modal-overlay'; el.onclick=function(e){ if(e.target===el) el.classList.add('hidden'); }; document.body.appendChild(el); }
     el.innerHTML='<div class="rm-modal" onclick="event.stopPropagation()"><div class="rm-modal-handle"></div>'
       +'<div class="rm-modal-title">Hand over / co-host</div>'
-      +'<p style="font-size:12.5px;color:var(--txt2);margin:0 0 8px;line-height:1.45">Open this link on the other phone (signed in to Trekkr). It continues this match from the latest score — handy if your battery is low.</p>'
+      +'<p style="font-size:12.5px;color:var(--txt2);margin:0 0 8px;line-height:1.45">Open this link on the other phone (signed in to Trekkr). Both phones stay in sync — scores entered on either one show up on the other within a few seconds.</p>'
       +'<input class="rm-input" id="qm-share-url" readonly value="'+qmEsc(url)+'" onclick="this.select()"/>'
       +'<div class="rm-grid2" style="margin-top:10px"><button class="rm-btn-full rm-btn-ghost" id="qm-share-copy">Copy link</button>'
       +'<a class="rm-btn-full rm-btn-primary" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a></div>'
-      +'<p style="font-size:11.5px;color:#B42318;margin:10px 0 0;line-height:1.45">⚠️ Anyone with this link can enter scores — send it only to your co-host. Enter scores on one phone at a time.</p>'
+      +'<p style="font-size:11.5px;color:#B42318;margin:10px 0 0;line-height:1.45">⚠️ Anyone with this link can enter scores — send it only to your co-host. Avoid typing the same court on both phones at once.</p>'
       +'<button class="link" id="qm-share-close" style="display:block;margin:12px auto 0;background:none;border:0;font-weight:700;color:var(--txt3);cursor:pointer">Close</button></div>';
     el.classList.remove('hidden');
     document.getElementById('qm-share-close').onclick=function(){ el.classList.add('hidden'); };
@@ -2939,12 +2972,12 @@ function qmTakeover(){
     var r=d.resume||{}; if(!r.rounds||!r.rounds.length) throw new Error('No saved match yet');
     var cur=null; try{ cur=JSON.parse(localStorage.getItem(QM_STATE_KEY)||'null'); }catch(e){}
     if(cur&&cur.RM&&cur.RM.rounds&&cur.RM.rounds.length&&!(cur.live&&cur.live.code===code)&&!confirm('Replace the match on this phone with the one from the link?')) return false;
-    var qm=r.qm||{}; delete r.qm; delete r.savedAt;
+    var qm=r.qm||{}, rrev=r.rev||0; ['qm','savedAt','rev','dev'].forEach(function(k){ delete r[k]; }); QM.rev=rrev;
     Object.assign(RM, r); RM.matchName=nm||RM.matchName||'';
     QM.ended=!!qm.ended; QM.sent=qm.sent||null; QM.pendingCode=qm.pendingCode||'';
     QM.live={code:code,key:key,url:'https://trekkr.online/live/'+code};
     qmSave(); qmShowRestored();
-    setTimeout(function(){ alert('✓ You are now scoring this match. Ask the other phone to stop entering scores.'); },300);
+    setTimeout(function(){ alert('✓ You are now a co-host of this match. Both phones stay in sync.'); },300);
     return true;
   }).catch(function(e){ alert('Could not take over the match: '+e.message); return false; });
 }
@@ -2998,6 +3031,10 @@ function qmRenderSend(){
     el.innerHTML='<div class="qm-send-kicker">Submitted for review</div><h4 class="qm-send-h">✓ Sent to Trekkr</h4><p>A Trekkr admin reviews every Quick Match to keep the rankings fair. Once approved, everyone\'s rating updates — you can follow it on the match page.</p>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sim-btn" style="text-decoration:none" href="/match/'+encodeURIComponent(QM.sent.code)+'">Open match →</a>'+
       '<a class="sim-btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(qmShareText(QM.sent.code))+'">Share on WhatsApp</a></div>';
+    return;
+  }
+  if(QM.remoteEnded){
+    el.innerHTML='<div class="qm-send-kicker">Ended on the other phone</div><h4 class="qm-send-h">Results are sent from the other phone</h4><p>This match was ended on the other phone — send the results to Trekkr from there so they\'re only submitted once.</p>';
     return;
   }
   var G=qmGames(), n=G.games.length;
