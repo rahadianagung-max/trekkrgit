@@ -7962,7 +7962,7 @@ function buildPlayers(rows, pinfo) {
 // Bracket-aware final standings for one engine tournament (category): placement
 // follows the playoff (champion -> runner-up -> 3rd -> 4th -> earlier-out), then
 // group-only entrants by wins. This respects the bracket instead of raw win counts.
-function buildEngineCategory(tid, catStr, groupRows, allMatches, pinfo, enById) {
+function buildEngineCategory(tid, catStr, groupRows, allMatches, pinfo, enById, setsOf, scoreModeFor) {
   const entrants = {};
   for (const g of groupRows) if (g[0] === tid) entrants[g[3]] = { players: [g[4] || "", g[5] || ""], seedElo: parseInt(g[6]) || 0 };
   // Direct-knockout ("gugur langsung") has NO group rows, so seed entrants from this
@@ -8038,13 +8038,14 @@ function buildEngineCategory(tid, catStr, groupRows, allMatches, pinfo, enById) 
 
   const code = catCode(catStr);
   const LABEL = { MD: "Men's Doubles", WD: "Women's Doubles", MIXED: "Fixed Mixed" };
-  const format = buildEngineFormat(tid, groupRows, allMatches, entrants, pinfo);
-  return { key: code, label: LABEL[code] || catStr || "Results", pairs, players, format };
+  const scoreMode = scoreModeFor ? scoreModeFor(tid) : "single";
+  const format = buildEngineFormat(tid, groupRows, allMatches, entrants, pinfo, setsOf);
+  return { key: code, label: LABEL[code] || catStr || "Results", pairs, players, format, scoreMode };
 }
 // Tournament format for the public page (additive): group stage tables + results,
 // and the knockout bracket by round (Round of 16 / Quarterfinals / Semifinals /
 // Final, plus the 3rd-place match). Names are resolved like the standings.
-function buildEngineFormat(tid, groupRows, allMatches, entrants, pinfo) {
+function buildEngineFormat(tid, groupRows, allMatches, entrants, pinfo, setsOf) {
   const has = (v) => v !== "" && v !== null && v !== undefined && !isNaN(Number(v));
   const side = (id) => {
     const e = entrants[id];
@@ -8061,7 +8062,7 @@ function buildEngineFormat(tid, groupRows, allMatches, entrants, pinfo) {
       else if (Number(m.scoreA) > Number(m.scoreB)) win = "a";
       else if (Number(m.scoreB) > Number(m.scoreA)) win = "b";
     }
-    return { a: side(m.entrantA), b: side(m.entrantB), sa: done ? Number(m.scoreA) : null, sb: done ? Number(m.scoreB) : null, winner: win, played: !!done, time: m.time || "" };
+    return { a: side(m.entrantA), b: side(m.entrantB), sa: done ? Number(m.scoreA) : null, sb: done ? Number(m.scoreB) : null, winner: win, played: !!done, time: m.time || "", sets: setsOf ? setsOf(m.matchId) : "" };
   };
 
   // ---- Group stage ----
@@ -8138,11 +8139,17 @@ async function loadArchivedTournamentRows(sheets, eventId, preloaded) {
 async function tournamentFromEngine(sheets, comp, base) {
   const br = await sheets.spreadsheets.values.batchGet({
     spreadsheetId: SHEET_ID,
-    ranges: [`${TABS.t_tournaments}!A2:J`, `${TABS.t_groups}!A2:G`, `${TABS.t_matches}!A2:P`, `${TABS.players}!A2:K`, `${TABS.elo_log}!A2:G`, `${TABS.t_events}!A2:B`, `${TABS.t_entrants}!A2:F`],
+    ranges: [`${TABS.t_tournaments}!A2:J`, `${TABS.t_groups}!A2:G`, `${TABS.t_matches}!A2:P`, `${TABS.players}!A2:K`, `${TABS.elo_log}!A2:G`, `${TABS.t_events}!A2:B`, `${TABS.t_entrants}!A2:F`, `Settings!A2:B`],
   });
   const vr = br.data.valueRanges || [];
   const val = (i) => (vr[i] && vr[i].values) || [];
   let trRows = val(0), grRows = val(1), mRows = val(2), enRows = val(6);
+  // Per-tournament score mode + per-match set detail (shared Settings KV table,
+  // written by the tournament engine). Lets BO3 matches show per-set games.
+  const settingsMap = {};
+  val(7).forEach((r) => { if (r && r[0]) settingsMap[r[0]] = r[1] || ""; });
+  const setsOf = (mid) => settingsMap["sets_" + mid] || "";
+  const scoreModeFor = (tid) => settingsMap["scoreMode_" + tid] || "single";
   const plRows = val(3), elRows = val(4);
   const evIds = (comp.eventIds && comp.eventIds.length) ? comp.eventIds : [comp.eventId];
   const evName = {};
@@ -8173,7 +8180,7 @@ async function tournamentFromEngine(sheets, comp, base) {
   for (const r of enRows) { if (r && r[1]) enById[r[1]] = [r[2] || "", r[4] || ""]; }
   const categories = tournaments
     .map((t) => {
-      const c = buildEngineCategory(t[0], t[2] || "", grRows, allMatches, pinfo, enById);
+      const c = buildEngineCategory(t[0], t[2] || "", grRows, allMatches, pinfo, enById, setsOf, scoreModeFor);
       if (evIds.length > 1 && suffix(t[1])) c.label = suffix(t[1]);
       return c;
     })
