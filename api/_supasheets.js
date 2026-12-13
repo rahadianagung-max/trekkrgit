@@ -58,6 +58,10 @@ const SHEET_MAP = {
   // competition pages rebuild group/bracket views from it.
   Tournament_Archive: { table: "tournament_archive",  cols: ["archived_at","event_id","source_tab","row_json"] },
   Achievements:       { table: "achievements",         cols: ["player","player_norm","event_id","event_name","category","level","tournament_id","placement","stage","event_date","created_at"] },
+  // Key/value config tab (shared with the tournament engine): per-tournament
+  // score/rank/tie modes and per-match BO3 set detail (keys like scoreMode_<tid>,
+  // sets_<matchId>). Read-only here — the competition pages use it for display.
+  Settings:           { table: "settings",             cols: ["key","value"] },
 };
 
 // Per-venue match tabs (Venue_<X>) all share one table, keyed by `venue`.
