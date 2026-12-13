@@ -7965,6 +7965,13 @@ function buildPlayers(rows, pinfo) {
 function buildEngineCategory(tid, catStr, groupRows, allMatches, pinfo, enById) {
   const entrants = {};
   for (const g of groupRows) if (g[0] === tid) entrants[g[3]] = { players: [g[4] || "", g[5] || ""], seedElo: parseInt(g[6]) || 0 };
+  // Direct-knockout ("gugur langsung") has NO group rows, so seed entrants from this
+  // tournament's own matches too — otherwise the category has no pairs/players and gets
+  // dropped, leaving the competition page blank. Names are resolved from enById below.
+  for (const m of allMatches) {
+    if (m.tournamentId !== tid) continue;
+    for (const id of [m.entrantA, m.entrantB]) { if (id && !entrants[id]) entrants[id] = { players: ["", ""], seedElo: 0 }; }
+  }
   // Prefer the LIVE entrant record's player names over the frozen group-draw
   // snapshot, so names edited after the draw (a swap or correction) show
   // correctly. The group snapshot stays the fallback. Mirrors the live board.
