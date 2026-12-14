@@ -147,48 +147,98 @@ details.more[open]>summary::after{content:"Tutup"}
 .scroll.tall thead th{position:sticky;top:0;background:var(--bg);z-index:1}
 .intro{padding-bottom:16px;padding-top:clamp(20px,3.5vw,44px)}
 .subnav+section.band{padding-top:18px}
+/* ── Beranda: dua produk utama ── */
+.intro h1{max-width:24ch}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:26px}
+.prod{border:3px solid var(--ink);padding:clamp(16px,2.4vw,26px);display:flex;flex-direction:column;gap:12px;box-shadow:6px 6px 0 var(--ink)}
+.prod.p1{box-shadow:6px 6px 0 var(--red)}
+.prod h2{font-size:clamp(26px,3vw,34px);margin:0}
+.prod .ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pill{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;padding:4px 8px}
+.pill.live{background:var(--red);color:#fff}.pill.soon{border:2px solid var(--ink)}
+.mode{font-size:12px;color:var(--grey);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tag1{margin:0;font-size:17px;font-weight:600}
+.how{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;color:var(--grey)}.how b{color:var(--ink)}
+.prod .cta{margin-top:auto;align-items:center}
+.live-mk{display:grid;gap:8px}
+.mk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.mk:hover{border-color:var(--ink)}
+.mk q{quotes:none;font-size:14px;font-weight:600;line-height:1.35}
+.mk b{font-size:22px;font-variation-settings:"wdth" 112;font-weight:800;text-align:right;line-height:1}.mk b.pub{color:var(--red)}
+.mk small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);font-weight:700}
+.rules3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.rules3 div{padding:10px 12px}.rules3 div+div{border-left:1px solid var(--line)}
+.rules3 b{display:block;white-space:nowrap;font-size:clamp(17px,4.6vw,22px);font-variation-settings:"wdth" 112;font-weight:800}.rules3 span{font-size:12px;color:var(--grey)}
+.tool{position:relative}.tool em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;margin-top:8px;margin-right:4px;align-self:flex-start;display:inline-block}
+.tool em.u1{background:var(--red);color:#fff}.tool em.u2{border:1.5px solid var(--ink)}
+.tool{min-height:0}
+.tools .tool{flex-direction:column}
+.tool .uses{display:flex;gap:4px;margin-top:8px}.tool .uses em{margin:0}
+nav.tabs a.ext{color:var(--ink)}nav.tabs a.x1{color:var(--red)}
+nav.tabs .sep{flex:none;align-self:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);font-weight:700;padding:0 4px 0 14px;border-left:1px solid var(--line);margin-left:6px}
 @media(prefers-reduced-motion:no-preference){.rows .bar{transition:width .3s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <a class="home" href="/">← trekkr.online</a>
-<nav class="tabs" aria-label="Bagian Cinema Trekkr"><a href="#mulai" data-tab="mulai">Mulai</a><a href="#pasar" data-tab="pasar"><i>1</i>Pahami pasar</a><a href="#ph" data-tab="faktor"><i>2</i>Nilai faktor</a><a href="#prediksi" data-tab="uji"><i>3</i>Uji keputusan</a><a href="/cinema/simulasi/">Simulasi ↗</a><a href="#data" data-tab="data">Data</a></nav>
+<nav class="tabs" aria-label="Bagian Cinema Trekkr"><a href="#mulai" data-tab="mulai">Beranda</a><a class="ext x1" href="/prediksi">Prediksi ↗</a><a class="ext x2" href="/cinema/mockup/slate.html">Fantasy Investor ↗</a><span class="sep">Data:</span><a href="#pasar" data-tab="pasar"><i>1</i>Pasar</a><a href="#ph" data-tab="faktor"><i>2</i>Faktor</a><a href="#prediksi" data-tab="uji"><i>3</i>Uji proyek</a><a href="#data" data-tab="data">Sumber</a></nav>
 
-<div class="panel" id="p-mulai" data-panel="mulai" aria-label="Mulai">
+<div class="panel" id="p-mulai" data-panel="mulai" aria-label="Beranda">
 <section class="band intro" id="mulai">
-  <p class="kick">Cinema Trekkr · Data box office Indonesia</p>
-  <h1>Baca pasar film Indonesia sebelum menebak hasilnya.</h1>
-  <p class="lede">Satu tempat untuk memahami film apa yang ditonton, kapan bioskop ramai, dan siapa yang konsisten menghasilkan hit, lalu mengujinya pada proyek film sungguhan. Semua angka dihitung langsung dari data harian Cinepoint dan daftar film nasional, bukan opini.</p>
-  <div class="cta">
-    <a class="btn pri" href="#pasar">Mulai dari ringkasan pasar →</a>
-    <a class="btn" href="#prediksi">Coba prediksi sebuah film</a>
-    <a class="btn" href="/cinema/simulasi/">Simulasi portofolio</a>
-  </div>
-  <p class="who1"><span>Penggemar film?</span> <a href="#pasar">mulai dari Pasar</a> <span>Pembuat film?</span> <a href="#ph">PH &amp; sutradara</a> <span>Investor?</span> <a href="#prediksi">Prediksi film</a></p>
-  <div class="stats" id="introStats" aria-live="polite">
-    <div><b>–</b><span>hari data film #1</span></div>
-    <div><b>–</b><span>film nasional dengan PH &amp; sutradara</span></div>
-    <div><b>–</b><span>data sampai</span></div>
-    <div><b>8</b><span>alat analisis</span></div>
+  <p class="kick">Cinema Trekkr</p>
+  <h1>Tebak box office. Jadi investor film. Pakai data, bukan feeling.</h1>
+  <p class="lede">Dua permainan untuk mengasah seberapa <em>movie expert</em> kamu, gratis dan tanpa uang sungguhan. Semua data dan analisis di halaman ini disediakan untuk membantumu menebak dan menyusun portofolio film.</p>
+
+  <div class="prods">
+    <article class="prod p1">
+      <div class="ph"><span class="pill live">Beta · sudah bisa dimainkan</span><span class="mode">Mode 1 · pasar prediksi</span></div>
+      <h2>Prediksi Box Office</h2>
+      <p class="tag1">Pasar prediksi ala Kalshi, memakai poin Tiket.</p>
+      <ol class="how">
+        <li><b>Pilih pertanyaan.</b> Misalnya "Film nasional jadi #1 ≥ 15 hari di Januari?"</li>
+        <li><b>Beli YA atau TIDAK.</b> Harga 1–99 Tiket = peluang menurut publik, berdampingan dengan peluang Model Trekkr.</li>
+        <li><b>Tebakan benar dibayar 100 Tiket per saham.</b> Naik peringkat expert dan kumpulkan lencana.</li>
+      </ol>
+      <div class="live-mk" id="liveMk" aria-live="polite"><p class="note">Memuat pasar terbuka…</p></div>
+      <div class="cta"><a class="btn pri" href="/prediksi">Mulai menebak →</a><span class="note">1.000 Tiket gratis dengan akun Trekkr</span></div>
+    </article>
+
+    <article class="prod p2">
+      <div class="ph"><span class="pill soon">Segera hadir · pratinjau</span><span class="mode">Mode 2 · simulasi investor</span></div>
+      <h2>Fantasy Investor Film</h2>
+      <p class="tag1">Kelola dana virtual Rp 10 M dan danai slate film Indonesia.</p>
+      <ol class="how">
+        <li><b>Susun slate, bukan satu film.</b> Minimal 4 film, maksimal 30% dana per film: belajar menekan risiko rugi.</li>
+        <li><b>Baca proyeknya.</b> Budget dan pendapatan di luar tiket (OTT, TV, sponsor) diestimasi admin, hanya simulasi.</li>
+        <li><b>Hasil dari penonton nyata.</b> Skor = hasil slate kamu dibanding indeks pasar.</li>
+      </ol>
+      <div class="rules3"><div><b>Rp 10 M</b><span>dana virtual / musim</span></div><div><b>≥ 4</b><span>film per slate</span></div><div><b>≤ 30%</b><span>dana per film</span></div></div>
+      <div class="cta"><a class="btn pri" href="/cinema/mockup/slate.html">Lihat pratinjau →</a><a class="btn" href="/cinema/simulasi/">Latihan: simulasi portofolio</a></div>
+    </article>
   </div>
 </section>
 
 <section class="band" style="padding-top:8px">
   <div class="rule">
-    <h2>Pilih alat</h2>
-    <p class="lede">Tiga langkah: pahami pasarnya, kenali faktor film laris, lalu uji keputusanmu dengan angka.</p>
-    <div class="tools">
-      <a class="tool" href="#pasar"><small>1 · Pahami pasar</small><b>Pasar</b><span>Bioskop tahun ini lebih ramai atau sepi?</span></a>
-      <a class="tool" href="#musim"><small>1 · Pahami pasar</small><b>Musim &amp; hari</b><span>Kapan waktu rilis terbaik?</span></a>
-      <a class="tool" href="#terlaris"><small>1 · Pahami pasar</small><b>Terlaris</b><span>Film apa saja yang pernah #1?</span></a>
-      <a class="tool" href="#ph"><small>2 · Nilai faktor</small><b>PH &amp; sutradara</b><span>Siapa yang konsisten, bukan sekali hit?</span></a>
-      <a class="tool" href="#ip"><small>2 · Nilai faktor</small><b>Jenis IP</b><span>Cerita yang sudah dikenal lebih aman?</span></a>
-      <a class="tool hi" href="#prediksi"><small>3 · Uji keputusan</small><b>Prediksi film</b><span>Berapa kira-kira penonton proyek ini?</span></a>
-      <a class="tool" href="#impas"><small>3 · Uji keputusan</small><b>Hitung impas</b><span>Butuh berapa penonton agar balik modal?</span></a>
-      <a class="tool" href="/cinema/simulasi/"><small>3 · Uji keputusan ↗</small><b>Simulasi portofolio</b><span>Sebar risiko ke beberapa film.</span></a>
+    <h2>Data pendukung</h2>
+    <p class="lede">Senjata untuk kedua mode. Semua angka dihitung langsung dari data harian Cinepoint dan daftar film nasional.</p>
+    <div class="stats" id="introStats" aria-live="polite">
+      <div><b>–</b><span>hari data film #1</span></div>
+      <div><b>–</b><span>film nasional dengan PH &amp; sutradara</span></div>
+      <div><b>–</b><span>data sampai</span></div>
+      <div><b>8</b><span>alat analisis</span></div>
     </div>
-    <p class="note" style="margin-top:14px"><strong style="color:var(--ink)">Segera hadir:</strong> <a href="/cinema/mockup/">Prediksi Box Office</a> (tebak hasil film dengan poin Tiket) · <a href="/cinema/mockup/slate.html">Slate Challenge</a> (investor film virtual). <span class="badge">pratinjau</span></p>
+    <div class="tools">
+      <a class="tool" href="#pasar"><small>Pasar</small><b>Ringkasan pasar</b><span>Tren admisi dan porsi film nasional.</span><span class="uses"><em class="u1">Prediksi</em></span></a>
+      <a class="tool" href="#musim"><small>Pasar</small><b>Musim &amp; hari</b><span>Kapan bioskop paling ramai.</span><span class="uses"><em class="u1">Prediksi</em><em class="u2">Investor</em></span></a>
+      <a class="tool" href="#terlaris"><small>Pasar</small><b>Terlaris</b><span>Film yang pernah jadi #1.</span><span class="uses"><em class="u1">Prediksi</em></span></a>
+      <a class="tool" href="#ph"><small>Faktor</small><b>PH &amp; sutradara</b><span>Rekam jejak yang konsisten.</span><span class="uses"><em class="u1">Prediksi</em><em class="u2">Investor</em></span></a>
+      <a class="tool" href="#ip"><small>Faktor</small><b>Jenis IP</b><span>Orisinal, sekuel, adaptasi.</span><span class="uses"><em class="u2">Investor</em></span></a>
+      <a class="tool" href="#prediksi"><small>Uji proyek</small><b>Prediksi film</b><span>Kisaran penonton satu proyek.</span><span class="uses"><em class="u2">Investor</em></span></a>
+      <a class="tool" href="#impas"><small>Uji proyek</small><b>Hitung impas</b><span>Penonton untuk balik modal.</span><span class="uses"><em class="u2">Investor</em></span></a>
+      <a class="tool" href="/cinema/simulasi/"><small>Uji proyek ↗</small><b>Simulasi portofolio</b><span>Risiko slate beberapa film.</span><span class="uses"><em class="u2">Investor</em></span></a>
+    </div>
     <details class="box"><summary>Istilah yang sering muncul</summary>
       <dl class="gloss">
         <dt>Admisi</dt><dd>Jumlah tiket terjual (penonton) yang tercatat Cinepoint.</dd>
@@ -203,7 +253,6 @@ details.more[open]>summary::after{content:"Tutup"}
   </div>
 </section>
 </div>
-
 <div class="panel" id="p-pasar" data-panel="pasar" aria-label="Pahami pasar">
 <div class="subnav band"><a href="#pasar">Ringkasan pasar</a> <a href="#musim">Musim &amp; hari</a> <a href="#terlaris">Terlaris</a></div>
 <section class="band" id="pasar">
@@ -414,6 +463,8 @@ details.more[open]>summary::after{content:"Tutup"}
 </section>
 </div>
 
+<script src="/trekkr-auth.js"></script>
+<script src="/prediksi/pm.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -896,6 +947,16 @@ function showPanel(hash,scroll){
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(!PANEL_OF[h.slice(1)])return;e.preventDefault();if(location.hash!==h)history.pushState(null,'',h);showPanel(h)});
 addEventListener('popstate',()=>showPanel(location.hash));
 showPanel(location.hash,!!location.hash);
+// ── Pasar Prediksi terbuka (beranda) ──
+function liveMarkets(){
+ const el=document.getElementById('liveMk'); if(!el||!window.PM) return;
+ const ex='<p class="note">Contoh pertanyaan: "Apakah film nasional jadi #1 setidaknya 15 hari selama Januari?" Pasar baru dibuka setiap pekan.</p>';
+ PM.api.markets().then(L=>{
+  const open=L.filter(m=>PM.phase(m)==='open').slice(0,3);
+  el.innerHTML=open.length?open.map(m=>`<a class="mk" href="/prediksi/${PM.esc(m.slug)}"><q>${PM.esc(m.question)}</q><b class="pub"><small>Publik</small>${PM.pct(PM.price(m))}</b><b><small>Model</small>${m.p_model!=null?PM.pct(m.p_model):'–'}</b></a>`).join(''):ex;
+ }).catch(()=>{el.innerHTML=ex});
+}
+liveMarkets();
 const ro=new ResizeObserver(drawMonthly);ro.observe($('#monthly'));
 load().then(x=>{prep(x);introStats();setup();kpis();drawMonthly();season();holidays();topFilms();phTable();oos();ipTable();seqTable();fitModel();predSetup();calc();meta();summaries()})
  .catch(err=>{$('#lede').textContent='Data belum bisa dimuat ('+err.message+'). Coba muat ulang halaman.'});
