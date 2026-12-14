@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Cinema Trekkr — Pasar Prediksi Box Office Indonesia (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<style>
+/* ── Cinema Trekkr mockup (PlayRank League theme) ──
+   Semua angka "Model" dan analisis dihitung dari cinema/data/*.json (snapshot di bawah).
+   Harga "Publik", peserta, saldo dan peringkat masih CONTOH. */
+:root{--ink:#090D14;--orange:#FF5900;--volt:#D2F802;--paper:#fff;--muted:#475569;--subtle:#64748B;--soft:#E2E8F0;--pub:#FF5900;--mod:#090D14;--green:#059669;--red:#DC2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#fff;background-image:linear-gradient(to right,rgba(9,13,20,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(9,13,20,.05) 1px,transparent 1px);background-size:24px 24px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+/* mock banner */
+.mockbar{background:var(--volt);border-bottom:2px solid var(--ink);font:800 11px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:7px 0;text-align:center}
+/* header */
+.hd{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--ink)}
+.hd .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{font:900 italic 24px/1 'Plus Jakarta Sans';letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+.logo b{font-style:normal;background:var(--orange);color:#fff;padding:1px 7px;margin:0 3px}
+.logo small{font:800 10px 'JetBrains Mono';letter-spacing:.1em;color:var(--subtle);font-style:normal;margin-left:6px}
+.nv{display:flex;gap:2px;flex:1}
+.nv a{font:800 11.5px 'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;text-decoration:none}
+.nv a.on{box-shadow:inset 0 -3px 0 var(--orange)}
+.wallet{display:flex;align-items:stretch;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:800 11px 'JetBrains Mono';text-transform:uppercase}
+.wallet span{padding:7px 10px;display:flex;align-items:center;gap:6px}
+.wallet span+span{border-left:2px solid var(--ink)}
+.wallet .t{background:var(--ink);color:var(--volt)}
+/* data status */
+.status{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--ink);background:#fff;margin:18px 0 0;font:700 11px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.04em}
+.status div{padding:9px 14px;border-right:1px solid var(--soft)}
+.status div b{display:block;font-size:16px;letter-spacing:0;color:var(--ink)}
+.status div{color:var(--subtle)}
+.status .warn{background:#FFF7EE;color:#9A3412;margin-left:auto;border-left:2px solid var(--ink);border-right:0}
+.status .warn b{color:#9A3412}
+/* page head */
+.ph{padding:26px 0 6px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:end}
+.eyebrow{font:800 11px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+h1{font:700 clamp(38px,5.6vw,66px)/.92 'Space Grotesk';text-transform:uppercase;letter-spacing:-.04em;margin:8px 0 0}
+h1 em{font-style:normal;color:var(--orange)}
+.lead{color:#334155;font-size:15px;margin:12px 0 0;max-width:560px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);background:#fff}
+.how div{padding:12px;border-right:1px solid var(--soft);font-size:12.5px;color:var(--muted)}
+.how div:last-child{border:0}
+.how b{display:block;font:800 11px 'JetBrains Mono';text-transform:uppercase;color:var(--ink);margin-bottom:4px}
+/* section */
+.sec{margin:38px 0 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sec h2{display:flex;align-items:center;gap:9px;font:800 14px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;margin:0}
+.sec h2::before{content:'';width:13px;height:13px;background:var(--orange);border:2px solid var(--ink)}
+.sec p{margin:0;color:var(--subtle);font-size:13px}
+.card{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.chip{display:inline-block;font:800 9.5px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border:1.5px solid var(--ink);background:#fff;white-space:nowrap}
+.chip.v{background:var(--volt)}.chip.k{background:var(--ink);color:var(--volt)}.chip.o{background:var(--orange);color:#fff}.chip.g{background:#F1F5F9;color:var(--subtle);border-color:#CBD5E1}
+.chip.w{background:#FFF7EE;color:#9A3412;border-color:#9A3412}
+.lbl{font:800 10px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--subtle)}
+.num{font-family:'JetBrains Mono';font-weight:800;font-variant-numeric:tabular-nums}
+/* featured */
+.feat{display:grid;grid-template-columns:1.15fr 1fr;gap:0}
+.feat>div{padding:22px}
+.feat>div+div{border-left:2px solid var(--ink);background:#FAFBFC}
+.q{font:700 clamp(22px,2.6vw,30px)/1.1 'Space Grotesk';letter-spacing:-.02em;margin:10px 0 14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
+.duo>div{padding:12px 14px}
+.duo>div+div{border-left:2px solid var(--ink)}
+.duo .big{font:800 44px/1 'JetBrains Mono';font-variant-numeric:tabular-nums}
+.duo .pub .big{color:var(--orange)}
+.edge{margin-top:10px;font-size:13px;color:#334155}
+.edge b{font-family:'JetBrains Mono'}
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.btn{display:flex;justify-content:space-between;align-items:center;font:800 13px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.04em;padding:13px 16px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#fff;cursor:pointer}
+.btn.y{background:var(--volt)}.btn.n{background:#fff}
+.btn small{font-weight:700;color:var(--muted);font-size:11px}
+.fine{font-size:12px;color:var(--subtle);margin-top:10px}
+.ev h3{font:800 12px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+.evrow{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:9px 0;border-bottom:1px dashed #CBD5E1;font-size:13px}
+.evrow:last-of-type{border-bottom:0}
+.evrow .num{text-align:right}
+.evrow small{grid-column:1/-1;color:var(--subtle);font-size:11.5px}
+.formula{margin-top:12px;padding:10px 12px;border:1.5px solid var(--ink);background:#fff;font:600 11.5px/1.6 'JetBrains Mono';color:#1E293B}
+/* market grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mk{padding:16px;display:flex;flex-direction:column;gap:10px}
+.mk .top{display:flex;gap:6px;flex-wrap:wrap}
+.mk h4{font:700 17px/1.2 'Space Grotesk';margin:0;letter-spacing:-.01em;min-height:62px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:58px 1fr 40px;align-items:center;gap:8px;font:800 10px 'JetBrains Mono';text-transform:uppercase}
+.bar i{display:block;height:12px;border:1.5px solid var(--ink);background:#fff;position:relative}
+.bar i u{position:absolute;inset:0 auto 0 0;background:var(--orange)}
+.bar.m i u{background:var(--ink)}
+.bar .ci{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);background:rgba(9,13,20,.08)}
+.bar b{text-align:right;font-size:13px}
+.mk .meta{display:flex;justify-content:space-between;font:700 10.5px 'JetBrains Mono';color:var(--subtle);text-transform:uppercase;border-top:1px solid var(--soft);padding-top:8px;margin-top:auto}
+.mk .basis{font-size:12px;color:#334155}
+.mk .basis b{font-family:'JetBrains Mono'}
+.pos{color:var(--green)}.neg{color:var(--red)}
+/* lab */
+.lab{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.an{padding:18px}
+.an.wide{grid-column:1/-1}
+.an h3{font:700 19px/1.15 'Space Grotesk';margin:6px 0 4px;letter-spacing:-.01em}
+.an .sub{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.an .use{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--soft)}
+.an svg{display:block;width:100%;height:auto}
+.an .take{margin-top:8px;font-size:13px;background:#FFF7EE;border-left:4px solid var(--orange);padding:8px 10px}
+.legend{display:flex;gap:14px;font:700 10.5px 'JetBrains Mono';text-transform:uppercase;color:var(--subtle);margin:2px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+/* leaderboard */
+.lb{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:800 10px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);text-align:left;padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:10px 12px;border-bottom:1px solid var(--soft)}
+td.r,th.r{text-align:right}
+.tiers{padding:18px}
+.tier{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #CBD5E1;font-size:13px}
+.tier .sq{width:24px;height:24px;border:2px solid var(--ink)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+/* method */
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid var(--ink);background:#fff;margin-bottom:60px}
+.method div{padding:16px;border-right:1px solid var(--soft);font-size:12.5px;color:#334155}
+.method div:last-child{border:0}
+.method h4{font:800 11px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;color:var(--ink)}
+.method ul{margin:0;padding-left:16px}
+.method li{margin:0 0 5px}
+@media(max-width:980px){.ph,.feat,.lb{grid-template-columns:1fr}.feat>div+div{border-left:0;border-top:2px solid var(--ink)}.grid{grid-template-columns:1fr 1fr}.lab{grid-template-columns:1fr}.method{grid-template-columns:1fr}.nv{display:none}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.how{grid-template-columns:1fr}.status .warn{margin-left:0;width:100%;border-left:0;border-top:2px solid var(--ink)}
+ .wallet span:not(.t){display:none}.logo small{display:none}.hd .wrap{justify-content:space-between}
+ .feat>div{padding:16px}.duo .big{font-size:34px}.trade{grid-template-columns:1fr}
+ .lb .card{overflow-x:auto}table{min-width:560px}.wrap{padding:0 14px}.mk h4{min-height:0}}
+</style>
+</head>
+<body>
+<div class="mockbar">Mockup · Model &amp; analisis = data Cinepoint nyata · Harga publik, peserta, saldo &amp; peringkat = contoh</div>
+<header class="hd"><div class="wrap">
+  <div class="logo">Cinema<b>//</b>Trekkr<small>Box Office ID</small></div>
+  <nav class="nv"><a class="on" href="#pasar">Pasar</a><a href="#lab">Lab Data</a><a href="#peringkat">Peringkat</a><a href="#metode">Metodologi</a></nav>
+  <div class="wallet"><span class="t">● 1.240 Tiket</span><span>Kritikus</span><span>Brier <b class="num">0,198</b></span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="status" id="status"></div>
+
+  <section class="ph">
+    <div>
+      <div class="eyebrow">Pasar prediksi box office Indonesia · poin, bukan uang</div>
+      <h1>Seberapa <em>movie expert</em> kamu?</h1>
+      <p class="lead">Tebak peluang peristiwa box office, adu dengan publik dan dengan Model Trekkr. Setiap pasar dilengkapi data dasar, interval kepercayaan, dan film pembanding. Skormu diukur dengan Brier score, bukan cuma untung-rugi.</p>
+    </div>
+    <div class="how">
+      <div><b>01 · Baca bukti</b>Base rate, musim, rekam jejak PH, pembanding.</div>
+      <div><b>02 · Ambil posisi</b>Beli YA/TIDAK. 1 saham = 100 Tiket jika benar.</div>
+      <div><b>03 · Diukur</b>Brier &amp; kalibrasi menentukan tingkat expert.</div>
+    </div>
+  </section>
+
+  <div class="sec" id="pasar"><h2>Pasar unggulan</h2><p>Selisih terbesar antara publik dan model minggu ini.</p></div>
+  <article class="card feat" id="featured"></article>
+
+  <div class="sec"><h2>Pasar terbuka</h2><p>Garis abu-abu pada bar model = interval kepercayaan 95%.</p></div>
+  <div class="grid" id="markets"></div>
+
+  <div class="sec" id="lab"><h2>Lab data</h2><p>Analisis pendukung. Setiap kartu menunjukkan pasar mana yang memakainya.</p></div>
+  <div class="lab" id="labgrid"></div>
+
+  <div class="sec" id="peringkat"><h2>Peringkat forecaster · Musim Q4 2026</h2><p>Diurutkan menurut Brier skill (lebih tinggi = lebih tajam dari publik). Minimal 10 pasar selesai.</p></div>
+  <div class="lb">
+    <div class="card"><table id="lbt"></table></div>
+    <div class="card tiers" id="tiers"></div>
+  </div>
+
+  <div class="sec" id="metode"><h2>Metodologi &amp; batasan</h2></div>
+  <div class="method" id="method"></div>
+</main>
+
+<script>
+const S = {"n_days":1330,"first":"2023-01-01","last":"2026-11-21","n_films":262,"updated":"2026-11-30","nat_year":{"2023":[0.5,0.4422370592096192,0.5577629407903808,284],"2024":[0.6882022471910112,0.6382884329931836,0.73409763910076,356],"2025":[0.6465753424657534,0.5962389577699494,0.6938584715872598,365],"2026":[0.6030769230769231,0.5489777350053953,0.6547677765113957,325]},"surv":{"k":[1,2,3,4,5,6,7,8,9,10,11,12,13,14],"all":[1.0,0.38461538461538464,0.2591093117408907,0.18421052631578946,0.15182186234817813,0.13562753036437247,0.10323886639676114,0.06882591093117409,0.05060728744939271,0.048582995951417005,0.0465587044534413,0.0465587044534413,0.04251012145748988,0.03441295546558704],"nat":[1.0,0.4206896551724138,0.30344827586206896,0.20344827586206896,0.15862068965517243,0.15172413793103448,0.1103448275862069,0.06896551724137931,0.04827586206896552,0.04482758620689655,0.04482758620689655,0.04482758620689655,0.03793103448275862,0.03103448275862069],"for":[1.0,0.3333333333333333,0.19607843137254902,0.1568627450980392,0.14215686274509803,0.11274509803921569,0.09313725490196079,0.06862745098039216,0.05392156862745098,0.05392156862745098,0.049019607843137254,0.049019607843137254,0.049019607843137254,0.0392156862745098],"n":494},"calib":{"rel":[{"j":1,"pred":0.3411371237458194,"obs":0.6054421768707483,"n":147,"ci":[0.5247119207410381,0.6808016776297031]},{"j":2,"pred":0.5294117647058824,"obs":0.8522727272727273,"n":88,"ci":[0.7634870210099294,0.9115883261094588]},{"j":3,"pred":0.5185185185185185,"obs":0.8533333333333334,"n":75,"ci":[0.7561502569307123,0.9160836906299664]},{"j":4,"pred":0.7241379310344828,"obs":0.859375,"n":64,"ci":[0.7538349160536257,0.9242151299358556]},{"j":5,"pred":0.8571428571428571,"obs":0.9090909090909091,"n":55,"ci":[0.8042226375086602,0.9605424266636261]},{"j":6,"pred":0.6842105263157895,"obs":0.78,"n":50,"ci":[0.6475818431054045,0.8724621377569771]},{"j":7,"pred":0.7692307692307693,"obs":0.625,"n":40,"ci":[0.47032160054531913,0.7577722646420829]},{"j":8,"pred":0.8484848484848485,"obs":0.8529411764705882,"n":170,"ci":[0.7919189193805993,0.8983646491093362]}],"brier":0.1997141112521659,"brier_clim":0.24951239962424024,"bss":0.19958241933895626,"n_test":689,"n_train":587,"clim":0.5008517887563884},"month":[{"m":1,"i":0.6746637042032856,"lo":0.579483502255551,"hi":0.7854772603492841,"n":120},{"m":2,"i":0.8875932707200964,"lo":0.7419243098390916,"hi":1.0618627854348928,"n":107},{"m":3,"i":0.48738452569380536,"lo":0.3774325217706845,"hi":0.6293672701317967,"n":111},{"m":4,"i":1.6835042079856997,"lo":1.3687452972086733,"hi":2.0706455935121064,"n":98},{"m":5,"i":1.2670713382513175,"lo":1.0921239807389629,"hi":1.4700435156928586,"n":118},{"m":6,"i":1.2184381475249597,"lo":1.0651288894417994,"hi":1.393813963793699,"n":108},{"m":7,"i":1.1825514984499572,"lo":1.028358926480917,"hi":1.359863769814021,"n":119},{"m":8,"i":0.9627488917458358,"lo":0.8165039472552186,"hi":1.1351879334737787,"n":123},{"m":9,"i":0.6738880135010719,"lo":0.5041004653360018,"hi":0.9008622010252053,"n":110},{"m":10,"i":0.6438041767322338,"lo":0.5477501017981133,"hi":0.7567024024591371,"n":122},{"m":11,"i":0.843170396105278,"lo":0.6984224076167053,"hi":1.0179173937078114,"n":108},{"m":12,"i":1.4751818290864596,"lo":1.237217877315028,"hi":1.7589152798127285,"n":86}],"weekday":[{"w":0,"i":0.7399131630501782,"lo":0.6397712117238932,"hi":0.8557301091740784,"n":179},{"w":1,"i":0.6702129136973684,"lo":0.5757890939034079,"hi":0.7801213229684231,"n":181},{"w":2,"i":0.7620605276070239,"lo":0.6554923285408446,"hi":0.885954300989976,"n":194},{"w":3,"i":1.0481772560174907,"lo":0.9413661710165488,"hi":1.167107544183295,"n":201},{"w":4,"i":0.7987164238330831,"lo":0.670367937567718,"hi":0.9516384808249664,"n":186},{"w":5,"i":1.1069093511491963,"lo":0.9370042573189774,"hi":1.307622993269317,"n":186},{"w":6,"i":1.8740103646456596,"lo":1.6879955951617869,"hi":2.0805237032995674,"n":203}],"dist":{"n":262,"median":157773.0,"q1":34912.25,"q3":548101.0,"bins":[32,25,52,62,48,32,11],"edges":["<10rb","10–32rb","32–100rb","100–316rb","316rb–1jt","1–3,2jt",">3,2jt"]},"genre":{"Horor":{"n":126,"median":249383.5,"p1m":[0.18253968253968253,0.12482691576112775,0.25903773162460997],"p100k":[0.29365079365079366,0.2211801111129269,0.3783319096878027]},"Drama":{"n":88,"median":75481.0,"p1m":[0.14772727272727273,0.08841167389054122,0.23651297899007062],"p100k":[0.5454545454545454,0.44169880685506685,0.6454076895474348]},"Komedi":{"n":32,"median":103132.5,"p1m":[0.09375,0.032400962626319516,0.24218499335778831],"p100k":[0.5,0.33630614316859386,0.6636938568314061]},"Laga":{"n":10,"median":196834.0,"p1m":[0.3,0.10778928748621183,0.6032267800204347],"p100k":[0.4,0.16817758120350967,0.6873304525498135]}},"ip":{"Orisinal":{"n":176,"median":90127.0,"p1m":[0.08522727272727272,0.052327443232824546,0.13584703920060573]},"Sekuel/franchise":{"n":21,"median":343813,"p1m":[0.2857142857142857,0.13813675745628204,0.49956773822837586]},"Novel/komik":{"n":21,"median":291940,"p1m":[0.19047619047619047,0.07667440615177301,0.40000986539273287]},"Viral/kisah nyata":{"n":20,"median":1462457.0,"p1m":[0.55,0.3420820083075997,0.7418049791429071]},"Remake":{"n":15,"median":320710,"p1m":[0.26666666666666666,0.1089727610318281,0.5195088965768675]}},"ph":[{"ph":"Pichouse Films","n":6,"median":752254.0,"raw":0.8333333333333334,"eb":0.6083969465648855,"ci":[0.43649056343635395,0.9699474141282697]},{"ph":"MD Pictures","n":17,"median":858106,"raw":0.6470588235294118,"eb":0.5754271174118502,"ci":[0.4129996672121182,0.826905138560951]},{"ph":"Legacy Pictures","n":15,"median":887283,"raw":0.6,"eb":0.5307352350341502,"ci":[0.357464427565077,0.8017577191740534]},{"ph":"Rapi Films","n":11,"median":711122,"raw":0.5454545454545454,"eb":0.472264631043257,"ci":[0.28008775568998817,0.7872904245601196]},{"ph":"Dapur Film","n":8,"median":559362.5,"raw":0.5,"eb":0.4236641221374046,"ci":[0.21521252682444186,0.7847874731755582]},{"ph":"Starvision","n":21,"median":316610,"raw":0.42857142857142855,"eb":0.40335877862595415,"ci":[0.24469699486521043,0.6345378370296754]},{"ph":"Visinema Pictures","n":9,"median":417204,"raw":0.4444444444444444,"eb":0.39107457428068115,"ci":[0.188775429471914,0.7333526542559703]},{"ph":"MVP Pictures","n":12,"median":316576.5,"raw":0.4166666666666667,"eb":0.38024809160305345,"ci":[0.19325746190524656,0.6804926643446272]},{"ph":"Umbara Brothers Film","n":6,"median":399148.0,"raw":0.3333333333333333,"eb":0.30839694656488553,"ci":[0.09676933255921683,0.7000116786584712]},{"ph":"Falcon Pictures","n":15,"median":340218,"raw":0.26666666666666666,"eb":0.2675773402973082,"ci":[0.1089727610318281,0.5195088965768675]}],"ph_prior":0.27099236641221375,"seq":{"n":26,"median":0.6049504754117762,"same":0.7725780083292304,"diff":0.37800700836238266,"up":[0.23076923076923078,0.11033699683676687,0.42051925751956787],"pts":[["Agak Laen","Agak Laen: Menyala Pantiku!",1.205,1],["KKN di Desa Penari","Badarawuhi di Desa Penari",0.399,0],["Warkop DKI Reborn: Jangkrik Boss! Part 1","Warkop DKI Reborn: Jangkrik Boss! Part 2",0.595,1],["Pengabdi Setan","Pengabdi Setan 2: Communion",1.52,1],["Dilan 1990","Dilan 1991",0.832,1],["Miracle in Cell No. 7","2nd Miracle in Cell No. 7",0.326,1],["Laskar Pelangi","Sang Pemimpi",0.425,0],["Habibie & Ainun","Rudy Habibie",0.439,1],["Ayat-Ayat Cinta","Ayat-Ayat Cinta 2",0.773,1],["Ada Apa dengan Cinta?","Ada Apa dengan Cinta? 2",1.358,1],["Danur: I Can See Ghosts","Danur 2: Maddah",0.94,1],["Suzzanna: Bernapas dalam Kubur","Suzzanna: Malam Jumat Kliwon",0.654,1],["Kang Mak from Pee Mak","Kang Solah from Kang Mak x Nenek Gayung",0.516,1],["Sekawan Limo","Sekawan Limo 2: Gunung Klawih",0.846,1],["My Stupid Boss","My Stupid Boss 2",0.615,1],["Qodrat","Qodrat 2",1.264,1],["Petualangan Sherina","Petualangan Sherina 2",1.509,1],["Waktu Maghrib","Waktu Maghrib 2",0.378,0],["Dua Garis Biru","Dua Hati Biru",0.197,0],["Sayap-Sayap Patah","Sayap-sayap Patah 2: Olivia",0.106,0],["Nanti Kita Cerita tentang Hari Ini","Jalan yang Jauh, Jangan Lupa Pulang",0.384,1],["Si Juki the Movie: Panitia Hari Akhir","Si Juki the Movie: Harta Pulau Monyet",0.53,1],["Para Betina Pengikut Iblis","Para Betina Pengikut Iblis Part 2",0.093,1],["Makmum","Makmum 2",2.139,1],["Eiffel I'm in Love","Eiffel... I'm in Love 2",0.383,1],["Kuasa Gelap","Kuasa Gelap: Perjanjian Darah",0.8,1]]},"markets":{"xmas":{"p":0.4639175257731959,"dec":[0.47674418604651164,0.37445361147407896,0.5810235839454149,86],"xmas":[1,3],"hist":[["2023-12-25","Siksa Neraka",1,104699],["2024-12-25","Sonic the Hedgehog 3",0,162534],["2025-12-25","Avatar: Fire And Ash",0,363250]]},"decnat":{"p":0.82525,"years":{"2023":0.6896551724137931,"2024":0.7586206896551724,"2025":0.7741935483870968,"2026":0.5806451612903226},"mu":0.7007786429365962,"ndays":[29,29,31,31]},"jan1":{"hist":[[2023,"Avatar: The Way of Water",1588650],[2024,"Aquaman and The Lost Kingdom",188128],[2025,"2nd Miracle in Cell No. 7",155845],[2026,"Avatar: Fire And Ash",244843]],"k":2,"n":4,"p":0.5},"hg":{"cmp":[["The Odyssey",379130,1324703],["Colony",434770,1106421],["How To Train Your Dragon",356766,665871],["Resident Evil",380159,595664],["Weapons",388471,506099],["The Last Supper",280247,503673],["Munafik: Melawan Iblis",334898,403685],["Mortal Kombat II",304871,396730]],"k":2,"n":9,"p":0.2727272727272727,"now":300600},"same7":{"p":0.32103610675039246,"n":1274},"distinct":{"hist":[11,9,7,4],"p":0.75}},"recent":[["2026-10-23","Pirunduk",45914,90916,1],["2026-10-24","Pirunduk",51514,142430,1],["2026-10-25","Pirunduk",48711,191141,1],["2026-10-26","Pirunduk",32281,223422,1],["2026-10-27","Pirunduk",115314,338736,1],["2026-10-28","Pirunduk",34040,372776,1],["2026-10-29","Laut Bercerita",180292,180292,1],["2026-10-30","Laut Bercerita",100677,280969,1],["2026-10-31","Laut Bercerita",132737,413706,1],["2026-11-01","Laut Bercerita",120493,534199,1],["2026-11-02","Laut Bercerita",82890,617089,1],["2026-11-03","Laut Bercerita",82952,700041,1],["2026-11-04","Laut Bercerita",68802,768843,1],["2026-11-05","Gak Ada Matinya",65463,65463,1],["2026-11-06","Gak Ada Matinya",78703,144166,1],["2026-11-07","Gak Ada Matinya",108571,252737,1],["2026-11-08","Gak Ada Matinya",109380,362117,1],["2026-11-09","Gak Ada Matinya",50188,412305,1],["2026-11-10","Gak Ada Matinya",56566,468871,1],["2026-11-11","Gak Ada Matinya",43971,512842,1],["2026-11-12","Seporsi Mie Ayam Sebelum Mati",68638,68638,1],["2026-11-13","Seporsi Mie Ayam Sebelum Mati",58034,126672,1],["2026-11-14","Seporsi Mie Ayam Sebelum Mati",70433,197105,1],["2026-11-15","Gak Ada Matinya",64958,712023,1],["2026-11-16","Seporsi Mie Ayam Sebelum Mati",35733,297697,1],["2026-11-17","Seporsi Mie Ayam Sebelum Mati",37483,335180,1],["2026-11-18","The Hunger Games: Sunrise on The Reaping",79743,79743,0],["2026-11-19","Hamka: Awal Mula (Vol 3)",65368,65368,1],["2026-11-20","The Hunger Games: Sunrise on The Reaping",58565,192710,0],["2026-11-21","The Hunger Games: Sunrise on The Reaping",107890,300600,0]]};
+/* ===== helpers ===== */
+const fmt = n => Math.round(n).toLocaleString('id-ID');
+const k = n => n >= 1e6 ? (n/1e6).toLocaleString('id-ID',{maximumFractionDigits:2})+' jt' : n >= 1e3 ? Math.round(n/1e3).toLocaleString('id-ID')+' rb' : fmt(n);
+const pct = (p, d=0) => (p*100).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const dec = (x, d=2) => x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const BL = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const HR = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const INK='#090D14', OR='#FF5900', VOLT='#D2F802', GR='#94A3B8', SOFT='#E2E8F0';
+function wilson(kk,n){const z=1.96;if(!n)return[0,0,1];const p=kk/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[p,Math.max(0,c-h),Math.min(1,c+h)]}
+const svgT = (x,y,t,a='') => `<text x="${x}" y="${y}" ${a} font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#475569">${t}</text>`;
+
+/* ===== status bar ===== */
+const lastD = new Date(S.last+'T00:00:00'), today = new Date('2026-12-14T00:00:00');
+const lag = Math.round((today-lastD)/864e5);
+document.getElementById('status').innerHTML =
+  `<div>Hari tercatat<b>${fmt(S.n_days)}</b></div><div>Periode<b>${S.first.slice(0,4)}–${S.last.slice(0,4)}</b></div>`+
+  `<div>Film nasional<b>${S.n_films}</b></div><div>Porsi nasional 2026<b>${pct(S.nat_year['2026'][0])}</b></div>`+
+  `<div>Pasar terbuka<b>6</b></div><div>Forecaster<b>1.284</b></div>`+
+  `<div class="warn">Data #1 harian terakhir<b>${lastD.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})} · ${lag} hari lalu</b></div>`;
+
+/* ===== markets ===== */
+const M = S.markets;
+const dn = M.xmas.dec;
+const markets = [
+ {id:'xmas', cat:'#1 tanggal', q:'Film nasional jadi #1 box office pada 25 Desember 2026?', pub:.58, model:M.xmas.p,
+  ci:wilson(Math.round(M.xmas.p*(dn[3]+3)),dn[3]+3).slice(1), n:dn[3]+3, close:'24 Des', vol:'184 rb',
+  basis:`Porsi nasional hari Desember <b>${pct(dn[0])}</b> (n=${dn[3]}); Natal ${M.xmas.xmas[0]}/${M.xmas.xmas[1]}.`},
+ {id:'decnat', cat:'Porsi nasional', q:'Film nasional jadi #1 pada ≥ 16 dari 31 hari Januari 2027?', pub:.66, model:M.decnat.p,
+  ci:null, n:'20 rb simulasi', close:'31 Des', vol:'97 rb',
+  basis:`Beta-binomial + panjang rangkaian #1. Porsi Jan: ${Object.entries(M.decnat.years).map(([y,v])=>y+' '+pct(v)).join(' · ')}.`},
+ {id:'jan1', cat:'Ambang harian', q:'Penonton film #1 pada 1 Januari 2027 ≥ 200 ribu?', pub:.44, model:M.jan1.p,
+  ci:wilson(M.jan1.k,M.jan1.n).slice(1), n:M.jan1.n, close:'31 Des', vol:'61 rb', small:true,
+  basis:`1 Jan sebelumnya: ${M.jan1.hist.map(h=>h[0]+' '+k(h[2])).join(' · ')}.`},
+ {id:'hg', cat:'Ambang total', q:'"The Hunger Games: Sunrise on The Reaping" tercatat ≥ 1 juta penonton saat jadi #1?', pub:.35, model:M.hg.p,
+  ci:wilson(M.hg.k,M.hg.n).slice(1), n:M.hg.n, close:'31 Des', vol:'73 rb',
+  basis:`Posisi terakhir <b>${k(M.hg.now)}</b>. Film asing dengan ±300 rb di hari #1 ke-4: ${M.hg.k}/${M.hg.n} tembus 1 jt.`},
+ {id:'same7', cat:'Bertahan', q:'Film #1 pada 20 Desember sama dengan film #1 pada 13 Desember?', pub:.25, model:M.same7.p,
+  ci:wilson(Math.round(M.same7.p*M.same7.n),M.same7.n).slice(1), n:M.same7.n, close:'19 Des', vol:'38 rb',
+  basis:`Semua pasangan hari berjarak 7 hari sejak 2023: <b>${pct(M.same7.p)}</b> sama.`},
+ {id:'distinct', cat:'Jumlah film', q:'≥ 6 film berbeda sempat jadi #1 selama Januari 2027?', pub:.80, model:(M.distinct.hist.filter(x=>x>=6).length+1)/(M.distinct.hist.length+2),
+  ci:wilson(M.distinct.hist.filter(x=>x>=6).length,M.distinct.hist.length).slice(1), n:M.distinct.hist.length, close:'31 Des', vol:'22 rb', small:true,
+  basis:`Januari 2023–2026: ${M.distinct.hist.join(', ')} film berbeda. Tren menurun.`},
+];
+function barRow(lbl, p, cls, ci){
+  const c = ci ? `<span class="ci" style="left:${ci[0]*100}%;width:${(ci[1]-ci[0])*100}%"></span>` : '';
+  return `<div class="bar ${cls}"><span>${lbl}</span><i><u style="width:${p*100}%"></u>${c}</i><b class="num">${Math.round(p*100)}</b></div>`;
+}
+document.getElementById('markets').innerHTML = markets.slice(1).map(m=>{
+  const gap = Math.round((m.pub-m.model)*100);
+  return `<article class="card mk">
+   <div class="top"><span class="chip k">${m.cat}</span>${m.small?'<span class="chip w">n kecil</span>':''}<span class="chip g">Tutup ${m.close}</span></div>
+   <h4>${esc(m.q)}</h4>
+   <div class="bars">${barRow('Publik',m.pub,'')}${barRow('Model',m.model,'m',m.ci)}</div>
+   <div class="basis">${m.basis}</div>
+   <div class="meta"><span>Selisih <b class="${gap>0?'pos':'neg'}">${gap>0?'+':''}${gap} pp</b></span><span>n = ${m.n}</span><span>Vol ${m.vol} T</span></div>
+  </article>`}).join('');
+
+/* featured */
+(function(){
+  const m = markets[0], gap = Math.round((m.pub-m.model)*100);
+  // contoh riwayat harga publik (14 hari)
+  const hist=[.47,.49,.50,.52,.51,.55,.54,.56,.60,.59,.57,.58,.59,.58];
+  const W=520,H=120,px=i=>16+i*(W-32)/(hist.length-1),py=p=>H-14-(p-.3)/(.4)*(H-28);
+  const path=hist.map((p,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(p).toFixed(1)).join(' ');
+  const ml=py(m.model);
+  const ci=m.ci;
+  const chart=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Riwayat harga publik vs model">
+    <rect x="16" y="${py(ci[1])}" width="${W-32}" height="${py(ci[0])-py(ci[1])}" fill="rgba(9,13,20,.07)"/>
+    <line x1="16" x2="${W-16}" y1="${ml}" y2="${ml}" stroke="${INK}" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="${path}" fill="none" stroke="${OR}" stroke-width="3"/>
+    <circle cx="${px(hist.length-1)}" cy="${py(hist.at(-1))}" r="5" fill="${OR}" stroke="${INK}" stroke-width="2"/>
+    ${svgT(W-16,ml-6,'MODEL '+Math.round(m.model*100)+'% (CI 95%)','text-anchor="end"')}
+    ${svgT(16,12,'HARGA PUBLIK · 14 HARI (CONTOH)')}
+  </svg>`;
+  const mi = S.month[11];
+  const yr = S.nat_year;
+  document.getElementById('featured').innerHTML = `
+   <div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip o">Unggulan</span><span class="chip k">${m.cat}</span><span class="chip g">Tutup ${m.close} 23:59 WIB</span><span class="chip g">Hasil: data Cinepoint 25 Des</span></div>
+     <div class="q">${esc(m.q)}</div>
+     <div class="duo"><div class="pub"><div class="lbl">Publik</div><div class="big">${Math.round(m.pub*100)}%</div></div>
+       <div><div class="lbl">Model Trekkr</div><div class="big">${Math.round(m.model*100)}%</div><div class="lbl" style="margin-top:4px">CI 95%: ${Math.round(ci[0]*100)}–${Math.round(ci[1]*100)}%</div></div></div>
+     <div class="edge">Publik <b>${gap>0?'+':''}${gap} pp</b> lebih optimis dari model, tetapi masih di dalam interval kepercayaan model. Bukti belum cukup kuat untuk menyebut publik keliru.</div>
+     ${chart}
+     <div class="trade"><button class="btn y">Beli YA <small>${Math.round(m.pub*100)} T / saham</small></button><button class="btn n">Beli TIDAK <small>${100-Math.round(m.pub*100)} T / saham</small></button></div>
+     <div class="fine">1 saham dibayar 100 Tiket jika benar. Batas 300 Tiket per pasar. Volume ${m.vol} Tiket · 412 peserta (contoh).</div>
+   </div>
+   <div class="ev">
+     <h3>Bukti dari data</h3>
+     <div class="evrow"><span>Porsi hari #1 film nasional di Desember (2023–2025)</span><b class="num">${pct(dn[0],1)}</b><small>n = ${dn[3]} hari · Wilson CI 95%: ${pct(dn[1])}–${pct(dn[2])}</small></div>
+     <div class="evrow"><span>25 Desember yang dimenangkan film nasional</span><b class="num">${M.xmas.xmas[0]} / ${M.xmas.xmas[1]}</b><small>${M.xmas.hist.map(h=>h[0].slice(0,4)+': '+h[1]+(h[2]?' (ID)':' (asing)')).join(' · ')}</small></div>
+     <div class="evrow"><span>Porsi nasional sepanjang 2026</span><b class="num">${pct(yr['2026'][0],1)}</b><small>vs 2025 ${pct(yr['2025'][0],1)} · 2024 ${pct(yr['2024'][0],1)} · tren naik sejak 2023 (${pct(yr['2023'][0],1)})</small></div>
+     <div class="evrow"><span>Indeks musiman Desember</span><b class="num">${dec(mi.i)}×</b><small>CI 95% ${dec(mi.lo)}–${dec(mi.hi)}×. Desember ramai, dan rilis besar Hollywood biasanya masuk di sini.</small></div>
+     <div class="evrow"><span>Peluang film #1 hari ini masih #1 tujuh hari lagi</span><b class="num">${pct(M.same7.p)}</b><small>Siapa pun #1 pada 18 Des belum tentu bertahan sampai Natal.</small></div>
+     <div class="formula">p̂ = (k<sub>Des</sub> + 3·k<sub>Natal</sub> + 1) / (n<sub>Des</sub> + 3·n<sub>Natal</sub> + 2)<br>= (${Math.round(dn[0]*dn[3])} + 3·${M.xmas.xmas[0]} + 1) / (${dn[3]} + 3·${M.xmas.xmas[1]} + 2) = <b>${pct(m.model,1)}</b><br><span style="color:#64748B">Laplace smoothing; hari Natal diberi bobot 3×.</span></div>
+   </div>`;
+})();
+
+/* ===== lab charts ===== */
+function lineChart({series, xs, W=560, H=220, ymax=1, ylab=p=>pct(p), xlab=x=>x}){
+  const L=40,R=12,T=14,B=26, X=i=>L+i*(W-L-R)/(xs.length-1), Y=v=>T+(1-v/ymax)*(H-T-B);
+  let g='';
+  for(let t=0;t<=4;t++){const v=ymax*t/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${SOFT}"/>${svgT(L-6,Y(v)+3,ylab(v),'text-anchor="end"')}`}
+  xs.forEach((x,i)=>{ if(i%Math.ceil(xs.length/14)===0) g+=svgT(X(i),H-8,xlab(x),'text-anchor="middle"')});
+  series.forEach(s=>{g+=`<path d="${s.v.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
+    s.v.forEach((v,i)=>g+=`<rect x="${X(i)-3}" y="${Y(v)-3}" width="6" height="6" fill="${s.c}" stroke="${INK}" stroke-width="1"/>`)});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function ciBars({rows, W=560, H=230, ref=1, ymax, lab}){
+  const L=40,R=10,T=12,B=26, bw=(W-L-R)/rows.length, Y=v=>T+(1-v/ymax)*(H-T-B);
+  let g='';
+  for(let t=0;t<=4;t++){const v=ymax*t/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${SOFT}"/>${svgT(L-6,Y(v)+3,dec(v,1)+'×','text-anchor="end"')}`}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  rows.forEach((r,i)=>{const x=L+i*bw+bw*.2,w=bw*.6,hi=r.i>=ref;
+    g+=`<rect x="${x}" y="${Math.min(Y(r.i),Y(ref))}" width="${w}" height="${Math.abs(Y(r.i)-Y(ref))}" fill="${hi?OR:'#CBD5E1'}" stroke="${INK}" stroke-width="1.5"/>`;
+    const cx=x+w/2;g+=`<line x1="${cx}" x2="${cx}" y1="${Y(r.hi)}" y2="${Y(r.lo)}" stroke="${INK}" stroke-width="2"/><line x1="${cx-5}" x2="${cx+5}" y1="${Y(r.hi)}" y2="${Y(r.hi)}" stroke="${INK}" stroke-width="2"/><line x1="${cx-5}" x2="${cx+5}" y1="${Y(r.lo)}" y2="${Y(r.lo)}" stroke="${INK}" stroke-width="2"/>`;
+    g+=svgT(cx,H-8,lab(r),'text-anchor="middle"')});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function forest({rows, W=560, rowH=30, xmax=1, ref}){
+  const L=170,R=70,T=18,H=T+rows.length*rowH+20, X=v=>L+v/xmax*(W-L-R);
+  let g='';
+  for(let t=0;t<=4;t++){const v=xmax*t/4;g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T-6}" y2="${H-16}" stroke="${SOFT}"/>${svgT(X(v),H-4,pct(v),'text-anchor="middle"')}`}
+  if(ref!=null) g+=`<line x1="${X(ref)}" x2="${X(ref)}" y1="${T-6}" y2="${H-16}" stroke="${INK}" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  rows.forEach((r,i)=>{const y=T+i*rowH+rowH/2;
+    g+=`<text x="${L-10}" y="${y+4}" text-anchor="end" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="700" fill="${INK}">${esc(r.label)}</text>`;
+    g+=`<text x="${L-10}" y="${y+15}" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#64748B">n=${r.n}${r.note?' · '+r.note:''}</text>`;
+    g+=`<line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y}" y2="${y}" stroke="${INK}" stroke-width="2"/>`;
+    if(r.raw!=null) g+=`<circle cx="${X(r.raw)}" cy="${y}" r="4" fill="#fff" stroke="${GR}" stroke-width="2"/>`;
+    g+=`<rect x="${X(r.p)-6}" y="${y-6}" width="12" height="12" fill="${r.c||OR}" stroke="${INK}" stroke-width="2"/>`;
+    g+=svgT(W-R+8,y+4,pct(r.p))});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const use = arr => `<div class="use"><span class="lbl">Dipakai di pasar:</span>${arr.map(a=>`<span class="chip v">${a}</span>`).join('')}</div>`;
+const cards = [];
+
+// 1. Survival
+cards.push(`<article class="card an">
+ <div class="lbl">Analisis 01 · Survival</div><h3>Berapa lama film bertahan di #1?</h3>
+ <p class="sub">Kurva survival S(k) = peluang sebuah rangkaian #1 berlangsung ≥ k hari berturut-turut. n = ${S.surv.n} rangkaian.</p>
+ <div class="legend"><span><i style="background:${OR}"></i>Nasional</span><span><i style="background:${INK}"></i>Asing</span><span><i style="background:#fff;border-style:dashed"></i>Semua</span></div>
+ ${lineChart({series:[{v:S.surv.nat,c:OR},{v:S.surv.for,c:INK},{v:S.surv.all,c:GR,dash:1,w:2}],xs:S.surv.k,xlab:x=>x+'h'})}
+ <div class="take">Median rangkaian hanya 1 hari; ${pct(S.surv.all[2])} bertahan ≥ 3 hari dan ${pct(S.surv.all[6])} ≥ 7 hari. Posisi #1 jauh lebih rapuh dari kesan umum.</div>
+ ${use(['Bertahan 7 hari','Jumlah film Januari'])}</article>`);
+
+// 2. Calibration
+(function(){
+  const c=S.calib, W=560,H=260,L=44,R=12,T=12,B=30, X=v=>L+v*(W-L-R), Y=v=>T+(1-v)*(H-T-B);
+  let g='';
+  for(let t=0;t<=4;t++){const v=t/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${SOFT}"/><line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="${SOFT}"/>${svgT(L-6,Y(v)+3,pct(v),'text-anchor="end"')}${svgT(X(v),H-12,pct(v),'text-anchor="middle"')}`}
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="${INK}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  g+=svgT(X(.98),Y(.98)+14,'KALIBRASI SEMPURNA','text-anchor="end"');
+  c.rel.forEach(r=>{const x=X(r.pred),y=X(0);g+=`<line x1="${x}" x2="${x}" y1="${Y(r.ci[0])}" y2="${Y(r.ci[1])}" stroke="${INK}" stroke-width="2"/>`;
+    const s=4+Math.sqrt(r.n)/1.6;g+=`<rect x="${x-s/2}" y="${Y(r.obs)-s/2}" width="${s}" height="${s}" fill="${OR}" stroke="${INK}" stroke-width="2"/>`;
+    g+=svgT(x+s/2+3,Y(r.obs)+3,'h'+r.j+(r.j===8?'+':''))});
+  g+=svgT(L,H-0,'PREDIKSI MODEL →')+`<text x="12" y="${T+80}" transform="rotate(-90 12 ${T+80})" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#475569">TERJADI →</text>`;
+  cards.push(`<article class="card an">
+   <div class="lbl">Analisis 02 · Kalibrasi model</div><h3>Seberapa jujur angka Model Trekkr?</h3>
+   <p class="sub">Uji out-of-sample: model "bertahan besok?" dilatih pada 2023–2024 (n=${fmt(c.n_train)}), diuji pada 2025–2026 (n=${fmt(c.n_test)}). Titik = kelompok menurut hari ke-h rangkaian #1; ukuran ∝ n; garis = CI 95%.</p>
+   <svg viewBox="0 0 ${W} ${H}">${g}</svg>
+   <div class="take">Brier <b class="num">${dec(c.brier,3)}</b> vs base rate <b class="num">${dec(c.brier_clim,3)}</b> → skill score <b class="num">+${pct(c.bss)}</b>. Tapi model terlalu pesimis di hari 1–3 (titik di atas diagonal): data 2023 banyak bolong, jadi model dikalibrasi ulang setiap kali data bertambah.</div>
+   ${use(['Semua pasar'])}</article>`);
+})();
+
+// 3. Seasonality
+cards.push(`<article class="card an">
+ <div class="lbl">Analisis 03 · Musim</div><h3>Indeks penonton per bulan</h3>
+ <p class="sub">Rata-rata geometrik admisi harian film #1 per bulan ÷ rata-rata tahunannya. 1,0× = normal. Garis = CI 95%.</p>
+ ${ciBars({rows:S.month,ymax:2.2,lab:r=>BL[r.m-1]})}
+ <div class="take">April (Lebaran) <b class="num">${dec(S.month[3].i)}×</b> dan Desember <b class="num">${dec(S.month[11].i)}×</b> paling ramai. Maret (Ramadan) <b class="num">${dec(S.month[2].i)}×</b> paling sepi. Pola Lebaran ikut bergeser setiap tahun.</div>
+ ${use(['1 Januari ≥ 200 rb','Natal'])}</article>`);
+
+// 4. Weekday
+cards.push(`<article class="card an">
+ <div class="lbl">Analisis 04 · Hari</div><h3>Indeks penonton per hari</h3>
+ <p class="sub">Sama seperti indeks bulan, dihitung per hari dalam seminggu. Natal 2026 jatuh pada hari Jumat.</p>
+ ${ciBars({rows:S.weekday,ymax:2,lab:r=>HR[r.w]})}
+ <div class="take">Sabtu <b class="num">${dec(S.weekday[5].i)}×</b> dan Minggu <b class="num">${dec(S.weekday[6].i)}×</b> vs Selasa <b class="num">${dec(S.weekday[1].i)}×</b>. Ambang penonton harian harus selalu dibaca bersama hari-nya.</div>
+ ${use(['1 Januari ≥ 200 rb'])}</article>`);
+
+// 5. Distribution
+(function(){
+  const b=S.dist.bins, W=560,H=210,L=40,R=10,T=14,B=28, mx=Math.max(...b), bw=(W-L-R)/b.length, Y=v=>T+(1-v/mx)*(H-T-B);
+  let g='';
+  b.forEach((v,i)=>{const x=L+i*bw+3;g+=`<rect x="${x}" y="${Y(v)}" width="${bw-6}" height="${H-B-Y(v)}" fill="${i>=5?OR:i>=4?VOLT:'#CBD5E1'}" stroke="${INK}" stroke-width="1.5"/>${svgT(x+(bw-6)/2,Y(v)-4,v,'text-anchor="middle"')}${svgT(x+(bw-6)/2,H-10,S.dist.edges[i],'text-anchor="middle"')}`});
+  cards.push(`<article class="card an">
+   <div class="lbl">Analisis 05 · Distribusi</div><h3>Ekor panjang penonton film nasional</h3>
+   <p class="sub">${S.dist.n} film nasional 2023–2025, skala logaritmik. Median <b class="num">${k(S.dist.median)}</b>, IQR <b class="num">${k(S.dist.q1)}–${k(S.dist.q3)}</b>.</p>
+   <svg viewBox="0 0 ${W} ${H}">${g}</svg>
+   <div class="take">Rata-rata menyesatkan: segelintir film &gt; 3 juta menarik rata-rata jauh di atas median. Karena itu semua pasar ambang memakai peluang, bukan rata-rata.</div>
+   ${use(['Ambang total'])}</article>`);
+})();
+
+// 6. Forest genre + IP
+(function(){
+  const rows=[...Object.entries(S.ip).map(([t,v])=>({label:t,n:v.n,p:v.p1m[0],lo:v.p1m[1],hi:v.p1m[2],note:'med '+k(v.median)})),
+    ...Object.entries(S.genre).map(([t,v])=>({label:'Genre: '+t,n:v.n,p:v.p1m[0],lo:v.p1m[1],hi:v.p1m[2],c:VOLT,note:'med '+k(v.median)}))];
+  const all = Object.values(S.genre).reduce((a,v)=>a+v.n,0);
+  cards.push(`<article class="card an">
+   <div class="lbl">Analisis 06 · Asal cerita &amp; genre</div><h3>Peluang tembus 1 juta penonton</h3>
+   <p class="sub">Forest plot: kotak = proporsi, garis = Wilson CI 95%. Garis putus = semua film nasional.</p>
+   ${forest({rows,xmax:.8,ref:(S.dist.bins[5]+S.dist.bins[6])/S.dist.n})}
+   <div class="take">Cerita viral/kisah nyata: <b class="num">${pct(S.ip['Viral/kisah nyata'].p1m[0])}</b> tembus 1 juta, vs orisinal <b class="num">${pct(S.ip['Orisinal'].p1m[0])}</b>. Ini efek terkuat di data, dan CI-nya tidak tumpang tindih.</div>
+   ${use(['Ambang total','Pasar film baru (segera)'])}</article>`);
+})();
+
+// 7. PH shrinkage
+(function(){
+  const rows=S.ph.map(r=>({label:r.ph,n:r.n,p:r.eb,raw:r.raw,lo:r.ci[0],hi:r.ci[1],note:'med '+k(r.median)}));
+  cards.push(`<article class="card an">
+   <div class="lbl">Analisis 07 · Rekam jejak PH</div><h3>Peluang film tembus 500 ribu, per rumah produksi</h3>
+   <p class="sub">Kotak oranye = estimasi empirical-Bayes (ditarik ke rata-rata industri ${pct(S.ph_prior)} agar PH dengan sedikit film tidak berlebihan). Lingkaran = angka mentah. Minimal 6 film.</p>
+   ${forest({rows,xmax:1,ref:S.ph_prior})}
+   <div class="take">PH dengan 6 film dan 5 sukses (83% mentah) diturunkan ke ~61%. Rekam jejak itu informatif, tetapi tidak sekuat kesan dari angka mentah.</div>
+   ${use(['Pasar film baru (segera)'])}</article>`);
+})();
+
+// 8. Sequels
+(function(){
+  const pts=S.seq.pts, W=560,H=230,L=44,R=12,T=12,B=26, lx=v=>Math.log10(v), xmin=-1,xmax=.6;
+  const X=i=>L+i*(W-L-R)/(pts.length-1);
+  const sorted=[...pts].sort((a,b)=>a[2]-b[2]);
+  const Y=v=>T+(1-(lx(v)-xmin)/(xmax-xmin))*(H-T-B);
+  let g='';
+  [0.1,0.25,0.5,1,2,4].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===1?INK:SOFT}" ${v===1?'stroke-dasharray="4 3" stroke-width="1.5"':''}/>${svgT(L-6,Y(v)+3,dec(v,v<1?2:0)+'×','text-anchor="end"')}`});
+  sorted.forEach((p,i)=>{g+=`<rect x="${X(i)-5}" y="${Y(p[2])-5}" width="10" height="10" fill="${p[3]?OR:'#fff'}" stroke="${INK}" stroke-width="1.8"><title>${esc(p[1])}: ${dec(p[2])}× dari ${esc(p[0])}</title></rect>`});
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(S.seq.median)}" y2="${Y(S.seq.median)}" stroke="${OR}" stroke-width="2.5"/>`+svgT(W-R,Y(S.seq.median)-5,'MEDIAN '+dec(S.seq.median)+'×','text-anchor="end"');
+  cards.push(`<article class="card an">
+   <div class="lbl">Analisis 08 · Sekuel</div><h3>Sekuel vs film pertamanya</h3>
+   <p class="sub">Rasio penonton sekuel ÷ film pertama, skala log, diurutkan. Oranye = pemain/sutradara inti sama. n = ${S.seq.n}.</p>
+   <svg viewBox="0 0 ${W} ${H}">${g}</svg>
+   <div class="take">Median sekuel hanya meraih <b class="num">${dec(S.seq.median)}×</b> penonton film pertama. Hanya <b class="num">${pct(S.seq.up[0])}</b> (CI ${pct(S.seq.up[1])}–${pct(S.seq.up[2])}) yang melampaui. Publik cenderung melebih-lebihkan sekuel.</div>
+   ${use(['Pasar sekuel (segera)'])}</article>`);
+})();
+document.getElementById('labgrid').innerHTML = cards.join('');
+
+/* ===== leaderboard (contoh) ===== */
+const lb=[['@layarlebar','Oracle',0.152,'+31%',48,'+2.840','Pengalah Model'],['@horor.ninja','Kurator',0.171,'+22%',37,'+1.920','Spesialis Horor'],['@sinefil_bdg','Kurator',0.176,'+19%',52,'+1.610','Kontrarian'],['@rizkyfilm','Kritikus',0.189,'+14%',29,'+980','Sniper'],['Kamu','Kritikus',0.198,'+9%',14,'+240','Tiket Pertama'],['@mamanjuara','Cinephile',0.214,'+3%',21,'+120','Beruntun 5']];
+document.getElementById('lbt').innerHTML='<tr><th>#</th><th>Forecaster</th><th>Tingkat</th><th class="r">Brier ↓</th><th class="r">Skill vs publik</th><th class="r">Pasar</th><th class="r">Tiket</th></tr>'+
+ lb.map((r,i)=>`<tr${r[0]==='Kamu'?' style="background:#F7FEE0"':''}><td class="num">${i+1}</td><td><b>${r[0]}</b><br><span class="chip g" style="margin-top:3px">${r[6]}</span></td><td>${r[1]}</td><td class="r num">${dec(r[2],3)}</td><td class="r num pos">${r[3]}</td><td class="r num">${r[4]}</td><td class="r num">${r[5]}</td></tr>`).join('');
+document.getElementById('tiers').innerHTML=`<div class="lbl">Tingkat movie expert</div>
+ ${[['Oracle','Brier ≤ 0,16 · 40+ pasar',INK],['Kurator','≤ 0,18 · 25+ pasar',OR],['Kritikus','≤ 0,20 · 10+ pasar',VOLT],['Cinephile','≤ 0,23 · 5+ pasar','#CBD5E1'],['Penonton','pemula','#fff']].map(t=>`<div class="tier"><span class="sq" style="background:${t[2]}"></span><b>${t[0]}</b><span class="lbl">${t[1]}</span></div>`).join('')}
+ <div class="lbl" style="margin-top:16px">Badge</div>
+ <div class="badges">${['Tiket Pertama','Kritikus','Sniper','Kontrarian','Pengalah Model','Spesialis Horor','Raja Lebaran','Beruntun 5','Top 10 Musim'].map((b,i)=>`<span class="chip ${i<1?'v':'g'}">${b}</span>`).join('')}</div>
+ <p class="fine">Brier = rata-rata (peluang − hasil)². 0 = sempurna, 0,25 = menebak 50% terus. Tiket tidak bisa dibeli, ditransfer, atau ditukar.</p>`;
+
+/* ===== method ===== */
+document.getElementById('method').innerHTML=`
+ <div><h4>Sumber data</h4><ul><li>Film #1 harian: Cinepoint Top Box Office, ${fmt(S.n_days)} hari (${S.first} s.d. ${S.last}).</li><li>Film nasional 2023–2025: Wikipedia (${S.n_films} film; PH, sutradara, asal cerita dilabel manual).</li><li>Sekuel: Wikipedia, Cinepoint, berita (n=${S.seq.n}).</li><li>Libur: SKB 3 Menteri.</li></ul></div>
+ <div><h4>Metode statistik</h4><ul><li>Proporsi: Wilson score interval 95%.</li><li>Peluang pasar: Laplace smoothing (k+1)/(n+2); beta-binomial + simulasi 20.000× untuk pasar jumlah-hari.</li><li>Rekam jejak PH: empirical-Bayes shrinkage, prior Beta dari seluruh industri.</li><li>Indeks musim: rata-rata log admisi ÷ rata-rata tahunan, CI dari galat baku.</li><li>Evaluasi: Brier score, skill score vs base rate, diagram reliabilitas out-of-sample.</li></ul></div>
+ <div><h4>Batasan</h4><ul><li>Data hanya mencatat film <b>#1</b> per hari, jadi total penonton adalah batas bawah.</li><li>2023 punya 53 hari bolong; beberapa kurva memakai rangkaian yang terpotong.</li><li>Data tertinggal ${lag} hari. Pasar ditentukan setelah update Senin; jika data tidak muncul dalam 21 hari, pasar dibatalkan dan Tiket dikembalikan.</li><li>n kecil (≤ 5) ditandai; anggap angka model sebagai titik awal, bukan kebenaran.</li></ul></div>`;
+</script>
+</body>
+</html>
