@@ -110,6 +110,7 @@ table.lb .r{text-align:right}
 </style>
 </head>
 <body>
+<div id="c-nav" data-back="/cinema"></div>
 <div class="mockbar">Mockup · Judul film &amp; PH fiktif · Budget, pra-jual &amp; syarat = estimasi admin · Sebaran penonton = data nyata 2023–2025</div>
 <header class="hd"><div class="wrap">
   <div class="logo">Cinema<b>//</b>Trekkr</div>
@@ -328,5 +329,6 @@ function renderLB(){
 $('#films').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const f=FILMS[+b.dataset.i];f.alloc=Math.max(0,Math.min(f.budget*.5,+(f.alloc+ +b.dataset.d).toFixed(1)));renderFilms();renderSide()});
 renderRules();renderFilms();renderSide();renderLab();renderLB();
 </script>
+<script src="/cinema/cnav.js" defer></script>
 </body>
 </html>

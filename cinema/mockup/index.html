@@ -137,6 +137,7 @@ td.r,th.r{text-align:right}
 </style>
 </head>
 <body>
+<div id="c-nav" data-back="/cinema"></div>
 <div class="mockbar">Mockup · Model &amp; analisis = data Cinepoint nyata · Harga publik, peserta, saldo &amp; peringkat = contoh</div>
 <header class="hd"><div class="wrap">
   <div class="logo">Cinema<b>//</b>Trekkr<small>Box Office ID</small></div>
@@ -434,5 +435,6 @@ document.getElementById('method').innerHTML=`
  <div><h4>Metode statistik</h4><ul><li>Proporsi: Wilson score interval 95%.</li><li>Peluang pasar: Laplace smoothing (k+1)/(n+2); beta-binomial + simulasi 20.000× untuk pasar jumlah-hari.</li><li>Rekam jejak PH: empirical-Bayes shrinkage, prior Beta dari seluruh industri.</li><li>Indeks musim: rata-rata log admisi ÷ rata-rata tahunan, CI dari galat baku.</li><li>Evaluasi: Brier score, skill score vs base rate, diagram reliabilitas out-of-sample.</li></ul></div>
  <div><h4>Batasan</h4><ul><li>Data hanya mencatat film <b>#1</b> per hari, jadi total penonton adalah batas bawah.</li><li>2023 punya 53 hari bolong; beberapa kurva memakai rangkaian yang terpotong.</li><li>Data tertinggal ${lag} hari. Pasar ditentukan setelah update Senin; jika data tidak muncul dalam 21 hari, pasar dibatalkan dan Tiket dikembalikan.</li><li>n kecil (≤ 5) ditandai; anggap angka model sebagai titik awal, bukan kebenaran.</li></ul></div>`;
 </script>
+<script src="/cinema/cnav.js" defer></script>
 </body>
 </html>
