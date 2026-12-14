@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 h1{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(28px,4.4vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:22ch}
 h2{font-variation-settings:"wdth" 112;font-weight:800;font-size:26px;line-height:1.1;margin:0 0 6px}
 .lede{color:var(--grey);max-width:70ch;margin:0}
-nav.scroll{display:flex;gap:6px 20px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;max-width:1340px;margin:0 auto}
+nav.scroll{display:flex;align-items:center;gap:6px 20px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;max-width:1340px;margin:0 auto}
 nav a{flex:none;color:var(--ink);text-decoration:none;white-space:nowrap;padding:8px 0}nav a:hover{color:var(--red)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
 html{scroll-padding-top:72px}
@@ -78,17 +78,143 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
 @media(max-width:600px){.rows.hol .r{grid-template-columns:minmax(0,9.5rem) minmax(0,1fr) 4rem}.pform{grid-template-columns:minmax(0,1fr)}.rows.fac .r{grid-template-columns:minmax(0,9rem) minmax(0,1fr) 4rem}}
 @media(max-width:900px){.top,.calc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpi{grid-template-columns:minmax(0,7rem) minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}.rows .r{grid-template-columns:4.5rem minmax(0,1fr) 4rem}}
+/* ── Intro / peta fitur ── */
+.intro{padding-top:clamp(28px,5vw,64px)}
+.kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--red);margin:0 0 10px}
+.intro h1{max-width:20ch;font-size:clamp(32px,5.4vw,64px)}
+.intro .lede{font-size:clamp(16px,1.6vw,19px);color:var(--ink);opacity:.82}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);font-weight:700;text-decoration:none;color:var(--ink);background:var(--bg)}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn:hover{border-color:var(--red);color:var(--red)}.btn.pri:hover{background:var(--red);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0;margin-top:28px;border-top:1px solid var(--line)}
+.stats div{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.stats b{display:block;font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--grey)}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:16px}
+.who>div{border:1px solid var(--line);padding:16px}
+.who h3{margin:0 0 4px;font-size:18px}.who p{margin:0 0 10px;font-size:14px;color:var(--grey)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{font-size:14px;padding:6px 10px;border:1px solid var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.chips a:hover{border-color:var(--red);color:var(--red)}
+.steps{display:grid;gap:26px;margin-top:18px}
+.stepH{display:flex;gap:12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.stepH b{font-variation-settings:"wdth" 112;font-weight:800;font-size:34px;line-height:1;color:var(--red)}
+.stepH h3{margin:0;font-size:20px}.stepH span{color:var(--grey);font-size:14px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 24px}
+.feat{display:block;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.feat:hover h4{color:var(--red)}
+.feat h4{margin:0 0 4px;font-size:17px}.feat h4 small{font-weight:400;color:var(--grey);font-size:12px;margin-left:6px}
+.feat q{display:block;font-style:italic;font-size:15px;margin-bottom:4px;quotes:"“" "”"}
+.feat p{margin:0;font-size:14px;color:var(--grey)}
+.feat .go{display:inline-block;margin-top:6px;font-size:13px;font-weight:700}
+.soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.soon a{display:block;padding:16px;background:var(--soft);border-left:4px solid var(--ink);text-decoration:none;color:var(--ink)}
+.soon a:hover{border-color:var(--red)}
+.soon b{display:block;font-size:17px}.soon span{font-size:14px;color:var(--grey)}
+.badge{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:2px 6px;border:1px solid currentColor;margin-left:6px;vertical-align:middle;color:var(--red)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px;margin:10px 0 0}
+.gloss dt{font-weight:700;margin-top:10px}.gloss dd{margin:2px 0 0;font-size:14px;color:var(--grey)}
+details.box{margin-top:18px;border-top:1px solid var(--line)}
+details.box>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.step{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);margin:0 0 6px}
+.nextS{margin-top:22px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--grey)}
+.nextS a{font-weight:700}
+nav.scroll .g{flex:none;color:var(--grey);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:9px 0 8px;margin-left:8px}
+nav.scroll .g:first-of-type{margin-left:0}
 @media(prefers-reduced-motion:no-preference){.rows .bar{transition:width .3s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <a class="home" href="/">← trekkr.online</a>
-<nav class="scroll" aria-label="Bagian"><a href="#pasar">Pasar</a><a href="#musim">Musim &amp; hari</a><a href="#terlaris">Terlaris</a><a href="#ph">PH &amp; sutradara</a><a href="#ip">Jenis IP</a><a href="#prediksi">Prediksi film</a><a href="#impas">Hitung impas</a><a href="#data">Data</a></nav>
+<nav class="scroll" aria-label="Bagian"><a href="#mulai"><strong>Mulai</strong></a><span class="g">1 · Pahami pasar</span><a href="#pasar">Pasar</a><a href="#musim">Musim &amp; hari</a><a href="#terlaris">Terlaris</a><span class="g">2 · Nilai faktor</span><a href="#ph">PH &amp; sutradara</a><a href="#ip">Jenis IP</a><span class="g">3 · Uji keputusan</span><a href="#prediksi">Prediksi film</a><a href="#impas">Hitung impas</a><a href="/cinema/simulasi/">Simulasi portofolio ↗</a><span class="g">·</span><a href="#data">Data</a></nav>
+
+<section class="band intro" id="mulai">
+  <p class="kick">Cinema Trekkr · Data box office Indonesia</p>
+  <h1>Baca pasar film Indonesia sebelum menebak hasilnya.</h1>
+  <p class="lede">Satu tempat untuk memahami film apa yang ditonton, kapan bioskop ramai, dan siapa yang konsisten menghasilkan hit, lalu mengujinya pada proyek film sungguhan. Semua angka dihitung langsung dari data harian Cinepoint dan daftar film nasional, bukan opini.</p>
+  <div class="cta">
+    <a class="btn pri" href="#pasar">Mulai dari ringkasan pasar ↓</a>
+    <a class="btn" href="#prediksi">Coba prediksi sebuah film</a>
+    <a class="btn" href="/cinema/simulasi/">Simulasi portofolio</a>
+  </div>
+  <div class="stats" id="introStats" aria-live="polite">
+    <div><b>–</b><span>hari data film #1</span></div>
+    <div><b>–</b><span>film nasional dengan PH &amp; sutradara</span></div>
+    <div><b>–</b><span>data sampai</span></div>
+    <div><b>8</b><span>alat analisis</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Mulai dari mana?</h2>
+    <p class="lede">Pilih yang paling dekat dengan kebutuhanmu. Setiap jalur menunjuk bagian halaman yang paling relevan.</p>
+    <div class="who">
+      <div><h3>Penggemar film</h3><p>Ingin tahu film apa yang laris, kapan bioskop paling ramai, dan bagaimana film nasional bersaing dengan film asing.</p>
+        <div class="chips"><a href="#pasar">Pasar</a><a href="#musim">Musim &amp; hari</a><a href="#terlaris">Terlaris</a></div></div>
+      <div><h3>Pembuat film / rumah produksi</h3><p>Menilai ide proyek: genre, asal cerita, rekam jejak PH dan sutradara, serta waktu rilis terbaik.</p>
+        <div class="chips"><a href="#ph">PH &amp; sutradara</a><a href="#ip">Jenis IP</a><a href="#prediksi">Prediksi film</a></div></div>
+      <div><h3>Investor</h3><p>Mengukur peluang balik modal satu film, lalu menyebar risiko ke beberapa film sekaligus.</p>
+        <div class="chips"><a href="#prediksi">Prediksi film</a><a href="#impas">Hitung impas</a><a href="/cinema/simulasi/">Simulasi portofolio ↗</a></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="rule">
+    <h2>Peta fitur</h2>
+    <p class="lede">Halaman ini disusun sebagai alur tiga langkah: pahami pasarnya, kenali faktor yang membuat film laris, lalu uji keputusanmu dengan angka.</p>
+    <div class="steps">
+      <div>
+        <div class="stepH"><b>1</b><div><h3>Pahami pasar</h3><span>Gambaran besar: berapa, kapan, dan siapa yang ditonton.</span></div></div>
+        <div class="feats">
+          <a class="feat" href="#pasar"><h4>Pasar</h4><q>Bioskop tahun ini lebih ramai atau lebih sepi?</q><p>Tren admisi film #1 per bulan, porsi film nasional vs asing, dan perbandingan dengan tahun lalu.</p><span class="go">Buka →</span></a>
+          <a class="feat" href="#musim"><h4>Musim &amp; hari</h4><q>Kapan waktu rilis yang paling menguntungkan?</q><p>Indeks keramaian per bulan dan per hari, efek Lebaran, libur sekolah, dan tanggal merah.</p><span class="go">Buka →</span></a>
+          <a class="feat" href="#terlaris"><h4>Terlaris</h4><q>Film apa saja yang pernah memuncaki box office?</q><p>Daftar film #1 per tahun, bisa disaring nasional atau asing.</p><span class="go">Buka →</span></a>
+        </div>
+      </div>
+      <div>
+        <div class="stepH"><b>2</b><div><h3>Nilai faktor</h3><span>Apa yang membedakan film laris dari film yang sepi penonton.</span></div></div>
+        <div class="feats">
+          <a class="feat" href="#ph"><h4>PH &amp; sutradara</h4><q>Siapa yang rekam jejaknya konsisten, bukan sekali hit?</q><p>Median penonton dan peluang tembus 500 ribu / 1 juta per rumah produksi dan sutradara.</p><span class="go">Buka →</span></a>
+          <a class="feat" href="#ip"><h4>Jenis IP</h4><q>Apakah cerita yang sudah dikenal lebih aman?</q><p>Orisinal vs sekuel, adaptasi novel, kisah viral, remake, dan seberapa sering sekuel turun.</p><span class="go">Buka →</span></a>
+        </div>
+      </div>
+      <div>
+        <div class="stepH"><b>3</b><div><h3>Uji keputusan</h3><span>Masukkan proyekmu sendiri dan lihat kisaran hasilnya.</span></div></div>
+        <div class="feats">
+          <a class="feat" href="#prediksi"><h4>Prediksi film</h4><q>Berapa kira-kira penonton proyek ini?</q><p>Isi PH, sutradara, genre, asal cerita, budget, dan bulan tayang. Hasilnya kisaran penonton, peluang balik modal, dan film pembanding.</p><span class="go">Buka →</span></a>
+          <a class="feat" href="#impas"><h4>Hitung impas</h4><q>Butuh berapa penonton agar modal kembali?</q><p>Kalkulator cepat dari budget dan pra-jual, plus seberapa sering film serupa mencapainya.</p><span class="go">Buka →</span></a>
+          <a class="feat" href="/cinema/simulasi/"><h4>Simulasi portofolio <small>halaman terpisah</small></h4><q>Bagaimana jika uangnya disebar ke beberapa film?</q><p>Simulasi Monte Carlo untuk satu slate film: peluang rugi, hasil median, dan skenario terburuk.</p><span class="go">Buka ↗</span></a>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:34px 0 0">Segera hadir</h3>
+    <div class="soon">
+      <a href="/cinema/mockup/"><b>Prediksi Box Office <span class="badge">pratinjau</span></b><span>Tebak hasil film dengan poin Tiket, kumpulkan skor keahlian dan lencana. Tanpa uang, wajib akun Trekkr.</span></a>
+      <a href="/cinema/mockup/slate.html"><b>Slate Challenge <span class="badge">pratinjau</span></b><span>Jadi investor film virtual: susun slate beberapa film dengan dana simulasi dan bandingkan dengan indeks pasar.</span></a>
+    </div>
+
+    <details class="box"><summary>Istilah yang sering muncul</summary>
+      <dl class="gloss">
+        <dt>Admisi</dt><dd>Jumlah tiket terjual (penonton) yang tercatat Cinepoint.</dd>
+        <dt>Film #1</dt><dd>Film dengan admisi harian tertinggi pada tanggal itu. Data gratis hanya mencatat film #1, jadi angka pasar adalah gambaran, bukan total seluruh bioskop.</dd>
+        <dt>Indeks musim</dt><dd>Admisi pada bulan atau hari tertentu dibagi rata-rata tahunannya. 1,0 = normal, 1,5 = 50% lebih ramai.</dd>
+        <dt>Median</dt><dd>Nilai tengah: separuh film di atasnya, separuh di bawahnya. Lebih jujur daripada rata-rata karena tidak tertarik oleh satu film yang sangat laris.</dd>
+        <dt>IP</dt><dd>Asal cerita yang sudah dikenal publik: sekuel, novel, komik, kisah viral, remake, biopik.</dd>
+        <dt>BEP / titik impas</dt><dd>Jumlah penonton atau pendapatan yang dibutuhkan agar modal kembali.</dd>
+      </dl>
+      <p class="note">Semua prediksi dan simulasi adalah alat bantu belajar, bukan nasihat keuangan.</p>
+    </details>
+  </div>
+</section>
 
 <section class="band" id="pasar">
   <div class="rule">
-    <h1 id="h1">Box office Indonesia</h1>
+    <p class="step">Langkah 1 · Pahami pasar</p>
+    <h2 id="h1" style="font-size:clamp(24px,3.2vw,36px)">Box office Indonesia</h2>
     <p class="lede" id="lede">Memuat data…</p>
     <div class="sum" id="sumPasar"></div>
   </div>
@@ -101,10 +227,12 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
       <div class="cap" id="mCap"></div>
     </div>
   </div>
+  <p class="nextS">Selanjutnya: <a href="#musim">kapan penonton datang →</a></p>
 </section>
 
 <section class="band" id="musim">
   <div class="rule">
+    <p class="step">Langkah 1 · Pahami pasar</p>
     <h2>Kapan penonton datang</h2>
     <p class="lede">Indeks = rata-rata admisi harian film #1 pada bulan atau hari itu dibagi rata-rata tahunannya. 1,0 = normal. Dihitung ulang dari data harian setiap kali data diperbarui.</p>
     <div class="sum" id="sumMusim"></div>
@@ -125,20 +253,24 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
     <div class="scroll"><table class="stack" id="hTable"></table></div>
     <p class="note" id="hFoot"></p>
   </div>
+  <p class="nextS">Selanjutnya: <a href="#terlaris">film yang pernah jadi #1 →</a></p>
 </section>
 
 <section class="band" id="terlaris">
   <div class="rule">
+    <p class="step">Langkah 1 · Pahami pasar</p>
     <h2>Film yang pernah jadi #1</h2>
     <p class="lede">Total penonton yang tercatat pada hari terakhir film menjadi #1, jadi angka ini batas bawah dari total akhirnya.</p>
     <div class="sum" id="sumTop"></div>
     <div class="ctl"><label>Tahun<select id="tYear"></select></label><label>Asal<select id="tNat"><option value="all">Semua</option><option value="1">Nasional</option><option value="0">Asing</option></select></label></div>
     <div class="scroll"><table class="stack" id="tTable"></table></div>
   </div>
+  <p class="nextS">Langkah 2: <a href="#ph">rekam jejak PH dan sutradara →</a></p>
 </section>
 
 <section class="band" id="ph">
   <div class="rule">
+    <p class="step">Langkah 2 · Nilai faktor</p>
     <h2>Rekam jejak rumah produksi dan sutradara</h2>
     <p class="lede">Semua angka dihitung dari daftar film di bawah: median, peluang tembus 500 ribu dan 1 juta, dan peluang di bawah 100 ribu. Ubah saringan dan tabel menghitung ulang.</p>
     <div class="sum" id="sumPh"></div>
@@ -156,10 +288,12 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
     <p class="note">Film 2024–2025 dikelompokkan menurut rekam jejak 2023 rumah produksinya.</p>
     <div class="scroll"><table class="stack" id="oos"></table></div>
   </div>
+  <p class="nextS">Selanjutnya: <a href="#ip">asal cerita (IP) →</a></p>
 </section>
 
 <section class="band" id="ip">
   <div class="rule">
+    <p class="step">Langkah 2 · Nilai faktor</p>
     <h2>Asal cerita: IP yang sudah dikenal vs orisinal</h2>
     <p class="lede">Film ditandai menurut asal ceritanya: viral atau kisah nyata (thread, TikTok, podcast, kasus nyata), sekuel atau franchise, novel atau komik, remake, biopik, legenda atau game, dan orisinal. Label disusun manual, jadi film kecil yang sebenarnya adaptasi bisa tercatat sebagai orisinal.</p>
     <div class="sum" id="sumIp"></div>
@@ -169,10 +303,12 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
     <p class="note" id="sqLede"></p>
     <div class="scroll"><table class="stack" id="sqTable"></table></div>
   </div>
+  <p class="nextS">Langkah 3: <a href="#prediksi">uji proyekmu di Prediksi film →</a></p>
 </section>
 
 <section class="band" id="prediksi">
   <div class="rule">
+    <p class="step">Langkah 3 · Uji keputusan</p>
     <h2>Prediksi penonton sebuah proyek film</h2>
     <p class="lede">Isi data proyek. Mesin membandingkannya dengan 262 film nasional 2023–2025 lalu memberi kisaran penonton, peluang balik modal, dan faktor yang paling berpengaruh. Model dilatih ulang di browser setiap kali data film berubah.</p>
     <div class="sum" id="sumPred"></div>
@@ -233,10 +369,12 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
       <p id="oModel"></p>
     </details>
   </div>
+  <p class="nextS">Selanjutnya: <a href="#impas">hitung titik impas</a> atau <a href="/cinema/simulasi/">gabungkan beberapa film di Simulasi portofolio ↗</a></p>
 </section>
 
 <section class="band" id="impas">
   <div class="rule">
+    <p class="step">Langkah 3 · Uji keputusan</p>
     <h2>Hitung titik impas satu film</h2>
     <p class="lede">Berapa penonton yang dibutuhkan agar modal kembali, dan seberapa sering film dengan profil serupa mencapainya.</p>
     <div class="sum" id="sumImpas"></div>
@@ -255,6 +393,7 @@ legend{font-size:13px;color:var(--ink);font-weight:600;padding:0 4px}
       </div>
     </div>
   </div>
+  <p class="nextS">Sudah paham satu film? <a href="/cinema/simulasi/">Sebar risikonya di Simulasi portofolio ↗</a> · <a href="#mulai">kembali ke peta fitur ↑</a></p>
 </section>
 
 <section class="band" id="data">
@@ -729,8 +868,14 @@ function summaries(){
   `Data harian ditarik dari Cinepoint secara manual (bukan terjadwal); pembaruan terakhir ${esc(META.updated||'–')}, data sampai ${tgl(last.date)}. Semua ringkasan di halaman ini ikut dihitung ulang.`]);
 }
 
+function introStats(){
+ const last=D[D.length-1],b=document.querySelectorAll('#introStats b');
+ b[0].textContent=fmt(D.length);b[1].textContent=fmt(F.length);
+ b[2].textContent=new Date(last.date+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+}
+
 const ro=new ResizeObserver(drawMonthly);ro.observe($('#monthly'));
-load().then(x=>{prep(x);setup();kpis();drawMonthly();season();holidays();topFilms();phTable();oos();ipTable();seqTable();fitModel();predSetup();calc();meta();summaries()})
+load().then(x=>{prep(x);introStats();setup();kpis();drawMonthly();season();holidays();topFilms();phTable();oos();ipTable();seqTable();fitModel();predSetup();calc();meta();summaries()})
  .catch(err=>{$('#lede').textContent='Data belum bisa dimuat ('+err.message+'). Coba muat ulang halaman.'});
 }
 </script>
