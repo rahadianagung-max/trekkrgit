@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Admin pasar — Prediksi Box Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+<style>
+.af{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px}
+.af .full{grid-column:1/-1}
+.af textarea{min-height:88px;font-size:14px}
+.adm-row{border:2px solid var(--ink);padding:14px;margin-top:14px;background:#fff}
+.adm-row h3{font-size:16px;margin:0 0 6px}
+.adm-row .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end}
+.adm-row .act input{max-width:340px}
+.ev{font-size:14px;padding:8px 10px;background:var(--surface-2);border-left:4px solid var(--ink);margin-top:8px}
+.ev.yes{border-color:var(--green)}.ev.no{border-color:var(--red)}
+.sug{font-size:13px;color:var(--muted);margin:4px 0 0}
+code{font:600 13px var(--mono);background:var(--surface-2);padding:2px 5px;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="tk-nav"></div>
+<main class="pm">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / <a href="/prediksi">Prediksi Box Office</a> / Admin</p>
+  <h1>Admin pasar</h1>
+  <div id="gate" class="pm-box" style="margin-top:16px">Memeriksa akses…</div>
+
+  <div id="adm" hidden>
+    <section class="pm-sec pm-box">
+      <h2>Buat pasar baru</h2>
+      <form id="f" class="af" autocomplete="off">
+        <label class="full">Template<select id="tpl"></select></label>
+        <label data-f="film">Film<input id="film" list="films" placeholder="judul persis seperti di Cinepoint"/></label>
+        <label data-f="date">Tanggal<input id="date" type="date"/></label>
+        <label data-f="month">Bulan<input id="month" type="month"/></label>
+        <label data-f="min_days">Minimal hari<input id="min_days" type="number" min="1" max="31" value="15"/></label>
+        <label class="full">Pertanyaan<input id="q"/></label>
+        <label class="full">Aturan<textarea id="rules"></textarea></label>
+        <label>Slug (URL)<input id="slug"/></label>
+        <label>Peluang Model Trekkr (%)<input id="pm" type="number" min="1" max="99" step="1"/><span class="sug" id="sug"></span></label>
+        <label class="full">Dasar angka Model<input id="pmn" placeholder="mis. Peluang dasar dari 23 bulan lengkap…"/></label>
+        <label>Tutup (WIB)<input id="close" type="datetime-local"/></label>
+        <label>Batas data (void jika lewat)<input id="rby" type="date"/></label>
+        <label>Likuiditas b <small>25 = 300 Tiket geser ±6 poin</small><input id="b" type="number" min="5" max="400" value="25"/></label>
+        <div class="full"><button class="pm-btn ora" type="submit" id="create">Buat pasar</button><p class="pm-msg" id="fmsg"></p></div>
+      </form>
+      <datalist id="films"></datalist>
+    </section>
+
+    <section class="pm-sec">
+      <h2>Pasar berjalan</h2>
+      <p class="pm-note">Saran hasil dihitung dari data /cinema terbaru. Pastikan data Cinepoint sudah diperbarui (workflow cinema-update) sebelum menentukan hasil. Penentuan hasil tidak bisa dibatalkan.</p>
+      <div id="list"></div>
+    </section>
+    <section class="pm-sec">
+      <h2>Sudah selesai</h2>
+      <div id="done"></div>
+    </section>
+  </div>
+</main>
+
+<script src="/trekkr-auth.js"></script>
+<script src="/prediksi/pm.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), {esc,nf,pct,api,phase,price,wib,TPL}=PM;
+let X=null;
+
+// datetime-local (WIB) <-> ISO
+const toLocal=iso=>{const d=new Date(new Date(iso).getTime()+7*36e5);return d.toISOString().slice(0,16)};
+const fromLocal=v=>new Date(v+':00+07:00').toISOString();
+
+function params(){
+  const t=$('#tpl').value, p={};
+  TPL[t].fields.forEach(f=>{const v=$('#'+f).value.trim(); if(v) p[f]=f==='min_days'?+v:v});
+  return p;
+}
+function ready(p){return TPL[$('#tpl').value].fields.every(f=>p[f]!=null&&p[f]!=='')}
+function fill(){
+  const t=$('#tpl').value, T=TPL[t];
+  document.querySelectorAll('[data-f]').forEach(l=>l.hidden=!T.fields.includes(l.dataset.f));
+  const p=params(); if(!ready(p)) return;
+  $('#q').value=T.question(p); $('#rules').value=T.rules(p); $('#slug').value=T.slug(p);
+  $('#close').value=toLocal(T.closes(p));
+  $('#rby').value=PM.addDays(T.period(p).to,21);
+  if(X){const s=PM.suggest(t,p,X); $('#sug').textContent=s.p!=null?`Saran: ${pct(s.p)}`:''; if(s.p!=null){$('#pm').value=Math.round(s.p*100)} $('#pmn').value=s.note}
+}
+
+async function create(e){
+  e.preventDefault();
+  const m=$('#fmsg'), b=$('#create'), p=params();
+  if(!ready(p)){m.className='pm-msg err';m.textContent='Lengkapi isian template.';return}
+  if(!$('#pm').value){m.className='pm-msg err';m.textContent='Isi peluang Model Trekkr.';return}
+  b.disabled=true; m.className='pm-msg'; m.textContent='Membuat…';
+  try{
+    const r=await api.create({p_slug:$('#slug').value,p_question:$('#q').value,p_rules:$('#rules').value,p_template:$('#tpl').value,p_params:p,
+      p_p_model:(+$('#pm').value)/100,p_p_model_note:$('#pmn').value,p_closes_at:fromLocal($('#close').value),p_resolve_by:$('#rby').value||null,p_b:+$('#b').value||25,p_genre:null});
+    m.className='pm-msg ok'; m.innerHTML=`Pasar dibuat: <a href="/prediksi/${esc(r.slug)}">/prediksi/${esc(r.slug)}</a>`;
+    load();
+  }catch(err){m.className='pm-msg err';m.textContent=err.message}
+  b.disabled=false;
+}
+
+function row(m){
+  const ph=phase(m), T=TPL[m.template], ev=X&&T?T.evaluate(m.params,X):null;
+  const id=m.id;
+  return `<div class="adm-row" data-id="${id}">
+    <h3><a href="/prediksi/${esc(m.slug)}">${esc(m.question)}</a></h3>
+    <div class="pm-note">${ph==='open'?'Terbuka':'Ditutup, menunggu hasil'} · tutup ${wib(m.closes_at)} · batas data ${m.resolve_by?PM.tgl(m.resolve_by,1):'–'} · YA ${pct(price(m))} · Model ${m.p_model!=null?pct(m.p_model):'–'} · ${nf(m.traders)} peserta · ${nf(m.volume)} Tiket</div>
+    ${ev?`<div class="ev ${ev.state}"><strong>Saran dari data: ${ev.state==='yes'?'YA':ev.state==='no'?'TIDAK':'belum bisa diputuskan'}.</strong> ${esc(ev.text)}</div>`:''}
+    <div class="act">
+      <label style="flex:1">Catatan hasil<input data-note placeholder="mis. ${ev?esc(ev.text).slice(0,60):''}"/></label>
+      <button class="pm-btn" data-res="yes">Hasil YA</button>
+      <button class="pm-btn ink" data-res="no">Hasil TIDAK</button>
+      <button class="pm-btn" data-void>Batalkan</button>
+    </div>
+    ${ph==='open'?`<div class="act"><label>Ubah waktu tutup (WIB)<input type="datetime-local" data-close value="${toLocal(m.closes_at)}"/></label><button class="pm-btn" data-upd>Simpan</button></div>`:''}
+    <p class="pm-msg" data-msg></p>
+  </div>`;
+}
+function wire(){
+  document.querySelectorAll('#list .adm-row').forEach(el=>{
+    const id=+el.dataset.id, msg=el.querySelector('[data-msg]'), note=()=>el.querySelector('[data-note]').value||el.querySelector('.ev')?.textContent.replace(/^Saran dari data:[^.]*\.\s*/,'')||null;
+    const run=async(fn,label)=>{if(!confirm(label+'\n\nTindakan ini tidak bisa dibatalkan.'))return;msg.className='pm-msg';msg.textContent='Memproses…';
+      try{const r=await fn();msg.className='pm-msg ok';msg.textContent='Selesai: '+JSON.stringify(r);setTimeout(load,800)}catch(e){msg.className='pm-msg err';msg.textContent=e.message}};
+    el.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{const yes=b.dataset.res==='yes';run(()=>api.resolve(id,yes,note()),`Tetapkan hasil ${yes?'YA':'TIDAK'} dan bayar pemegang saham ${yes?'YA':'TIDAK'}?`)});
+    el.querySelector('[data-void]').onclick=()=>run(()=>api.voidM(id,note()),'Batalkan pasar dan kembalikan modal bersih semua peserta?');
+    const u=el.querySelector('[data-upd]'); if(u) u.onclick=async()=>{msg.className='pm-msg';
+      try{await api.update({p_market:id,p_question:null,p_rules:null,p_closes_at:fromLocal(el.querySelector('[data-close]').value),p_resolve_by:null,p_p_model:null,p_p_model_note:null});msg.className='pm-msg ok';msg.textContent='Disimpan.';load()}
+      catch(e){msg.className='pm-msg err';msg.textContent=e.message}};
+  });
+}
+async function load(){
+  const MK=await api.markets();
+  const run=MK.filter(m=>m.status==='open'), fin=MK.filter(m=>m.status!=='open').sort((a,b)=>new Date(b.resolved_at)-new Date(a.resolved_at));
+  $('#list').innerHTML=run.map(row).join('')||'<div class="pm-empty">Belum ada pasar berjalan.</div>';
+  $('#done').innerHTML=fin.map(m=>`<div class="adm-row"><h3><a href="/prediksi/${esc(m.slug)}">${esc(m.question)}</a></h3><div class="pm-note">${m.status==='void'?'Dibatalkan':'Hasil '+(m.outcome?'YA':'TIDAK')} · ${wib(m.resolved_at)} · ${esc(m.resolution_note||'')}</div></div>`).join('')||'<div class="pm-empty">Belum ada.</div>';
+  wire();
+}
+
+(async()=>{
+  const G=$('#gate');
+  if(!PM.signedIn()){G.innerHTML='<p>Masuk dengan akun Trekkr dulu.</p><button class="pm-btn ora" id="in">Masuk</button>';$('#in').onclick=PM.login;return}
+  let me; try{me=await api.me()}catch(e){G.innerHTML=`<p class="pm-msg err">${esc(e.message)}</p><button class="pm-btn ora" id="in">Masuk lagi</button>`;$('#in').onclick=PM.login;return}
+  if(!me.is_admin){G.innerHTML=`<p>Akun ini belum menjadi admin Prediksi.</p><p class="pm-note">Pemilik bisa menambahkannya lewat Supabase SQL Editor:</p><p><code>insert into public.pm_admins(user_id) values ('${esc(me.user_id)}');</code></p>`;return}
+  G.hidden=true; $('#adm').hidden=false;
+  $('#tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}">${esc(t.label)}</option>`).join('');
+  const now=new Date(), nm=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1));
+  $('#month').value=nm.toISOString().slice(0,7); $('#date').value=PM.addDays(now.toISOString().slice(0,10),3);
+  try{X=await PM.data(); $('#films').innerHTML=PM.filmOptions(X).map(t=>`<option value="${esc(t)}">`).join('')}catch(e){}
+  ['tpl','film','date','month','min_days'].forEach(i=>$('#'+i).addEventListener('input',fill));
+  $('#f').onsubmit=create; fill(); load();
+})();
+})();
+</script>
+<script src="/trekkr-nav.js" defer></script>
+</body>
+</html>

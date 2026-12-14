@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Pasar — Prediksi Box Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+</head>
+<body>
+<div id="tk-nav"></div>
+<main class="pm" id="app">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / <a href="/prediksi">Prediksi Box Office</a></p>
+  <div class="pm-empty" id="loading">Memuat pasar…</div>
+</main>
+
+<script src="/trekkr-auth.js"></script>
+<script src="/prediksi/pm.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), {esc,nf,pct,api,phase,price,wib,until}=PM;
+const slug=(new URLSearchParams(location.search).get('m')||location.pathname.replace(/^\/prediksi\/?/,'').replace(/\/$/,'')).toLowerCase();
+let M=null, POS=null, ME=null, S=[], side='yes', mode='buy';
+const drawChart=()=>PM.api.series(M.id).then(s=>{S=s;PM.chart($('#chart'),S,M.p_model,M.closes_at)}).catch(()=>{});
+
+function shell(){
+  const ph=phase(M);
+  document.title=M.question+' — Prediksi Box Office';
+  $('#app').innerHTML=`
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / <a href="/prediksi">Prediksi Box Office</a> / ${esc(PM.TPL[M.template]?.label||'Pasar')}</p>
+  <h1>${esc(M.question)}</h1>
+  <p class="pm-lede">${ph==='open'?`Tutup ${wib(M.closes_at)} · ${until(M.closes_at)}`:ph==='closed'?`Ditutup ${wib(M.closes_at)} · menunggu data Cinepoint${M.resolve_by?` (paling lambat ${PM.tgl(M.resolve_by,1)})`:''}`:`Selesai ${wib(M.resolved_at)}`}</p>
+  ${ph==='resolved'?`<div class="pm-result ${M.outcome?'yes':'no'}">Hasil: ${M.outcome?'YA':'TIDAK'}${M.resolution_note?` <span class="pm-note" style="display:block;font:400 14px var(--body);margin-top:4px;color:inherit">${esc(M.resolution_note)}</span>`:''}</div>`:''}
+  ${ph==='void'?`<div class="pm-result void">Pasar dibatalkan. Modal bersih dikembalikan.${M.resolution_note?` <span class="pm-note" style="display:block">${esc(M.resolution_note)}</span>`:''}</div>`:''}
+  <div class="pm-detail">
+    <div class="col-l">
+      <div class="pm-box c1">
+        <div class="pm-duel" style="margin-bottom:12px"><div class="pub"><span>Publik · harga YA</span><b id="pPub">${pct(price(M))}</b></div><div><span>Model Trekkr</span><b>${M.p_model!=null?pct(M.p_model):'–'}</b></div></div>
+        <div class="pm-chart" id="chart"></div>
+        <div class="pm-legend"><span><i></i>Publik (harga YA)</span>${M.p_model!=null?'<span><i class="m"></i>Model Trekkr</span>':''}<span>${nf(M.traders)} peserta · ${nf(M.volume)} Tiket</span></div>
+        ${M.p_model_note?`<p class="pm-note" style="margin:12px 0 0"><strong>Dasar angka Model:</strong> ${esc(M.p_model_note)}</p>`:''}
+      </div>
+      <div class="pm-box">
+        <h2>Data untuk menimbang</h2>
+        <p class="pm-note" style="margin-top:-4px">Dihitung dari data Cinepoint yang sama dengan <a href="/cinema">Cinema Trekkr</a>.</p>
+        <div id="ctx"><p class="pm-note">Memuat data…</p></div>
+      </div>
+      <div class="pm-box"><h3>Aturan</h3><div class="pm-rules">${esc(M.rules)}</div></div>
+    </div>
+    <div class="col-r">
+      <div class="pm-box" id="trade"></div>
+      <div class="pm-box" id="mine" hidden></div>
+    </div>
+  </div>
+  <div class="pm-disc">Tiket adalah poin permainan tanpa nilai uang: tidak bisa dibeli, ditransfer, dicairkan, atau ditukar hadiah. Model Trekkr adalah estimasi statistik, bukan jaminan hasil.</div>`;
+  drawChart();
+  PM.data().then(X=>{
+    const T=PM.TPL[M.template];
+    if(!T){$('#ctx').innerHTML='<p class="pm-note">Pasar khusus: lihat aturan.</p>';return}
+    const ev=T.evaluate(M.params,X);
+    $('#ctx').innerHTML=T.context(M.params,X)+`<p class="pm-note" style="margin-top:14px"><strong>Status data:</strong> ${esc(ev.text)} Data Cinepoint sampai ${PM.tgl(X.last,1)}.</p>`;
+  }).catch(e=>{$('#ctx').innerHTML='<p class="pm-note">Data belum bisa dimuat.</p>'});
+  trade(); mine();
+}
+
+function trade(){
+  const B=$('#trade'), ph=phase(M);
+  if(ph!=='open'){B.innerHTML=`<h3>Perdagangan ditutup</h3><p class="pm-note">${ph==='closed'?'Hasil ditentukan setelah data Cinepoint untuk periode ini masuk.':'Pasar sudah selesai.'}</p><a class="pm-btn" href="/prediksi">Lihat pasar lain</a>`;return}
+  if(!PM.signedIn()){B.innerHTML=`<h3>Ikut menebak</h3><p class="pm-note">Masuk dengan akun Trekkr untuk mendapat 1.000 Tiket gratis dan membeli YA atau TIDAK.</p><button class="pm-btn ora" id="in">Masuk / daftar</button>`;$('#in').onclick=PM.login;return}
+  const p=price(M), haveY=POS?POS.shares_yes:0, haveN=POS?POS.shares_no:0, have=side==='yes'?haveY:haveN;
+  const room=Math.max(0,300-(POS?+POS.cost:0)), bal=ME?+ME.balance:0;
+  B.innerHTML=`
+    <div class="pm-tabs" style="margin:0 0 12px" role="tablist"><button role="tab" aria-selected="${mode==='buy'}" data-mode="buy">Beli</button><button role="tab" aria-selected="${mode==='sell'}" data-mode="sell" ${haveY+haveN<1e-6?'disabled':''}>Jual</button></div>
+    <div class="pm-side"><button class="y" aria-pressed="${side==='yes'}" data-s="yes">YA<small>${Math.round(p*100)} Tiket</small></button><button class="n" aria-pressed="${side==='no'}" data-s="no">TIDAK<small>${Math.round((1-p)*100)} Tiket</small></button></div>
+    ${mode==='buy'?`
+      <label>Tiket yang dibelanjakan<input id="amt" type="number" min="1" step="1" inputmode="numeric" value="${Math.min(50,Math.floor(Math.min(room,bal)))||''}"/></label>
+      <div class="pm-amt">${[10,25,50,100].map(v=>`<button type="button" data-a="${v}">${v}</button>`).join('')}<button type="button" data-a="max">Maks</button></div>
+      <p class="pm-note" style="margin:0">Saldo ${nf(bal)} · sisa batas pasar ini ${nf(room)} Tiket</p>`
+    :`
+      <label>Saham ${side==='yes'?'YA':'TIDAK'} yang dijual <small>kamu punya ${nf(have,2)}</small><input id="amt" type="number" min="0" step="0.01" inputmode="decimal" value="${have?(+have).toFixed(2):''}"/></label>
+      <div class="pm-amt"><button type="button" data-a="half">Setengah</button><button type="button" data-a="all">Semua</button></div>`}
+    <div class="pm-quote" id="q"></div>
+    <button class="pm-btn ink" id="go" style="width:100%">${mode==='buy'?'Beli':'Jual'} ${side==='yes'?'YA':'TIDAK'}</button>
+    <p class="pm-msg" id="tmsg" role="status"></p>`;
+  B.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.disabled)return;mode=b.dataset.mode;trade()});
+  B.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;trade()});
+  B.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,i=$('#amt');
+    i.value=a==='max'?Math.floor(Math.min(room,bal)):a==='half'?(have/2).toFixed(2):a==='all'?(+have).toFixed(2):a;quote()});
+  $('#amt').oninput=quote; $('#go').onclick=submit; quote();
+}
+function quote(){
+  const v=parseFloat($('#amt').value), Q=$('#q'), go=$('#go'), have=side==='yes'?(POS?.shares_yes||0):(POS?.shares_no||0);
+  const room=Math.max(0,300-(POS?+POS.cost:0)), bal=ME?+ME.balance:0;
+  let ok=v>0, html='';
+  if(mode==='buy'){
+    if(ok&&v>bal){ok=false;html=`<span style="grid-column:1/-1;color:var(--red)">Saldo tidak cukup.</span>`}
+    else if(ok&&v>room+1e-9){ok=false;html=`<span style="grid-column:1/-1;color:var(--red)">Melebihi batas 300 Tiket per pasar (sisa ${nf(room)}).</span>`}
+    else if(ok){const q=PM.quoteBuy(M,side,v);
+      html=`<span>Saham didapat</span><b>${nf(q.shares,2)}</b><span>Harga rata-rata</span><b>${nf(q.avg,1)} Tiket</b><span>Dibayar jika ${side==='yes'?'YA':'TIDAK'}</span><b>${nf(q.payout)} Tiket</b><span>Untung jika benar</span><b style="color:var(--green)">+${nf(q.payout-v)}</b><span>Harga YA setelahnya</span><b>${pct(q.after)}</b>`}
+  }else{
+    if(ok&&v>have+1e-9){ok=false;html=`<span style="grid-column:1/-1;color:var(--red)">Saham tidak cukup.</span>`}
+    else if(ok){const q=PM.quoteSell(M,side,v);html=`<span>Tiket diterima</span><b>${nf(q.tiket,2)}</b><span>Harga YA setelahnya</span><b>${pct(q.after)}</b>`}
+  }
+  Q.innerHTML=html||'<span class="pm-note" style="grid-column:1/-1">Isi jumlah untuk melihat perkiraan.</span>'; go.disabled=!ok;
+}
+async function submit(){
+  const v=parseFloat($('#amt').value), go=$('#go'), msg=$('#tmsg');
+  go.disabled=true; msg.className='pm-msg'; msg.textContent='Memproses…';
+  try{
+    const r = mode==='buy' ? await api.buy(M.id,side,Math.round(v*100)/100) : await api.sell(M.id,side,v);
+    await reload();
+    $('#tmsg').className='pm-msg ok';
+    $('#tmsg').textContent = mode==='buy' ? `Berhasil: ${nf(r.shares,2)} saham ${side==='yes'?'YA':'TIDAK'} seharga ${nf(r.tiket)} Tiket.` : `Terjual: menerima ${nf(r.tiket,2)} Tiket.`;
+  }catch(e){msg.className='pm-msg err';msg.textContent=e.message;go.disabled=false}
+}
+function mine(){
+  const B=$('#mine'); if(!POS||(POS.shares_yes<1e-6&&POS.shares_no<1e-6&&POS.payout==null)){B.hidden=true;return}
+  const p=price(M), val=100*(POS.shares_yes*p+POS.shares_no*(1-p));
+  B.hidden=false;
+  B.innerHTML=`<h3>Posisimu</h3><div class="pm-pos"><div><span>Saham YA</span><b>${nf(POS.shares_yes,2)}</b></div><div><span>Saham TIDAK</span><b>${nf(POS.shares_no,2)}</b></div><div><span>Modal bersih</span><b>${nf(POS.cost)}</b></div><div><span>${POS.payout!=null?'Dibayar':'Nilai pasar'}</span><b>${nf(POS.payout!=null?POS.payout:val)}</b></div></div>
+   <p class="pm-note">Jika YA: dibayar ${nf(100*POS.shares_yes)} Tiket. Jika TIDAK: dibayar ${nf(100*POS.shares_no)} Tiket.</p>`;
+}
+async function reload(){
+  M=await api.market(slug);
+  if(PM.signedIn()){[ME,POS]=await Promise.all([api.me().catch(()=>null),api.position(M.id).catch(()=>null)])}
+  $('#pPub').textContent=pct(price(M));
+  drawChart();
+  trade(); mine();
+}
+
+(async()=>{
+  try{
+    if(!slug) throw new Error('Pasar tidak ditemukan.');
+    M=await api.market(slug);
+    if(!M) throw new Error('Pasar “'+slug+'” tidak ditemukan.');
+    if(PM.signedIn()){[ME,POS]=await Promise.all([api.me().catch(()=>null),api.position(M.id).catch(()=>null)])}
+    shell();
+  }catch(e){$('#loading').textContent=e.message+' '; $('#loading').insertAdjacentHTML('beforeend','<a href="/prediksi">Kembali ke daftar pasar</a>')}
+})();
+addEventListener('resize',()=>{if(M&&S.length)PM.chart($('#chart'),S,M.p_model,M.closes_at)});
+})();
+</script>
+<script src="/trekkr-nav.js" defer></script>
+</body>
+</html>

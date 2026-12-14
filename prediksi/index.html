@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Prediksi Box Office — Cinema Trekkr</title>
+<meta name="description" content="Tebak hasil box office Indonesia dengan poin Tiket. Tanpa uang, tanpa hadiah: ukur seberapa movie expert kamu."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+</head>
+<body>
+<div id="tk-nav"></div>
+<main class="pm">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / Prediksi Box Office <span class="pm-tag volt">Beta internal</span></p>
+  <h1>Seberapa jago kamu membaca box office?</h1>
+  <p class="pm-lede">Beli YA atau TIDAK pada pertanyaan seputar box office Indonesia memakai poin Tiket. Harga mencerminkan peluang menurut publik; di sebelahnya ada peluang dari Model Trekkr. Tebakan yang benar membayar 100 Tiket per saham.</p>
+
+  <div class="pm-wallet" id="wallet"><span>Memuat dompet…</span></div>
+
+  <div class="pm-steps">
+    <div><b>1</b><strong>Pilih pasar</strong><p>Setiap pasar punya aturan tertulis, sumber data, dan panel analisis dari data /cinema.</p></div>
+    <div><b>2</b><strong>Beli YA atau TIDAK</strong><p>Harga 30 berarti publik menilai peluangnya 30%. Kalau kamu yakin lebih tinggi, beli YA.</p></div>
+    <div><b>3</b><strong>Jual atau tunggu hasil</strong><p>Posisi bisa dijual sebelum pasar tutup. Setelah data Cinepoint masuk, saham yang benar dibayar 100 Tiket.</p></div>
+  </div>
+
+  <div class="pm-tabs" role="tablist" aria-label="Status pasar">
+    <button role="tab" aria-selected="true" data-t="open">Terbuka</button>
+    <button role="tab" aria-selected="false" data-t="closed">Menunggu hasil</button>
+    <button role="tab" aria-selected="false" data-t="done">Selesai</button>
+    <button role="tab" aria-selected="false" data-t="mine" id="tabMine" hidden>Posisiku</button>
+  </div>
+  <div id="list" class="pm-grid" aria-live="polite"><div class="pm-empty">Memuat pasar…</div></div>
+  <p class="pm-msg" id="msg"></p>
+
+  <div class="pm-disc">
+    <strong>Tiket adalah poin permainan.</strong> Tiket tidak bisa dibeli, ditransfer, dicairkan, atau ditukar dengan hadiah apa pun. Imbalannya hanya peringkat dan lencana keahlian. Saldo awal 1.000 Tiket; bonus +100 Tiket per minggu jika saldo di bawah 2.000. Modal maksimal 300 Tiket per pasar.
+    <br/>Prediksi Box Office masih beta internal: aturan, saldo, dan pasar bisa berubah. <a href="/cinema">Pelajari datanya di Cinema Trekkr →</a>
+  </div>
+</main>
+
+<script src="/trekkr-auth.js"></script>
+<script src="/prediksi/pm.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), {esc,nf,pct,until,api,phase,price}=PM;
+let MK=[], POS=[], tab='open';
+
+function card(m){
+  const ph=phase(m), p=price(m);
+  const right = ph==='open' ? `<span>${until(m.closes_at)}</span>`
+    : ph==='closed' ? `<span>menunggu data Cinepoint</span>`
+    : ph==='resolved' ? `<span class="pm-tag ${m.outcome?'volt':'ora'}">Hasil: ${m.outcome?'YA':'TIDAK'}</span>`
+    : `<span class="pm-tag mut">Dibatalkan</span>`;
+  return `<a class="pm-card" href="/prediksi/${esc(m.slug)}">
+    <div class="meta"><span>${esc(PM.TPL[m.template]?.label||'Pasar khusus')}</span></div>
+    <h3>${esc(m.question)}</h3>
+    <div class="pm-duel"><div class="pub"><span>Publik · YA</span><b>${pct(p)}</b></div><div><span>Model Trekkr</span><b>${m.p_model!=null?pct(m.p_model):'–'}</b></div></div>
+    <div class="pm-meter" aria-hidden="true"><i style="width:${Math.round(p*100)}%"></i>${m.p_model!=null?`<em style="left:calc(${Math.round(m.p_model*100)}% - 1px)"></em>`:''}</div>
+    <div class="meta">${right}<span>${nf(m.traders)} peserta</span><span>${nf(m.volume)} Tiket diperdagangkan</span></div>
+  </a>`;
+}
+function posCard(x){
+  const m=x.pm_markets; if(!m) return '';
+  const ph=phase(m), p=price(m), val=100*(x.shares_yes*p+x.shares_no*(1-p));
+  const res = x.payout!=null ? `Dibayar ${nf(x.payout)} Tiket` : ph==='open' ? `Nilai pasar ≈ ${nf(val)} Tiket` : 'Menunggu hasil';
+  return `<a class="pm-card" href="/prediksi/${esc(m.slug)}">
+    <h3>${esc(m.question)}</h3>
+    <div class="pm-pos"><div><span>Saham YA</span><b>${nf(x.shares_yes,1)}</b></div><div><span>Saham TIDAK</span><b>${nf(x.shares_no,1)}</b></div><div><span>Modal bersih</span><b>${nf(x.cost)}</b></div></div>
+    <div class="meta"><span>${res}</span><span>YA ${pct(p)}</span></div></a>`;
+}
+function render(){
+  document.querySelectorAll('.pm-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  let html='';
+  if(tab==='mine'){
+    html=POS.filter(x=>x.shares_yes>1e-6||x.shares_no>1e-6||x.payout!=null).map(posCard).join('');
+    if(!html) html='<div class="pm-empty">Belum ada posisi. Pilih pasar di tab Terbuka.</div>';
+  }else{
+    const L=MK.filter(m=>{const ph=phase(m);return tab==='open'?ph==='open':tab==='closed'?ph==='closed':(ph==='resolved'||ph==='void')});
+    if(tab==='done') L.sort((a,b)=>new Date(b.resolved_at)-new Date(a.resolved_at));
+    html=L.map(card).join('')||`<div class="pm-empty">${tab==='open'?'Belum ada pasar terbuka. Pasar baru dibuka setiap pekan.':tab==='closed'?'Tidak ada pasar yang menunggu hasil.':'Belum ada pasar yang selesai.'}</div>`;
+  }
+  $('#list').innerHTML=html;
+}
+document.querySelectorAll('.pm-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+
+async function wallet(){
+  const W=$('#wallet');
+  if(!PM.signedIn()){
+    W.innerHTML=`<div><span>Belum masuk</span><br/><strong>Masuk dengan akun Trekkr untuk mendapat 1.000 Tiket.</strong></div><div class="sp"></div><button class="pm-btn ora" id="in">Masuk / daftar</button>`;
+    $('#in').onclick=PM.login; return;
+  }
+  try{
+    const me=await api.me();
+    W.innerHTML=`<div><span>Saldo kamu</span><br/><b>${nf(me.balance)}</b> <span>Tiket</span></div>
+      <div><span>${me.bonus>0?`+${nf(me.bonus)} Tiket bonus mingguan masuk hari ini.`:`Bonus berikutnya: ${new Date(me.next_bonus_at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} (jika saldo &lt; 2.000)`}</span></div>
+      <div class="sp"></div>${me.is_admin?'<a class="pm-btn" href="/prediksi/admin">Admin pasar</a>':''}`;
+    $('#tabMine').hidden=false;
+    POS=await api.positions().catch(()=>[]);
+    if(tab==='mine') render();
+  }catch(e){
+    W.innerHTML=`<span>${esc(e.message)}</span><div class="sp"></div><button class="pm-btn ora" id="in">Masuk lagi</button>`;$('#in').onclick=PM.login;
+  }
+}
+
+api.markets().then(r=>{MK=r;render()}).catch(e=>{$('#list').innerHTML='';$('#msg').className='pm-msg err';$('#msg').textContent='Pasar belum bisa dimuat: '+e.message});
+wallet();
+})();
+</script>
+<script src="/trekkr-nav.js" defer></script>
+</body>
+</html>

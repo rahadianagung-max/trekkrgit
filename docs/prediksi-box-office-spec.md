@@ -1,6 +1,6 @@
 # Prediksi Box Office: spesifikasi MVP
 
-Status: draf untuk didiskusikan (belum dibangun).
+Status: **fase 1 (MVP internal) sudah dibangun** — 14 Des 2026. Lihat bagian "Implementasi fase 1" di bawah.
 
 ## Keputusan yang sudah diambil
 - **Poin murni.** Tidak ada hadiah, tidak bisa dibeli, tidak bisa ditransfer, tidak bisa dicairkan. Imbalannya hanya **badge** dan peringkat.
@@ -31,7 +31,7 @@ Aturan anti-akun ganda: satu akun Trekkr = satu dompet. Bonus baru aktif setelah
 - Harga YA: `pY = e^(qY/b) / (e^(qY/b) + e^(qN/b))`.
 - Biaya beli Δ saham YA = `100 · [C(qY+Δ, qN) − C(qY, qN)]`.
 - **Harga awal** diambil dari peluang Model Trekkr, dengan `q` awal yang disetel agar `pY = p_model`, dibatasi ke rentang 5–95%.
-- `b` per pasar 150–400. Makin besar `b`, makin "berat" harga bergerak. Rugi maksimal sistem per pasar = `100 · b · ln 2` Tiket. Ini wajar karena Tiket tidak bernilai uang.
+- `b` per pasar (satuan saham, 1 saham = 100 Tiket), default **25**, rentang 5–400. Dengan b=25, modal maksimal 300 Tiket menggeser harga ±6 poin di sekitar 50%. (Draf awal menulis 150–400; itu terlalu berat karena 300 Tiket hanya menggeser ±1 poin.) Rugi maksimal sistem per pasar = `100 · b · ln 2` ≈ 1.733 Tiket.
 - **Pasar pilihan ganda** (misalnya "Film apa #1 Sabtu ini?") dibuat sebagai kumpulan pasar biner, satu per pilihan, seperti yang dilakukan Kalshi. Dengan begitu MVP cukup punya satu mesin harga.
 
 ## 4. Jenis pasar MVP (bisa ditentukan dari data yang ada)
@@ -112,6 +112,14 @@ Fungsi Postgres (security definer, dipanggil dengan JWT pengguna):
 1. **MVP (internal):** skema dan fungsi, 3 template (#1 tanggal, jumlah hari #1, porsi nasional), halaman daftar dan detail, penentuan hasil manual oleh admin.
 2. **Beta publik:** penentuan hasil otomatis, leaderboard, 6 badge, panel analisis lengkap.
 3. **Fase 2:** scraper top-10 harian, template ambang total penuh, badge per genre, profil expert di passport.
+
+## Implementasi fase 1 (14 Des 2026)
+- **Database** (Supabase, `supabase/migrations/21_prediksi_box_office.sql`): tabel `pm_admins`, `pm_markets`, `pm_wallets`, `pm_positions`, `pm_trades`, `pm_ledger` dengan RLS (baca milik sendiri; pasar publik). Tidak ada policy tulis: semua mutasi lewat fungsi security definer `pm_me` (dompet + bonus mingguan), `pm_buy`, `pm_sell`, `pm_series` (riwayat harga tanpa identitas), dan `pm_admin_create|update|resolve|void`.
+- **Halaman:** `/prediksi` (daftar + dompet + posisiku), `/prediksi/<slug>` (harga, grafik Publik vs Model, beli/jual dengan pratinjau, panel data, aturan), `/prediksi/admin` (buat pasar dari template, saran hasil dari data, resolve/void).
+- **Template:** `no1_date`, `no1_days`, `nat_days` (+ `custom`). Teks pertanyaan/aturan, evaluasi hasil, dan panel analisis ada di `prediksi/pm.js` (dipakai ulang nanti oleh `resolve-markets.mjs`).
+- **Model Trekkr:** `nat_days` diisi otomatis dari peluang dasar historis (Laplace); `no1_date`/`no1_days` masih diisi manual oleh admin dengan konteks data.
+- **Admin:** tambahkan user ke `pm_admins` lewat SQL Editor (halaman admin menampilkan perintahnya beserta user_id).
+- **Belum:** leaderboard, skor Movie Expert, badge, resolve otomatis (fase beta publik).
 
 ## Catatan risiko
 - Poin murni tanpa hadiah memperkecil risiko dianggap perjudian, tetapi tetap konsultasikan ke pengacara sebelum ada fitur yang memberi nilai pada Tiket.

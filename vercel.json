@@ -50,11 +50,16 @@
     { "source": "/akun", "destination": "/akun.html" },
     { "source": "/klaim-admin", "destination": "/klaim-admin.html" },
     { "source": "/cinema", "destination": "/cinema/index.html" },
-    { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" }
+    { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" },
+    { "source": "/prediksi", "destination": "/prediksi/index.html" },
+    { "source": "/prediksi/admin", "destination": "/prediksi/admin.html" },
+    { "source": "/prediksi/:slug", "destination": "/prediksi/pasar.html" }
   ],
   "headers": [
     { "source": "/cinema/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/cinema", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/prediksi", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/prediksi/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/cinema/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/login", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/reset", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
