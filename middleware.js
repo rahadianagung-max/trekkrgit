@@ -1,16 +1,19 @@
 // Vercel Routing Middleware.
 // 1) liga.trekkr.online → halaman Liga Trekkr. Hanya untuk path "/",
 //    karena rewrite di vercel.json kalah oleh index.html untuk root.
-// 2) /cinema (dashboard Box Office) dikunci password. Password dibaca dari
-//    env CINEMA_PASSWORD; tanpa env, /cinema ditutup (fail closed).
-export const config = { matcher: ['/', '/cinema', '/cinema/:path*'] };
+// 2) Gerbang password /cinema SEDANG DIMATIKAN (/cinema publik untuk sementara).
+//    Untuk mengaktifkan lagi: set CINEMA_GATE = true dan kembalikan
+//    '/cinema', '/cinema/:path*' ke matcher. Password dibaca dari env
+//    CINEMA_PASSWORD; tanpa env, /cinema ditutup (fail closed).
+export const config = { matcher: ['/'] };
+const CINEMA_GATE = false;
 
 const LIGA_HOSTS = new Set(['liga.trekkr.online']);
 const NEXT = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
 
 export default async function middleware(request) {
   const url = new URL(request.url);
-  if (url.pathname === '/cinema' || url.pathname.startsWith('/cinema/')) return cinemaGate(request, url);
+  if (CINEMA_GATE && (url.pathname === '/cinema' || url.pathname.startsWith('/cinema/'))) return cinemaGate(request, url);
   if (LIGA_HOSTS.has(url.hostname)) {
     return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/liga-trekkr-v2.html', url).toString() } });
   }
