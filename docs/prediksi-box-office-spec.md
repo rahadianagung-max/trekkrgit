@@ -117,3 +117,33 @@ Fungsi Postgres (security definer, dipanggil dengan JWT pengguna):
 - Poin murni tanpa hadiah memperkecil risiko dianggap perjudian, tetapi tetap konsultasikan ke pengacara sebelum ada fitur yang memberi nilai pada Tiket.
 - Jangan pernah menambahkan pembelian Tiket, transfer, atau penukaran Tiket dengan barang atau voucher.
 - Aturan setiap pasar harus tertulis jelas: sumber data, tanggal, dan apa yang terjadi kalau data tidak tersedia.
+
+---
+
+## 10. Mode kedua: Slate Challenge (simulasi investor film)
+
+Keputusan pemilik (14 Des 2026): **bentuk gabungan**. Pasar prediksi mingguan tetap jalan, ditambah satu Slate Challenge per musim. Bursa film ala saham (harga harian per film) **ditunda**. Mockup: `cinema/mockup/slate.html`.
+
+### Aturan
+- Dana virtual **Rp 10 M** per musim (kuartal). Dana ini terpisah dari Tiket, tidak bisa dibeli, dicairkan, atau ditukar.
+- **Wajib berbentuk slate:** minimal 4 film, maksimal 30% dana di satu film, maksimal 50% dari budget satu film. Tujuannya mengajarkan pemain menekan risiko rugi lewat portofolio.
+- Slate dikunci sebelum batas waktu (sebelum film pertama di slate tayang).
+- **Admin mengisi per film:** budget, pendapatan di luar tiket (OTT, TV, sponsor, internasional), jadwal tayang, dan syarat bagi hasil (BEP, porsi investor). Semuanya diberi label **estimasi admin, hanya simulasi**.
+- Hasil dihitung dari **penonton nyata** setelah film tayang × Rp bersih per penonton + pra-jual estimasi admin × realisasi, lalu melalui waterfall per film.
+
+### Model penonton per film (awal)
+- Median = median semua film × √(median genre ÷ semua) × √(median asal cerita ÷ semua) × √(indeks bulan tayang).
+- Sebaran lognormal, σ = 0,65 × rata-rata σ log genre dan asal cerita. Faktor pasar bersama σ = 0,15.
+- Dikalibrasi ulang setelah musim pertama selesai.
+
+### Skor
+- **MOIC slate − MOIC indeks** (indeks = dana dibagi rata ke semua film slate).
+- **Skor per risiko** = selisih ÷ sebaran hasil antar film di slate pemain.
+- Opsional: pemain menebak P50/P90 penonton tiap film; dinilai dengan quantile loss dan cakupan interval.
+- Badge: Diversifier, Pemburu Sleeper Hit, Negosiator, Anti-Sekuel, Slate Pertama.
+
+### Prasyarat data
+Hasil akhir butuh **total penonton setiap film nasional**, bukan hanya film #1. Scraper Cinepoint harus diperluas (top-10 harian atau total per film di direktori) sebelum musim pertama dimainkan.
+
+### Batasan komunikasi
+Judul dan angka film nyata hanya boleh tampil sebagai estimasi simulasi. Jangan menyatakan film nyata "rugi Rp X". Tidak ada tautan atau ajakan ke investasi sungguhan (wilayah OJK).

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Slate Challenge — Cinema Trekkr (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<style>
+/* ── Slate Challenge mockup (PlayRank League theme) ──
+   Judul film & PH fiktif. Budget, pra-jual dan syarat = estimasi admin (simulasi).
+   Median & sebaran penonton per genre/asal cerita, indeks bulan = data nyata cinema/data. */
+:root{--ink:#090D14;--orange:#FF5900;--volt:#D2F802;--muted:#475569;--subtle:#64748B;--soft:#E2E8F0;--green:#059669;--red:#DC2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#fff;background-image:linear-gradient(to right,rgba(9,13,20,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(9,13,20,.05) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.mockbar{background:var(--volt);border-bottom:2px solid var(--ink);font:800 11px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;text-align:center}
+.hd{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--ink)}
+.hd .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{font:900 italic 24px/1 'Plus Jakarta Sans';letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+.logo b{font-style:normal;background:var(--orange);color:#fff;padding:1px 7px;margin:0 3px}
+.nv{display:flex;gap:2px;flex:1}
+.nv a{font:800 11.5px 'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;text-decoration:none;color:inherit}
+.nv a.on{box-shadow:inset 0 -3px 0 var(--orange)}
+.wallet{display:flex;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:800 11px 'JetBrains Mono';text-transform:uppercase}
+.wallet span{padding:7px 10px}.wallet span+span{border-left:2px solid var(--ink)}.wallet .t{background:var(--ink);color:var(--volt)}
+.eyebrow{font:800 11px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+h1{font:700 clamp(36px,5.2vw,60px)/.92 'Space Grotesk';text-transform:uppercase;letter-spacing:-.04em;margin:8px 0 0}
+h1 em{font-style:normal;color:var(--orange)}
+.lead{color:#334155;font-size:15px;margin:12px 0 0;max-width:600px}
+.ph{padding:26px 0 6px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:end}
+.rules{border:2px solid var(--ink);background:#fff;display:grid;grid-template-columns:1fr 1fr}
+.rules div{padding:11px 12px;border-bottom:1px solid var(--soft);border-right:1px solid var(--soft);font-size:12.5px;color:var(--muted)}
+.rules b{display:block;font:800 15px 'JetBrains Mono';color:var(--ink)}
+.disc{margin-top:16px;border:2px dashed #9A3412;background:#FFF7EE;color:#7C2D12;padding:10px 14px;font-size:13px}
+.disc b{font-family:'JetBrains Mono';text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.sec{margin:34px 0 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sec h2{display:flex;align-items:center;gap:9px;font:800 14px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;margin:0}
+.sec h2::before{content:'';width:13px;height:13px;background:var(--orange);border:2px solid var(--ink)}
+.sec p{margin:0;color:var(--subtle);font-size:13px}
+.card{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.chip{display:inline-block;font:800 9.5px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border:1.5px solid var(--ink);background:#fff;white-space:nowrap}
+.chip.v{background:var(--volt)}.chip.k{background:var(--ink);color:var(--volt)}.chip.o{background:var(--orange);color:#fff}.chip.g{background:#F1F5F9;color:var(--subtle);border-color:#CBD5E1}.chip.w{background:#FFF7EE;color:#9A3412;border-color:#9A3412}
+.lbl{font:800 10px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--subtle)}
+.num{font-family:'JetBrains Mono';font-weight:800;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.neg{color:var(--red)}
+/* layout */
+.game{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.side{position:sticky;top:84px;display:grid;gap:16px}
+/* film list */
+.films{display:grid;gap:12px}
+.film{display:grid;grid-template-columns:1fr 210px;gap:0}
+.film>div{padding:14px 16px}
+.film>div+div{border-left:2px solid var(--ink);background:#FAFBFC;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.film.on{box-shadow:4px 4px 0 var(--orange)}
+.ft{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.film h3{font:700 19px/1.15 'Space Grotesk';margin:0 0 2px;letter-spacing:-.01em}
+.film .by{font-size:12px;color:var(--subtle);margin-bottom:8px}
+.kv{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--ink);background:#fff}
+.kv div{padding:6px 8px;border-right:1px solid var(--soft)}
+.kv div:last-child{border:0}
+.kv b{display:block;font:800 13px 'JetBrains Mono'}
+.kv span{font:700 9px 'JetBrains Mono';text-transform:uppercase;color:var(--subtle);letter-spacing:.05em}
+.dist{margin-top:8px}
+.why{font-size:11.5px;color:var(--subtle);margin-top:6px}
+.step{display:grid;grid-template-columns:38px 1fr 38px;border:2px solid var(--ink)}
+.step button{border:0;background:var(--volt);font:800 18px 'JetBrains Mono';cursor:pointer}
+.step button:first-child{background:#fff;border-right:2px solid var(--ink)}
+.step button:last-child{border-left:2px solid var(--ink)}
+.step output{display:grid;place-items:center;font:800 16px 'JetBrains Mono'}
+.film .wt{font:700 11px 'JetBrains Mono';color:var(--subtle);text-align:center}
+.film .wt.bad{color:var(--red)}
+/* side panels */
+.pan{padding:16px}
+.pan h3{font:800 12px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+.bud{display:flex;justify-content:space-between;align-items:baseline}
+.bud b{font:800 30px 'JetBrains Mono'}
+.meter{height:14px;border:2px solid var(--ink);margin:8px 0 6px;position:relative;background:#fff}
+.meter u{position:absolute;inset:0 auto 0 0;background:var(--orange)}
+.checks{display:grid;gap:4px;margin-top:8px;font-size:12.5px}
+.checks span::before{content:'✕ ';color:var(--red);font-weight:800}
+.checks span.ok::before{content:'✓ ';color:var(--green)}
+.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.cmp th{font:800 9.5px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.06em;color:var(--subtle);text-align:right;padding:6px 6px;border-bottom:2px solid var(--ink)}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp td{padding:7px 6px;border-bottom:1px solid var(--soft);text-align:right;font-family:'JetBrains Mono';font-weight:700}
+.cmp tr.me td{background:#F7FEE0}
+.take{margin-top:10px;font-size:13px;background:#FFF7EE;border-left:4px solid var(--orange);padding:8px 10px}
+svg{display:block;width:100%;height:auto}
+.btn{display:block;width:100%;text-align:center;font:800 13px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.04em;padding:13px 16px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--volt);cursor:pointer}
+.btn:disabled{background:#E2E8F0;color:var(--subtle);cursor:not-allowed}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.an{padding:18px}
+.an h3{font:700 19px/1.15 'Space Grotesk';margin:6px 0 4px}
+.an .sub{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+table.lb{width:100%;border-collapse:collapse;font-size:13px}
+table.lb th{font:800 10px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);text-align:left;padding:10px 12px;border-bottom:2px solid var(--ink)}
+table.lb td{padding:10px 12px;border-bottom:1px solid var(--soft)}
+table.lb .r{text-align:right}
+.method{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);background:#fff;margin-bottom:60px}
+.method div{padding:16px;border-right:1px solid var(--soft);font-size:12.5px;color:#334155}
+.method div:last-child{border:0}
+.method h4{font:800 11px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;color:var(--ink)}
+.method ul{margin:0;padding-left:16px}.method li{margin:0 0 5px}
+@media(max-width:1020px){.game,.ph,.lab{grid-template-columns:1fr}.side{position:static}.method{grid-template-columns:1fr}.nv{display:none}}
+@media(max-width:620px){.film{grid-template-columns:1fr}.film>div+div{border-left:0;border-top:2px solid var(--ink)}.kv{grid-template-columns:repeat(3,1fr)}.wallet span:not(.t){display:none}.wrap{padding:0 14px}.rules{grid-template-columns:1fr}.lb-wrap{overflow-x:auto}table.lb{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="mockbar">Mockup · Judul film &amp; PH fiktif · Budget, pra-jual &amp; syarat = estimasi admin · Sebaran penonton = data nyata 2023–2025</div>
+<header class="hd"><div class="wrap">
+  <div class="logo">Cinema<b>//</b>Trekkr</div>
+  <nav class="nv"><a href="index.html">Pasar</a><a class="on" href="slate.html">Slate Challenge</a><a href="index.html#lab">Lab Data</a><a href="#peringkat">Peringkat</a><a href="#metode">Metodologi</a></nav>
+  <div class="wallet"><span class="t">● Dana Rp 10 M (virtual)</span><span>Musim 2027-A</span></div>
+</div></header>
+
+<main class="wrap">
+  <section class="ph">
+    <div>
+      <div class="eyebrow">Slate Challenge · simulasi investor film</div>
+      <h1>Satu film itu <em>lotre</em>. Satu slate itu <em>strategi</em>.</h1>
+      <p class="lead">Kamu memegang dana virtual Rp 10 M untuk membiayai film nasional yang tayang 2027. Wajib disebar ke beberapa film, karena itulah cara investor sungguhan menekan risiko rugi. Hasilnya dihitung dari penonton nyata setelah film tayang, lalu dibandingkan dengan indeks slate.</p>
+    </div>
+    <div class="rules" id="rules"></div>
+  </section>
+  <div class="disc"><b>Hanya simulasi edukasi.</b> Judul, rumah produksi, budget, pendapatan pra-jual (OTT, TV, sponsor) dan syarat bagi hasil adalah estimasi admin, bukan angka resmi film mana pun dan bukan penawaran investasi. Dana dan hasilnya virtual; tidak bisa dibeli, dicairkan, atau ditukar.</div>
+
+  <div class="sec"><h2>Susun slate-mu</h2><p>Kurva kecil = distribusi penonton model (P10–P90). Tekan + / − untuk menambah atau mengurangi Rp 0,5 M.</p></div>
+  <div class="game">
+    <div class="films" id="films"></div>
+    <aside class="side">
+      <div class="card pan" id="budget"></div>
+      <div class="card pan" id="risk"></div>
+      <button class="btn" id="lock">Kunci slate (batas: 31 Jan 2027)</button>
+    </aside>
+  </div>
+
+  <div class="sec"><h2>Pelajaran dari data</h2><p>Kenapa slate wajib, dihitung dari simulasi yang sama.</p></div>
+  <div class="lab">
+    <article class="card an" id="divers"></article>
+    <article class="card an" id="tail"></article>
+  </div>
+
+  <div class="sec" id="peringkat"><h2>Peringkat musim 2026-B (selesai)</h2><p>Skor = MOIC kamu − MOIC indeks slate. Disesuaikan risiko: dibagi sebaran hasil antar film di slate-mu.</p></div>
+  <div class="card lb-wrap"><table class="lb" id="lbt"></table></div>
+
+  <div class="sec" id="metode"><h2>Cara simulasi bekerja</h2></div>
+  <div class="method">
+    <div><h4>Penonton</h4><ul><li>Median model = median semua film × √(median genre ÷ semua) × √(median asal cerita ÷ semua), dari 262 film nasional 2023–2025. Akar kuadrat mencegah efek genre dan asal cerita terhitung ganda.</li><li>Dikoreksi musim: × √(indeks bulan tayang).</li><li>Sebaran lognormal; σ = rata-rata σ log genre &amp; asal cerita, dikali 0,65 karena admin sudah menyaring proyek (asumsi; dikalibrasi ulang setelah musim pertama).</li><li>Satu faktor pasar bersama (σ = 0,15) membuat film satu tahun bisa sama-sama naik atau turun.</li></ul></div>
+    <div><h4>Uang</h4><ul><li>Pendapatan bioskop = penonton × Rp 14.450 bersih per penonton (setelah pajak tontonan, bagian bioskop, fee distribusi).</li><li>Pra-jual (OTT, TV, sponsor) estimasi admin × 90% realisasi.</li><li>Porsi kamu di film = investasimu ÷ budget film.</li><li>Waterfall per film: investor menerima semua porsinya sampai BEP, lalu laba dibagi sesuai porsi investor.</li></ul></div>
+    <div><h4>Skor &amp; batasan</h4><ul><li>MOIC = uang kembali ÷ modal. Indeks = dana dibagi rata ke semua film slate.</li><li>Versi lengkap (diskonto, jadwal kas, IRR, cross-collateralization) ada di /cinema/simulasi.</li><li>Tidak menghitung film batal, telat bayar, biaya P&amp;A tambahan, atau pajak.</li><li>Hasil akhir memakai total penonton Cinepoint, sehingga butuh scraper total per film.</li></ul></div>
+  </div>
+</main>
+
+<script>
+/* ===== data nyata (cinema/data, 2023–2025) ===== */
+const GEN = {Horor:{m:249380,s:1.92,n:126},Drama:{m:75480,s:2.16,n:88},Komedi:{m:103031,s:2.14,n:32},Laga:{m:187540,s:1.78,n:10},Animasi:{m:111654,s:2.36,n:4}};
+const IP  = {'Orisinal':{m:90127,s:1.96,n:176},'Sekuel/franchise':{m:343813,s:1.38,n:21},'Novel/komik':{m:291940,s:1.53,n:21},'Viral/kisah nyata':{m:1449574,s:2.61,n:20},'Remake':{m:320710,s:1.55,n:15}};
+const ALL_MED = 157766;
+const MON = [0.67,0.89,0.49,1.68,1.27,1.22,1.18,0.96,0.67,0.64,0.84,1.48];
+const BL = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const NPA = 14450, REAL = .9, SM = .15, N = 4000, FUND = 10, MINF = 4, CAP = .30;
+
+/* ===== slate contoh (fiktif; estimasi admin) ===== */
+const FILMS = [
+ {t:'Penunggu Kos Melati',ph:'PH Fiktif A',g:'Horor',ip:'Viral/kisah nyata',mon:4,budget:9,pre:{ott:3,tv:.5,sp:.5},bep:110,share:60},
+ {t:'Sumpah Pocong Kembar',ph:'PH Fiktif B',g:'Horor',ip:'Orisinal',mon:2,budget:6,pre:{ott:2,tv:.3,sp:.2},bep:100,share:55},
+ {t:'Ngakak Sekampung 2',ph:'PH Fiktif C',g:'Komedi',ip:'Sekuel/franchise',mon:6,budget:12,pre:{ott:4.5,tv:1,sp:1.5},bep:115,share:60},
+ {t:'Langit di Atas Wamena',ph:'PH Fiktif D',g:'Drama',ip:'Novel/komik',mon:5,budget:10,pre:{ott:3.5,tv:.8,sp:1},bep:105,share:65},
+ {t:'Rumah Tanpa Ibu',ph:'PH Fiktif E',g:'Drama',ip:'Orisinal',mon:9,budget:7,pre:{ott:2.5,tv:.4,sp:.3},bep:100,share:70},
+ {t:'Garuda Senyap',ph:'PH Fiktif F',g:'Laga',ip:'Orisinal',mon:8,budget:22,pre:{ott:8,tv:1.5,sp:2},bep:110,share:55},
+ {t:'Si Kancil Antariksa',ph:'Studio Fiktif G',g:'Animasi',ip:'Orisinal',mon:12,budget:18,pre:{ott:6,tv:2,sp:2.5},bep:100,share:60},
+ {t:'Pengabdi Rawa (Remake)',ph:'PH Fiktif H',g:'Horor',ip:'Remake',mon:10,budget:8,pre:{ott:2.8,tv:.4,sp:.3},bep:110,share:60},
+ {t:'Bapak Ojol Juara',ph:'PH Fiktif I',g:'Drama',ip:'Viral/kisah nyata',mon:4,budget:9,pre:{ott:3,tv:.6,sp:1.2},bep:105,share:60},
+ {t:'Kantor Kocar-Kacir',ph:'PH Fiktif J',g:'Komedi',ip:'Orisinal',mon:11,budget:8,pre:{ott:2.6,tv:.4,sp:.6},bep:100,share:65},
+];
+FILMS.forEach(f=>{
+  const G=GEN[f.g], I=IP[f.ip];
+  // efek genre & asal cerita masing-masing diberi bobot 0,5 (log) supaya tidak dihitung ganda
+  f.p50 = ALL_MED*Math.pow(G.m/ALL_MED,.5)*Math.pow(I.m/ALL_MED,.5)*Math.sqrt(MON[f.mon-1]);
+  f.sig = 0.65*(G.s+I.s)/2;
+  f.p10 = f.p50*Math.exp(-1.2816*f.sig); f.p90 = f.p50*Math.exp(1.2816*f.sig);
+  f.preTot = f.pre.ott+f.pre.tv+f.pre.sp;
+  f.alloc = 0;
+});
+// slate awal contoh
+[[0,2],[2,2],[3,1.5],[6,1.5],[8,1.5],[9,1.5]].forEach(([i,a])=>FILMS[i].alloc=a);
+
+/* ===== helpers ===== */
+const fmt=(v,d=0)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const k=n=>n>=1e6?fmt(n/1e6,n>=1e7?0:1)+' jt':fmt(n/1e3)+' rb';
+const pct=(p,d=0)=>fmt(p*100,d)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const INK='#090D14',OR='#FF5900',VOLT='#D2F802',SOFT='#E2E8F0';
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.floor(p*(s.length-1))))]};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+
+/* Simulasi bersama: satu matriks hasil per film per skenario (Rp M per Rp 1 M investasi = MOIC film) */
+const SIMS = (()=>{
+  const r=rng(2027), out=FILMS.map(()=>new Float64Array(N)), adm=FILMS.map(()=>new Float64Array(N));
+  for(let i=0;i<N;i++){
+    const zm=gauss(r);
+    FILMS.forEach((f,j)=>{
+      const si=Math.sqrt(Math.max(f.sig*f.sig-SM*SM,.01));
+      const a=f.p50*Math.exp(SM*zm+si*gauss(r)); adm[j][i]=a;
+      const rev=a*NPA/1e9 + f.preTot*REAL;          // pendapatan film (Rp M)
+      const per1=rev/f.budget;                       // pendapatan per Rp 1 M budget
+      const cap=f.bep/100;                           // waterfall per Rp 1 M investasi
+      out[j][i]= per1<=cap ? per1 : cap+(per1-cap)*f.share/100;
+    });
+  }
+  return {out,adm};
+})();
+FILMS.forEach((f,j)=>{const o=SIMS.out[j];f.pBep=o.filter(x=>x>=1).length/N;f.eMoic=mean(o);f.medMoic=q(o,.5);f.beAdm=Math.max(0,(f.budget-f.preTot*REAL)*1e9/NPA)});
+
+function portfolio(w){ // w: bobot Rp M per film
+  const tot=w.reduce((a,b)=>a+b,0); if(!tot) return null;
+  const m=new Float64Array(N);
+  for(let i=0;i<N;i++){let s=0;for(let j=0;j<w.length;j++) if(w[j]) s+=w[j]*SIMS.out[j][i]; m[i]=s/tot}
+  const arr=[...m];
+  return {arr,pLoss:arr.filter(x=>x<1).length/N,p10:q(arr,.1),p50:q(arr,.5),p90:q(arr,.9),e:mean(arr),pBig:arr.filter(x=>x<.5).length/N};
+}
+
+/* ===== render ===== */
+function spark(f){
+  const W=200,H=34, lo=Math.log(10e3), hi=Math.log(10e6), X=v=>8+(Math.log(Math.max(10e3,Math.min(10e6,v)))-lo)/(hi-lo)*(W-16);
+  const mu=Math.log(f.p50), s=f.sig; let d='';
+  for(let i=0;i<=60;i++){const lv=lo+(hi-lo)*i/60, y=Math.exp(-((lv-mu)**2)/(2*s*s)); d+=(i?'L':'M')+(8+i/60*(W-16)).toFixed(1)+' '+(H-6-y*(H-12)).toFixed(1)}
+  return `<svg viewBox="0 0 ${W} ${H}" class="dist" aria-label="Distribusi penonton">
+   <rect x="${X(f.p10)}" y="2" width="${X(f.p90)-X(f.p10)}" height="${H-8}" fill="rgba(255,89,0,.12)"/>
+   <path d="${d}" fill="none" stroke="${INK}" stroke-width="2"/>
+   <line x1="${X(f.beAdm)}" x2="${X(f.beAdm)}" y1="0" y2="${H-6}" stroke="${OR}" stroke-width="2.5"/>
+   <line x1="8" x2="${W-8}" y1="${H-6}" y2="${H-6}" stroke="${INK}"/>
+   ${['10rb','100rb','1jt','10jt'].map((t,i)=>`<text x="${8+i/3*(W-16)}" y="${H}" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#64748B" text-anchor="${i===0?'start':i===3?'end':'middle'}">${t}</text>`).join('')}
+  </svg>`;
+}
+function renderFilms(){
+  const tot=FILMS.reduce((a,f)=>a+f.alloc,0);
+  $('#films').innerHTML=FILMS.map((f,i)=>{
+    const w=tot?f.alloc/tot:0, bad=w>CAP+1e-9;
+    return `<article class="card film ${f.alloc?'on':''}">
+     <div>
+      <div class="ft"><span class="chip k">${f.g}</span><span class="chip g">${f.ip}</span><span class="chip g">Tayang ${BL[f.mon-1]} 2027</span><span class="chip ${f.pBep>=.5?'v':'w'}">P(balik modal) ${pct(f.pBep)}</span></div>
+      <h3>${esc(f.t)}</h3><div class="by">${f.ph} · syarat: BEP ${f.bep}% lalu porsi investor ${f.share}%</div>
+      <div class="kv">
+       <div><span>Budget*</span><b>Rp ${fmt(f.budget,1)} M</b></div>
+       <div><span>Pra-jual*</span><b>Rp ${fmt(f.preTot,1)} M</b></div>
+       <div><span>P50 penonton</span><b>${k(f.p50)}</b></div>
+       <div><span>P90</span><b>${k(f.p90)}</b></div>
+       <div><span>Impas</span><b style="color:${OR}">${k(f.beAdm)}</b></div>
+      </div>
+      ${spark(f)}
+      <div class="why">Pra-jual = OTT ${fmt(f.pre.ott,1)} + TV ${fmt(f.pre.tv,1)} + sponsor ${fmt(f.pre.sp,1)} (estimasi admin). Median ${f.g.toLowerCase()} ${k(GEN[f.g].m)} (n=${GEN[f.g].n}) · ${f.ip.toLowerCase()} ${k(IP[f.ip].m)} (n=${IP[f.ip].n}) · indeks ${BL[f.mon-1]} ${fmt(MON[f.mon-1],2)}×. Garis oranye = penonton impas.</div>
+     </div>
+     <div>
+      <div class="lbl" style="text-align:center">Investasimu</div>
+      <div class="step"><button data-i="${i}" data-d="-0.5" aria-label="Kurangi">−</button><output>Rp ${fmt(f.alloc,1)} M</output><button data-i="${i}" data-d="0.5" aria-label="Tambah">+</button></div>
+      <div class="wt ${bad?'bad':''}">${pct(w)} dari slate${bad?' · melebihi 30%':''}</div>
+      <div class="wt">Porsimu di film: ${pct(f.alloc/f.budget,1)}</div>
+     </div>
+    </article>`}).join('');
+}
+function renderSide(){
+  const w=FILMS.map(f=>f.alloc), tot=w.reduce((a,b)=>a+b,0), nF=w.filter(x=>x>0).length, maxW=tot?Math.max(...w)/tot:0;
+  const ok1=Math.abs(tot-FUND)<1e-9, ok2=nF>=MINF, ok3=maxW<=CAP+1e-9, ok4=FILMS.every(f=>f.alloc<=f.budget*.5);
+  $('#budget').innerHTML=`<h3>Dana</h3>
+   <div class="bud"><span class="lbl">Terpakai</span><b>Rp ${fmt(tot,1)} / ${FUND} M</b></div>
+   <div class="meter"><u style="width:${Math.min(100,tot/FUND*100)}%"></u></div>
+   <div class="checks"><span class="${ok1?'ok':''}">Seluruh dana Rp ${FUND} M terpakai</span><span class="${ok2?'ok':''}">Minimal ${MINF} film (sekarang ${nF})</span><span class="${ok3?'ok':''}">Maks. 30% dana di satu film (sekarang ${pct(maxW)})</span><span class="${ok4?'ok':''}">Maks. 50% budget satu film</span></div>`;
+  $('#lock').disabled=!(ok1&&ok2&&ok3&&ok4);
+  const me=portfolio(w), idx=portfolio(FILMS.map(()=>1));
+  const best=FILMS.reduce((b,f,j)=>f.eMoic>FILMS[b].eMoic?j:b,0);
+  const one=portfolio(FILMS.map((_,j)=>j===best?1:0));
+  const singles=FILMS.map((_,j)=>portfolio(FILMS.map((_,i)=>i===j?1:0))), avg=key=>mean(singles.map(p=>p[key]));
+  const rnd={pLoss:avg('pLoss'),pBig:avg('pBig'),p10:avg('p10'),p50:avg('p50'),p90:avg('p90'),e:avg('e')};
+  if(!me){$('#risk').innerHTML='<h3>Risiko slate</h3><p class="lbl">Belum ada alokasi.</p>';return}
+  // histogram
+  const W=360,H=130,bins=24,lo=0,hi=2.4,cnt=new Array(bins).fill(0);
+  me.arr.forEach(x=>{const b=Math.min(bins-1,Math.max(0,Math.floor((x-lo)/(hi-lo)*bins)));cnt[b]++});
+  const mx=Math.max(...cnt),bw=(W-20)/bins,X=v=>10+(v-lo)/(hi-lo)*(W-20);
+  let g=cnt.map((c,b)=>{const x=10+b*bw,v=lo+(b+.5)*(hi-lo)/bins;return `<rect x="${x+1}" y="${H-20-(c/mx)*(H-34)}" width="${bw-2}" height="${(c/mx)*(H-34)}" fill="${v<1?'#CBD5E1':OR}" stroke="${INK}" stroke-width="1"/>`}).join('');
+  g+=`<line x1="${X(1)}" x2="${X(1)}" y1="6" y2="${H-20}" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(1)+4}" y="14" font-family="JetBrains Mono" font-size="9" font-weight="800">BALIK MODAL 1,0×</text>`;
+  [0,.5,1,1.5,2].forEach(v=>g+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#64748B">${fmt(v,1)}×</text>`);
+  const row=(n,p,cls='')=>`<tr class="${cls}"><td>${n}</td><td class="${p.pLoss>.5?'neg':''}">${pct(p.pLoss)}</td><td>${fmt(p.p10,2)}×</td><td>${fmt(p.p50,2)}×</td><td>${fmt(p.p90,2)}×</td><td>${fmt(p.e,2)}×</td></tr>`;
+  $('#risk').innerHTML=`<h3>Risiko slate · ${fmt(N)} simulasi</h3>
+   <div class="lbl">Distribusi pengembalian (MOIC)</div>
+   <svg viewBox="0 0 ${W} ${H}">${g}</svg>
+   <table class="cmp"><tr><th>Strategi</th><th>P(rugi)</th><th>P10</th><th>Median</th><th>P90</th><th>Rata²</th></tr>
+    ${row('Slate kamu',me,'me')}${row('Indeks (rata 10 film)',idx)}${row('All-in 1 film acak',rnd)}${row('All-in film terbaik versi model',one)}</table>
+   <div class="take">Peluang rugi slatemu <b class="num">${pct(me.pLoss)}</b> vs <b class="num">${pct(rnd.pLoss)}</b> untuk satu film acak; peluang kehilangan lebih dari separuh modal <b class="num">${pct(me.pBig)}</b> vs <b class="num">${pct(rnd.pBig)}</b>. All-in ke film "terbaik" terlihat menggiurkan, tapi hanya benar jika modelnya benar; P90-nya lebar karena satu film tetap lotre.</div>`;
+}
+function renderLab(){
+  // kurva diversifikasi: rata-rata P(rugi) & P(hilang >50%) untuk n film acak, bobot rata
+  const r=rng(11), xs=[1,2,3,4,5,6,8,10], pl=[], pb=[];
+  xs.forEach(n=>{let a=0,b=0,T=60;for(let t=0;t<T;t++){const idx=[...FILMS.keys()].sort(()=>r()-.5).slice(0,n);const p=portfolio(FILMS.map((_,j)=>idx.includes(j)?1:0));a+=p.pLoss;b+=p.pBig}pl.push(a/T);pb.push(b/T)});
+  const W=540,H=230,L=44,R=14,T=14,B=30,X=i=>L+i*(W-L-R)/(xs.length-1),Y=v=>T+(1-v)*(H-T-B);
+  let g='';
+  for(let t=0;t<=4;t++){const v=t/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${SOFT}"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#64748B">${pct(v)}</text>`}
+  xs.forEach((x,i)=>g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#64748B">${x} film</text>`);
+  [[pl,OR,'P(rugi)'],[pb,INK,'P(hilang > 50%)']].forEach(([s,c,l])=>{g+=`<path d="${s.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`+s.map((v,i)=>`<rect x="${X(i)-4}" y="${Y(v)-4}" width="8" height="8" fill="${c}" stroke="${INK}"/>`).join('')+`<text x="${X(xs.length-1)-4}" y="${Y(s.at(-1))-9}" text-anchor="end" font-family="JetBrains Mono" font-size="10" font-weight="800" fill="${c}">${l}</text>`});
+  $('#divers').innerHTML=`<div class="lbl">Pelajaran 01 · Diversifikasi</div><h3>Makin banyak film, makin kecil peluang hancur</h3>
+   <p class="sub">Rata-rata 60 slate acak per ukuran, dana dibagi rata, dari 10 film musim ini.</p><svg viewBox="0 0 ${W} ${H}">${g}</svg>
+   <div class="take">Dari 1 ke 5 film, peluang kehilangan lebih dari separuh modal turun dari <b class="num">${pct(pb[0])}</b> ke <b class="num">${pct(pb[4])}</b>. Peluang rugi turun lebih lambat (${pct(pl[0])} → ${pct(pl[4])}). Diversifikasi memangkas kerugian besar; ia tidak mengubah film jelek jadi bagus.</div>`;
+  // ekor panjang: kontribusi film teratas
+  const sh=[];for(let i=0;i<N;i++){const v=FILMS.map((f,j)=>SIMS.adm[j][i]).sort((a,b)=>b-a);sh.push(v[0]/v.reduce((a,b)=>a+b,0))}
+  const hits=FILMS.map((f,j)=>SIMS.adm[j].filter(a=>a>=1e6).length/N);
+  const Wb=540,Hb=230,Lb=150,Rb=50,rowH=(Hb-20)/FILMS.length,Xb=v=>Lb+v*(Wb-Lb-Rb);
+  let gb='';FILMS.forEach((f,j)=>{const y=10+j*rowH;gb+=`<text x="${Lb-8}" y="${y+rowH/2+4}" text-anchor="end" font-family="Plus Jakarta Sans" font-size="11.5" font-weight="700">${esc(f.t)}</text><rect x="${Lb}" y="${y+3}" width="${Xb(hits[j])-Lb}" height="${rowH-6}" fill="${hits[j]>=.3?OR:'#CBD5E1'}" stroke="${INK}" stroke-width="1.2"/><text x="${Xb(hits[j])+5}" y="${y+rowH/2+4}" font-family="JetBrains Mono" font-size="10" font-weight="800">${pct(hits[j])}</text>`});
+  $('#tail').innerHTML=`<div class="lbl">Pelajaran 02 · Ekor panjang</div><h3>Peluang tiap film tembus 1 juta penonton</h3>
+   <p class="sub">Dari simulasi. Satu film yang meledak bisa membayar kerugian beberapa film lain, tetapi tidak ada yang tahu film mana.</p><svg viewBox="0 0 ${Wb} ${Hb}">${gb}</svg>
+   <div class="take">Dalam setengah skenario, satu film terlaris menyumbang ≥ <b class="num">${pct(q(sh,.5))}</b> total penonton seluruh slate. Karena itu slate perlu cukup lebar supaya ikut memegang film yang meledak.</div>`;
+}
+function renderRules(){
+  $('#rules').innerHTML=`<div>Dana virtual<b>Rp ${FUND} M</b></div><div>Minimal<b>${MINF} film</b></div><div>Maks. per film<b>30% dana</b></div><div>Penilaian<b>vs indeks slate</b></div>`;
+}
+function renderLB(){
+  const lb=[['@layarlebar',6,1.42,1.08,'+0,34','+0,61','Diversifier'],['@sinefil_bdg',5,1.31,1.08,'+0,23','+0,48','Pemburu Sleeper Hit'],['@horor.ninja',4,1.52,1.08,'+0,44','+0,29','Spesialis Horor'],['Kamu',6,1.12,1.08,'+0,04','+0,09','Slate Pertama'],['@mamanjuara',4,0.81,1.08,'−0,27','−0,40','—']];
+  $('#lbt').innerHTML='<tr><th>#</th><th>Investor</th><th class="r">Film</th><th class="r">MOIC</th><th class="r">Indeks</th><th class="r">Selisih</th><th class="r">Skor (per risiko)</th><th>Badge</th></tr>'+
+   lb.map((r,i)=>`<tr${r[0]==='Kamu'?' style="background:#F7FEE0"':''}><td class="num">${i+1}</td><td><b>${r[0]}</b></td><td class="r num">${r[1]}</td><td class="r num">${fmt(r[2],2)}×</td><td class="r num">${fmt(r[3],2)}×</td><td class="r num ${r[4][0]==='+'?'pos':'neg'}">${r[4]}</td><td class="r num">${r[5]}</td><td><span class="chip g">${r[6]}</span></td></tr>`).join('')+
+   '<tr><td colspan="8" style="font-size:12px;color:#64748B">Contoh. Perhatikan @horor.ninja: MOIC tertinggi, tapi skor per risiko lebih rendah karena hasilnya bergantung pada sedikit film.</td></tr>';
+}
+$('#films').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const f=FILMS[+b.dataset.i];f.alloc=Math.max(0,Math.min(f.budget*.5,+(f.alloc+ +b.dataset.d).toFixed(1)));renderFilms();renderSide()});
+renderRules();renderFilms();renderSide();renderLab();renderLB();
+</script>
+</body>
+</html>
