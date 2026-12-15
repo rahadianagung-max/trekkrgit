@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Admin — Fantasy Investor Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+<style>
+:root{color-scheme:light}
+.af{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 16px}
+.af .full{grid-column:1/-1}
+.af .act{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.fl{border:2px solid var(--ink);padding:12px 14px;margin-top:12px;background:#fff}
+.fl h3{font-size:16px;margin:0 0 4px;text-transform:none}
+.fl .meta{font-size:13px;color:var(--muted)}
+.fl .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end}
+.fl .act input{max-width:200px}
+.sug{font-size:13px;color:var(--muted);margin:4px 0 0}
+</style>
+</head>
+<body>
+<div id="tk-nav"></div>
+<div id="c-nav" data-back="/cinema/investor"></div>
+<main class="pm">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / <a href="/cinema/investor">Fantasy Investor Film</a> / Admin</p>
+  <h1>Admin musim &amp; film</h1>
+  <div id="gate" class="pm-box" style="margin-top:16px">Memeriksa akses…</div>
+
+  <div id="adm" hidden>
+    <section class="pm-sec pm-box">
+      <h2>Musim</h2>
+      <div class="af">
+        <label class="full">Pilih musim<select id="sel"></select></label>
+      </div>
+      <form id="sf" class="af" autocomplete="off" style="margin-top:12px">
+        <label>Nama<input id="s_name" required placeholder="Musim 2027-A (Jan–Mar)"/></label>
+        <label>Slug<input id="s_slug" required pattern="[a-z0-9][a-z0-9\-]{2,40}" placeholder="2027-a"/></label>
+        <label>Mulai<input id="s_start" type="date" required/></label>
+        <label>Selesai<input id="s_end" type="date" required/></label>
+        <label>Slate dikunci (WIB)<input id="s_lock" type="datetime-local" required/><small>Sebelum film pertama tayang.</small></label>
+        <label>Status<select id="s_status"><option value="draft">draft · hanya admin</option><option value="open">open · dibuka</option></select></label>
+        <label class="full">Catatan untuk pemain<input id="s_note" maxlength="240" placeholder="opsional"/></label>
+        <div class="act full"><button class="pm-btn ink" type="submit" id="s_save">Simpan musim</button><span class="pm-msg" id="s_msg" role="status"></span></div>
+      </form>
+    </section>
+
+    <section class="pm-sec pm-box" id="filmSec" hidden>
+      <h2>Tambah / ubah film</h2>
+      <p class="sug">Semua angka uang dalam Rp miliar dan merupakan <b>estimasi admin untuk simulasi</b>. Setelah slate dikunci, estimasi tidak bisa diubah (adil bagi pemain).</p>
+      <form id="ff" class="af" autocomplete="off" style="margin-top:12px">
+        <input type="hidden" id="f_id"/>
+        <label class="full">Judul<input id="f_title" required maxlength="120"/></label>
+        <label>Rumah produksi<input id="f_ph" maxlength="120"/></label>
+        <label>Genre<select id="f_genre"></select></label>
+        <label>Asal cerita<select id="f_ip"></select></label>
+        <label>Tanggal tayang<input id="f_rel" type="date" required/></label>
+        <label>Budget (Rp M)<input id="f_budget" type="number" step="0.1" min="0.1" required/></label>
+        <label>Pra-jual OTT<input id="f_ott" type="number" step="0.1" min="0" value="0"/></label>
+        <label>Pra-jual TV<input id="f_tv" type="number" step="0.1" min="0" value="0"/></label>
+        <label>Sponsor<input id="f_sp" type="number" step="0.1" min="0" value="0"/></label>
+        <label>BEP investor (%)<input id="f_bep" type="number" step="1" min="50" max="300" value="100"/></label>
+        <label>Porsi investor sesudah BEP (%)<input id="f_share" type="number" step="1" min="0" max="100" value="60"/></label>
+        <label class="full">Judul di Cinepoint (untuk mencari penonton aktual)<input id="f_cine" maxlength="120" placeholder="kosongkan bila sama dengan judul"/></label>
+        <p class="sug full" id="f_model"></p>
+        <div class="act full"><button class="pm-btn ink" type="submit" id="f_save">Tambah film</button><button class="pm-btn" type="button" id="f_reset">Kosongkan</button><span class="pm-msg" id="f_msg" role="status"></span></div>
+      </form>
+    </section>
+
+    <section class="pm-sec" id="listSec" hidden>
+      <h2>Film di musim ini</h2>
+      <div id="list"></div>
+      <div class="pm-box" style="margin-top:16px" id="scoreBox"></div>
+    </section>
+  </div>
+</main>
+<script src="/trekkr-auth.js"></script>
+<script src="/cinema/investor/fi.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var seasons = [], cur = null, films = [];
+
+  function toLocal(ts) { var d = new Date(new Date(ts).getTime() + 7 * 36e5); return d.toISOString().slice(0, 16); }
+  function fromLocal(v) { return v ? v + ":00+07:00" : null; }
+  function num(id) { var v = $(id).value; return v === "" ? null : +v; }
+
+  Object.keys(FI.GEN).forEach(function (g) { $("#f_genre").insertAdjacentHTML("beforeend", "<option>" + g + "</option>"); });
+  Object.keys(FI.IP).forEach(function (g) { $("#f_ip").insertAdjacentHTML("beforeend", "<option>" + g + "</option>"); });
+
+  function fillSeasonForm(s) {
+    $("#s_name").value = s ? s.name : ""; $("#s_slug").value = s ? s.slug : "";
+    $("#s_start").value = s ? s.starts_on : ""; $("#s_end").value = s ? s.ends_on : "";
+    $("#s_lock").value = s ? toLocal(s.lock_at) : ""; $("#s_status").value = s && s.status !== "scored" ? s.status : "draft";
+    $("#s_note").value = s && s.note || "";
+    var locked = s && s.status === "scored";
+    $("#s_save").disabled = !!locked; $("#s_save").textContent = s ? "Simpan perubahan musim" : "Buat musim";
+    $("#filmSec").hidden = !s; $("#listSec").hidden = !s;
+  }
+  function renderSel() {
+    $("#sel").innerHTML = '<option value="">+ Musim baru</option>' + seasons.map(function (s) { return '<option value="' + s.id + '">' + FI.esc(s.name) + ' · ' + s.status + '</option>'; }).join("");
+    $("#sel").value = cur ? cur.id : "";
+  }
+  $("#sel").onchange = function () { cur = seasons.filter(function (s) { return s.id == $("#sel").value; })[0] || null; fillSeasonForm(cur); loadFilms(); };
+
+  $("#sf").onsubmit = function (e) {
+    e.preventDefault();
+    $("#s_msg").textContent = "Menyimpan…";
+    FI.api.adminSeason({ p_id: cur ? cur.id : null, p_slug: $("#s_slug").value.trim(), p_name: $("#s_name").value.trim(), p_starts_on: $("#s_start").value, p_ends_on: $("#s_end").value, p_lock_at: fromLocal($("#s_lock").value), p_status: $("#s_status").value, p_note: $("#s_note").value.trim() || null })
+      .then(function (s) { $("#s_msg").textContent = "Tersimpan."; return reloadSeasons(s.id); })
+      .catch(function (err) { $("#s_msg").textContent = "Gagal: " + err.message; });
+  };
+
+  function modelNote() {
+    if (!cur || !$("#f_rel").value || !$("#f_budget").value) { $("#f_model").textContent = ""; return; }
+    var f = { genre: $("#f_genre").value, ip: $("#f_ip").value, release_date: $("#f_rel").value, budget: +$("#f_budget").value, pre_ott: num("#f_ott") || 0, pre_tv: num("#f_tv") || 0, pre_sp: num("#f_sp") || 0 };
+    var m = FI.model(f, cur);
+    $("#f_model").innerHTML = "Model: P50 <b>" + FI.k(m.p50) + "</b> penonton (P10 " + FI.k(m.p10) + " – P90 " + FI.k(m.p90) + "), impas di <b>" + FI.k(m.beAdm) + "</b>. Bila impas jauh di atas P90, film ini hampir pasti rugi di simulasi; pertimbangkan kembali estimasinya.";
+  }
+  ["#f_genre", "#f_ip", "#f_rel", "#f_budget", "#f_ott", "#f_tv", "#f_sp"].forEach(function (id) { $(id).addEventListener("input", modelNote); });
+
+  function resetFilm() {
+    $("#ff").reset(); $("#f_id").value = ""; $("#f_save").textContent = "Tambah film"; $("#f_msg").textContent = ""; modelNote();
+  }
+  $("#f_reset").onclick = resetFilm;
+  $("#ff").onsubmit = function (e) {
+    e.preventDefault();
+    $("#f_msg").textContent = "Menyimpan…";
+    FI.api.adminFilm({ p_id: $("#f_id").value ? +$("#f_id").value : null, p_season: cur.id, p_title: $("#f_title").value.trim(), p_ph: $("#f_ph").value.trim() || null, p_genre: $("#f_genre").value, p_ip: $("#f_ip").value, p_release: $("#f_rel").value, p_budget: num("#f_budget"), p_pre_ott: num("#f_ott"), p_pre_tv: num("#f_tv"), p_pre_sp: num("#f_sp"), p_bep: num("#f_bep"), p_share: num("#f_share"), p_cine_title: $("#f_cine").value.trim() || null })
+      .then(function () { resetFilm(); $("#f_msg").textContent = "Tersimpan."; return loadFilms(); })
+      .catch(function (err) { $("#f_msg").textContent = "Gagal: " + err.message; });
+  };
+
+  function loadFilms() {
+    if (!cur) { films = []; return Promise.resolve(); }
+    return FI.api.films(cur.id).then(function (r) { films = r || []; renderList(); });
+  }
+  function renderList() {
+    var ph = FI.phase(cur);
+    if (!films.length) { $("#list").innerHTML = '<div class="pm-empty">Belum ada film. Tambahkan minimal ' + (cur.min_films + 2) + ' film agar pemain punya pilihan.</div>'; }
+    else $("#list").innerHTML = films.map(function (f) {
+      var m = FI.model(f, cur);
+      return '<div class="fl" data-id="' + f.id + '"><h3>' + FI.esc(f.title) + '</h3>' +
+        '<div class="meta">' + FI.esc(f.genre) + ' · ' + FI.esc(f.ip) + ' · tayang ' + FI.tgl(f.release_date) + ' · budget Rp ' + FI.fmt(+f.budget, 1) + ' M · pra-jual Rp ' + FI.fmt(FI.preTot(f), 1) + ' M · BEP ' + FI.fmt(+f.bep) + '% / porsi ' + FI.fmt(+f.share) + '% · model P50 ' + FI.k(m.p50) + ', impas ' + FI.k(m.beAdm) + '</div>' +
+        '<div class="meta">Penonton aktual: <b>' + (f.actual_adm != null ? FI.fmt(f.actual_adm) + (f.actual_note ? ' (' + FI.esc(f.actual_note) + ')' : '') : 'belum diisi') + '</b> <span class="cp" data-t="' + FI.esc(f.cine_title || f.title) + '"></span></div>' +
+        '<div class="act">' +
+        (cur.status !== "scored" && ph !== "locked" ? '<button class="pm-btn" data-act="edit">Ubah estimasi</button>' : '') +
+        (cur.status === "draft" ? '<button class="pm-btn" data-act="del">Hapus</button>' : '') +
+        (cur.status !== "scored" ? '<label>Penonton aktual<input type="number" min="0" step="1" data-adm value="' + (f.actual_adm != null ? f.actual_adm : "") + '"/></label><button class="pm-btn ink" data-act="adm">Simpan penonton</button>' : '') +
+        '</div></div>';
+    }).join("");
+    // saran dari Cinepoint
+    Array.prototype.forEach.call(document.querySelectorAll("#list .cp"), function (el) {
+      FI.cinepointTotal(el.dataset.t).then(function (b) {
+        if (!b) { el.textContent = "· Cinepoint: judul belum ditemukan di data 10 besar."; return; }
+        el.innerHTML = "· Cinepoint: total <b>" + FI.fmt(b.total) + "</b> per " + FI.tgl(b.date) + ' <button class="pm-btn" style="min-height:32px;padding:0 10px;font-size:12px" data-use="' + b.total + '" data-date="' + b.date + '">Pakai</button>';
+      });
+    });
+    var missing = films.filter(function (f) { return f.actual_adm == null; }).length;
+    $("#scoreBox").innerHTML = cur.status === "scored" ? "Musim sudah dinilai " + FI.wib(cur.scored_at) + "." :
+      '<b>Nilai musim</b><p class="sug">Bisa dijalankan setelah slate dikunci dan semua film punya penonton aktual (' + (films.length - missing) + '/' + films.length + ' terisi). Penilaian bersifat final.</p><button class="pm-btn ora" id="score"' + (ph === "locked" && !missing && films.length ? "" : " disabled") + '>Nilai semua slate</button> <span class="pm-msg" id="sc_msg" role="status"></span>';
+  }
+
+  $("#list").addEventListener("click", function (e) {
+    var row = e.target.closest(".fl"); if (!row) return;
+    var f = films.filter(function (x) { return x.id == row.dataset.id; })[0];
+    var use = e.target.closest("button[data-use]");
+    if (use) { row.querySelector("[data-adm]").value = use.dataset.use; row.dataset.note = "Cinepoint per " + use.dataset.date; return; }
+    var act = e.target.dataset.act;
+    if (act === "edit") {
+      $("#f_id").value = f.id; $("#f_title").value = f.title; $("#f_ph").value = f.ph || ""; $("#f_genre").value = f.genre; $("#f_ip").value = f.ip;
+      $("#f_rel").value = f.release_date; $("#f_budget").value = f.budget; $("#f_ott").value = f.pre_ott; $("#f_tv").value = f.pre_tv; $("#f_sp").value = f.pre_sp;
+      $("#f_bep").value = f.bep; $("#f_share").value = f.share; $("#f_cine").value = f.cine_title || "";
+      $("#f_save").textContent = "Simpan perubahan film"; modelNote(); $("#filmSec").scrollIntoView({ behavior: "smooth" });
+    } else if (act === "del") {
+      if (!confirm("Hapus film " + f.title + "?")) return;
+      FI.api.adminFilmDelete(f.id).then(loadFilms).catch(function (err) { alert(err.message); });
+    } else if (act === "adm") {
+      var v = row.querySelector("[data-adm]").value;
+      if (v === "") return;
+      FI.api.adminActual(f.id, Math.round(+v), row.dataset.note || "Diisi admin").then(loadFilms).catch(function (err) { alert(err.message); });
+    }
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.id !== "score") return;
+    if (!confirm("Nilai semua slate " + cur.name + "? Penilaian final dan tidak bisa diulang.")) return;
+    e.target.disabled = true;
+    FI.api.adminScore(cur.id).then(function (n) { $("#sc_msg").textContent = n + " slate dinilai."; return reloadSeasons(cur.id); })
+      .catch(function (err) { $("#sc_msg").textContent = "Gagal: " + err.message; e.target.disabled = false; });
+  });
+
+  function reloadSeasons(keepId) {
+    return FI.api.seasons().then(function (r) {
+      seasons = r || [];
+      cur = seasons.filter(function (s) { return s.id == keepId; })[0] || null;
+      renderSel(); fillSeasonForm(cur); return loadFilms();
+    });
+  }
+
+  if (!FI.signedIn()) {
+    $("#gate").innerHTML = 'Masuk dulu dengan akun admin. <button class="pm-btn ink" id="lg">Masuk</button>';
+    $("#lg").onclick = FI.login; return;
+  }
+  FI.api.isAdmin().then(function (ok) {
+    if (!ok) { $("#gate").textContent = "Akun ini bukan admin Prediksi / Fantasy Investor."; return; }
+    $("#gate").hidden = true; $("#adm").hidden = false;
+    return FI.api.seasons().then(function (r) {
+      seasons = r || [];
+      cur = seasons.filter(function (s) { return s.status !== "scored"; })[0] || null;
+      renderSel(); fillSeasonForm(cur); return loadFilms();
+    });
+  }).catch(function (err) { $("#gate").textContent = "Gagal: " + err.message; });
+})();
+</script>
+<script src="/trekkr-nav.js" defer></script>
+<script src="/cinema/cnav.js" defer></script>
+</body>
+</html>

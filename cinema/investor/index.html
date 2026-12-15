@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Fantasy Investor Film — Cinema Trekkr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+<style>
+/* Fantasy Investor Film — PlayRank League theme. Angka film = estimasi admin (simulasi). */
+:root{color-scheme:light}
+.fi-rules{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);background:#fff;margin-top:16px}
+.fi-rules div{padding:10px 12px;border-right:1px solid var(--line,#E2E8F0);font-size:12.5px;color:var(--muted)}
+.fi-rules div:last-child{border:0}
+.fi-rules b{display:block;font:800 16px var(--mono);color:var(--ink);white-space:nowrap}
+.fi-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.fi-bar select{width:auto;min-width:200px}
+.fi-game{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+.fi-side{position:sticky;top:76px;display:grid;gap:16px}
+.fi-films{display:grid;gap:12px}
+.fi-film{display:grid;grid-template-columns:minmax(0,1fr) 200px;border:2px solid var(--ink);background:#fff;box-shadow:var(--shadow)}
+.fi-film.on{box-shadow:4px 4px 0 var(--orange)}
+.fi-film>div{padding:14px 16px;min-width:0}
+.fi-film>div+div{border-left:2px solid var(--ink);background:#FAFBFC;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.fi-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.fi-chip{display:inline-block;font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border:1.5px solid var(--ink);background:#fff;white-space:nowrap}
+.fi-chip.k{background:var(--ink);color:var(--volt)}.fi-chip.g{background:#F1F5F9;color:var(--muted);border-color:#CBD5E1}.fi-chip.v{background:var(--volt)}.fi-chip.w{background:#FFF7EE;color:#9A3412;border-color:#9A3412}.fi-chip.o{background:var(--orange);color:#fff}
+.fi-film h3{font:700 19px/1.15 var(--disp,'Space Grotesk');margin:0 0 2px;text-transform:none;letter-spacing:-.01em}
+.fi-by{font-size:12px;color:var(--muted);margin-bottom:8px}
+.fi-kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid var(--ink);background:#fff}
+.fi-kv div{padding:6px 8px;border-right:1px solid #E2E8F0;min-width:0}
+.fi-kv div:last-child{border:0}
+.fi-kv b{display:block;font:800 13px var(--mono);white-space:nowrap}
+.fi-kv span{font:700 9px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.fi-why{font-size:11.5px;color:var(--muted);margin-top:6px}
+.fi-step{display:grid;grid-template-columns:40px 1fr 40px;border:2px solid var(--ink)}
+.fi-step button{border:0;background:var(--volt);font:800 18px var(--mono);cursor:pointer;min-height:44px}
+.fi-step button:first-child{background:#fff;border-right:2px solid var(--ink)}
+.fi-step button:last-child{border-left:2px solid var(--ink)}
+.fi-step button[disabled]{opacity:.35;cursor:not-allowed}
+.fi-step output{display:grid;place-items:center;font:800 15px var(--mono);white-space:nowrap}
+.fi-wt{font:700 11px var(--mono);color:var(--muted);text-align:center}
+.fi-wt.bad{color:var(--red)}
+.fi-lbl{font:800 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fi-bud{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fi-bud b{font:800 26px var(--mono);white-space:nowrap}
+.fi-meter{height:14px;border:2px solid var(--ink);margin:8px 0 6px;position:relative;background:#fff}
+.fi-meter u{position:absolute;inset:0 auto 0 0;background:var(--orange)}
+.fi-checks{display:grid;gap:4px;margin-top:8px;font-size:13px}
+.fi-checks span::before{content:'✕ ';color:var(--red);font-weight:800}
+.fi-checks span.ok::before{content:'✓ ';color:var(--green)}
+.fi-cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.fi-cmp th{font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:6px;border-bottom:2px solid var(--ink)}
+.fi-cmp th:first-child,.fi-cmp td:first-child{text-align:left}
+.fi-cmp td{padding:7px 6px;border-bottom:1px solid #E2E8F0;text-align:right;font-family:var(--mono);font-weight:700}
+.fi-cmp tr.me td{background:#F7FEE0}
+.fi-take{margin-top:10px;font-size:13px;background:#FFF7EE;border-left:4px solid var(--orange);padding:8px 10px}
+.fi-res{font:800 13px var(--mono);padding:6px 8px;border:1.5px solid var(--ink);text-align:center}
+.fi-res.up{background:#ECFDF5;color:var(--green)}.fi-res.dn{background:#FEF2F2;color:var(--red)}
+.fi-lb-wrap{overflow-x:auto}
+.fi-method{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);background:#fff}
+.fi-method div{padding:16px;border-right:1px solid #E2E8F0;font-size:13px;color:#334155}
+.fi-method div:last-child{border:0}
+.fi-method h4{font:800 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;color:var(--ink)}
+.fi-method ul{margin:0;padding-left:16px}.fi-method li{margin:0 0 5px}
+svg{display:block;width:100%;height:auto}
+@media(max-width:1020px){.fi-game{grid-template-columns:1fr}.fi-side{position:static}.fi-method{grid-template-columns:1fr}.fi-method div{border-right:0;border-bottom:1px solid #E2E8F0}}
+@media(max-width:640px){.fi-film{grid-template-columns:1fr}.fi-film>div+div{border-left:0;border-top:2px solid var(--ink)}.fi-kv{grid-template-columns:repeat(3,minmax(0,1fr))}.fi-kv div:nth-child(3){border-right:0}.fi-kv div:nth-child(-n+3){border-bottom:1px solid #E2E8F0}.fi-rules{grid-template-columns:1fr 1fr}.fi-rules div:nth-child(2){border-right:0}.fi-rules div:nth-child(-n+2){border-bottom:1px solid #E2E8F0}.fi-bar select{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div id="tk-nav"></div>
+<div id="c-nav" data-back="/cinema"></div>
+<main class="pm">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / Fantasy Investor Film</p>
+  <span class="pm-tag volt">Beta · simulasi edukasi</span>
+  <h1>Fantasy Investor Film</h1>
+  <p class="pm-lede">Kamu memegang dana virtual untuk membiayai film nasional yang akan tayang. Dana wajib disebar ke beberapa film (slate), karena begitulah investor menekan risiko rugi. Hasilnya dihitung dari penonton nyata Cinepoint setelah film tayang, lalu dibandingkan dengan indeks rata semua film musim itu.</p>
+  <div class="fi-rules" id="rules"></div>
+  <div class="pm-disc" style="margin-top:14px"><b>Hanya simulasi edukasi.</b> Budget, pendapatan pra-jual (OTT, TV, sponsor) dan syarat bagi hasil adalah <b>estimasi admin</b>, bukan angka resmi film mana pun, dan bukan penawaran investasi. Dana dan hasilnya virtual; tidak bisa dibeli, dicairkan, atau ditukar.</div>
+
+  <div class="fi-bar" id="bar"></div>
+  <div id="app"><div class="pm-box" style="margin-top:16px">Memuat musim…</div></div>
+
+  <section class="pm-sec" id="metode">
+    <h2>Cara simulasi bekerja</h2>
+    <div class="fi-method">
+      <div><h4>Penonton (model)</h4><ul><li>Median = median semua film × √(median genre ÷ semua) × √(median asal cerita ÷ semua) × √(indeks bulan tayang), dari 262 film nasional 2023–2025.</li><li>Sebaran lognormal; σ = 0,65 × rata-rata σ log genre &amp; asal cerita. Satu faktor pasar bersama (σ 0,15).</li><li>Model hanya alat bantu. Kamu boleh tidak setuju dengannya — di situlah keahlianmu diuji.</li></ul></div>
+      <div><h4>Uang</h4><ul><li>Pendapatan bioskop = penonton × Rp 14.450 bersih per penonton.</li><li>Pra-jual (OTT, TV, sponsor) = estimasi admin × 90% realisasi.</li><li>Waterfall per film: investor menerima seluruh pendapatan proporsional sampai BEP, lalu laba dibagi sesuai porsi investor.</li></ul></div>
+      <div><h4>Skor</h4><ul><li>MOIC = uang kembali ÷ modal.</li><li>Selisih = MOIC slate − MOIC indeks (dana rata ke semua film musim).</li><li>Peringkat memakai skor per risiko = selisih ÷ sebaran MOIC film-film di slate-mu (minimal 0,10).</li><li>Penonton aktual = total kumulatif Cinepoint, dicatat admin setelah film selesai tayang.</li></ul></div>
+    </div>
+  </section>
+</main>
+<script src="/trekkr-auth.js"></script>
+<script src="/cinema/investor/fi.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var INK = "#090D14", OR = "#FF5900";
+  var st = { seasons: [], s: null, films: [], out: null, alloc: {}, mine: null, handle: "", admin: false, crowd: null, lb: null, msg: "" };
+
+  function rulesHtml(s) {
+    s = s || { fund: 10, min_films: 4, max_share: .3, max_of_budget: .5 };
+    return '<div>Dana virtual<b>Rp ' + FI.fmt(s.fund) + ' M</b></div><div>Minimal<b>' + s.min_films + ' film</b></div><div>Maks. per film<b>' + FI.pct(+s.max_share) + ' dana</b></div><div>Maks. dari budget<b>' + FI.pct(+s.max_of_budget) + '</b></div>';
+  }
+  $("#rules").innerHTML = rulesHtml();
+
+  function spark(f) {
+    var m = f._m, W = 200, H = 34, lo = Math.log(1e4), hi = Math.log(1e7);
+    var X = function (v) { return 8 + (Math.log(Math.max(1e4, Math.min(1e7, v))) - lo) / (hi - lo) * (W - 16); };
+    var mu = Math.log(m.p50), s = m.sig, d = "";
+    for (var i = 0; i <= 60; i++) { var lv = lo + (hi - lo) * i / 60, y = Math.exp(-((lv - mu) * (lv - mu)) / (2 * s * s)); d += (i ? "L" : "M") + (8 + i / 60 * (W - 16)).toFixed(1) + " " + (H - 6 - y * (H - 12)).toFixed(1); }
+    var act = f.actual_adm != null ? '<line x1="' + X(f.actual_adm) + '" x2="' + X(f.actual_adm) + '" y1="0" y2="' + (H - 6) + '" stroke="' + INK + '" stroke-width="3"/>' : "";
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="margin-top:8px" role="img" aria-label="Sebaran penonton model; garis oranye = penonton impas' + (act ? '; garis hitam = penonton aktual' : '') + '">' +
+      '<rect x="' + X(m.p10) + '" y="2" width="' + (X(m.p90) - X(m.p10)) + '" height="' + (H - 8) + '" fill="rgba(255,89,0,.12)"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
+      '<line x1="' + X(m.beAdm) + '" x2="' + X(m.beAdm) + '" y1="0" y2="' + (H - 6) + '" stroke="' + OR + '" stroke-width="2.5"/>' + act +
+      '<line x1="8" x2="' + (W - 8) + '" y1="' + (H - 6) + '" y2="' + (H - 6) + '" stroke="' + INK + '"/>' +
+      ["10rb", "100rb", "1jt", "10jt"].map(function (t, i) { return '<text x="' + (8 + i / 3 * (W - 16)) + '" y="' + H + '" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#64748B" text-anchor="' + (i === 0 ? "start" : i === 3 ? "end" : "middle") + '">' + t + '</text>'; }).join("") +
+      '</svg>';
+  }
+
+  function canEdit() { return FI.phase(st.s) === "open" && FI.signedIn(); }
+  function weights() { return st.films.map(function (f) { return st.alloc[f.id] || 0; }); }
+
+  function checks() {
+    var s = st.s, w = weights(), tot = w.reduce(function (a, b) { return a + b; }, 0), n = w.filter(function (x) { return x > 0; }).length;
+    var maxW = Math.max.apply(null, w.concat([0]));
+    var c = {
+      tot: tot, n: n, maxW: maxW,
+      ok1: Math.abs(tot - s.fund) < 1e-9, ok2: n >= s.min_films, ok3: maxW <= s.max_share * s.fund + 1e-9,
+      ok4: st.films.every(function (f) { return (st.alloc[f.id] || 0) <= f.budget * s.max_of_budget + 1e-9; })
+    };
+    c.all = c.ok1 && c.ok2 && c.ok3 && c.ok4;
+    return c;
+  }
+
+  function filmCard(f, i) {
+    var s = st.s, m = f._m, a = st.alloc[f.id] || 0, ph = FI.phase(s), edit = canEdit();
+    var bad = a > s.max_share * s.fund + 1e-9;
+    var chips = '<span class="fi-chip k">' + FI.esc(f.genre) + '</span><span class="fi-chip g">' + FI.esc(f.ip) + '</span><span class="fi-chip g">Tayang ' + FI.tgl(f.release_date) + '</span>' +
+      '<span class="fi-chip ' + (f._pBep >= .5 ? "v" : "w") + '">P(balik modal) ' + FI.pct(f._pBep) + '</span>';
+    var right;
+    if (ph === "scored" || f.actual_adm != null) {
+      var mo = f.actual_adm != null ? FI.filmMoic(f, f.actual_adm, s) : null;
+      right = '<div class="fi-lbl" style="text-align:center">Hasil</div>' +
+        (mo != null ? '<div class="fi-res ' + (mo >= 1 ? "up" : "dn") + '">MOIC ' + FI.fmt(mo, 2) + '×</div><div class="fi-wt">Penonton ' + FI.k(f.actual_adm) + '</div>' : '<div class="fi-wt">Menunggu data</div>') +
+        (a ? '<div class="fi-wt">Investasimu Rp ' + FI.fmt(a, 1) + ' M</div>' : '');
+    } else {
+      right = '<div class="fi-lbl" style="text-align:center">Investasimu</div>' +
+        '<div class="fi-step"><button data-i="' + i + '" data-d="-0.5" aria-label="Kurangi Rp 0,5 M untuk ' + FI.esc(f.title) + '"' + (edit && a > 0 ? "" : " disabled") + '>−</button><output>Rp ' + FI.fmt(a, 1) + ' M</output><button data-i="' + i + '" data-d="0.5" aria-label="Tambah Rp 0,5 M untuk ' + FI.esc(f.title) + '"' + (edit ? "" : " disabled") + '>+</button></div>' +
+        '<div class="fi-wt ' + (bad ? "bad" : "") + '">' + FI.pct(a / s.fund) + ' dari dana' + (bad ? ' · melebihi ' + FI.pct(+s.max_share) : '') + '</div>' +
+        '<div class="fi-wt">Porsimu di film: ' + FI.pct(a / f.budget, 1) + '</div>';
+    }
+    if (st.crowd && st.crowd[f.id] && st.crowd[f.id].investors != null) {
+      right += '<div class="fi-wt">Dipilih ' + st.crowd[f.id].investors + ' investor · Rp ' + FI.fmt(+st.crowd[f.id].total, 1) + ' M</div>';
+    }
+    return '<article class="fi-film ' + (a ? "on" : "") + '"><div>' +
+      '<div class="fi-chips">' + chips + '</div>' +
+      '<h3>' + FI.esc(f.title) + '</h3><div class="fi-by">' + FI.esc(f.ph || "Rumah produksi —") + ' · syarat*: BEP ' + FI.fmt(f.bep) + '% lalu porsi investor ' + FI.fmt(f.share) + '%</div>' +
+      '<div class="fi-kv"><div><span>Budget*</span><b>Rp ' + FI.fmt(f.budget, 1) + ' M</b></div><div><span>Pra-jual*</span><b>Rp ' + FI.fmt(FI.preTot(f), 1) + ' M</b></div><div><span>P50 model</span><b>' + FI.k(m.p50) + '</b></div><div><span>P90 model</span><b>' + FI.k(m.p90) + '</b></div><div><span>Impas</span><b style="color:var(--orange)">' + FI.k(m.beAdm) + '</b></div></div>' +
+      spark(f) +
+      '<div class="fi-why">* Estimasi admin, hanya simulasi. Pra-jual = OTT ' + FI.fmt(+f.pre_ott, 1) + ' + TV ' + FI.fmt(+f.pre_tv, 1) + ' + sponsor ' + FI.fmt(+f.pre_sp, 1) + '. Median ' + FI.esc(f.genre.toLowerCase()) + ' ' + FI.k(m.G.m) + ' · ' + FI.esc(f.ip.toLowerCase()) + ' ' + FI.k(m.I.m) + ' · indeks ' + FI.BL[m.mon] + ' ' + FI.fmt(FI.MON[m.mon], 2) + '×.</div>' +
+      '</div><div>' + right + '</div></article>';
+  }
+
+  function budgetPanel() {
+    var s = st.s, c = checks(), ph = FI.phase(s), h = "";
+    h += '<div class="pm-box"><h3 style="margin:0 0 8px">Slate-mu</h3>' +
+      '<div class="fi-bud"><span class="fi-lbl">Terpakai</span><b>Rp ' + FI.fmt(c.tot, 1) + ' / ' + FI.fmt(s.fund) + ' M</b></div>' +
+      '<div class="fi-meter"><u style="width:' + Math.min(100, c.tot / s.fund * 100) + '%"></u></div>' +
+      '<div class="fi-checks"><span class="' + (c.ok1 ? "ok" : "") + '">Seluruh dana Rp ' + FI.fmt(s.fund) + ' M terpakai</span><span class="' + (c.ok2 ? "ok" : "") + '">Minimal ' + s.min_films + ' film (sekarang ' + c.n + ')</span><span class="' + (c.ok3 ? "ok" : "") + '">Maks. ' + FI.pct(+s.max_share) + ' dana di satu film</span><span class="' + (c.ok4 ? "ok" : "") + '">Maks. ' + FI.pct(+s.max_of_budget) + ' budget satu film</span></div>';
+    if (ph === "open") {
+      if (!FI.signedIn()) {
+        h += '<p style="font-size:14px;margin:12px 0 8px">Masuk dengan akun Trekkr untuk menyimpan slate. Kamu tetap bisa melihat model tanpa masuk.</p><button class="pm-btn ink" id="login" style="width:100%">Masuk untuk bermain</button>';
+      } else {
+        h += '<label style="margin-top:12px">Nama investor di papan peringkat<input id="handle" maxlength="24" value="' + FI.esc(st.handle) + '" placeholder="mis. layarlebar"/><small>Huruf, angka, titik, garis bawah. Bukan nama asli juga boleh.</small></label>' +
+          '<button class="pm-btn ora" id="save" style="width:100%;margin-top:12px"' + (c.all ? "" : " disabled") + '>' + (st.mine ? "Perbarui slate" : "Simpan slate") + '</button>' +
+          '<p class="pm-msg" id="msg" role="status" style="margin:8px 0 0;font-size:13px">' + (st.msg || (st.mine ? "Tersimpan " + FI.wib(st.mine.saved_at) + ". Masih bisa diubah sampai " + FI.wib(s.lock_at) + "." : "Bisa diubah sampai " + FI.wib(s.lock_at) + ".")) + '</p>';
+      }
+    } else if (ph === "locked") {
+      h += '<p style="font-size:14px;margin:12px 0 0">' + (st.mine ? "Slate-mu terkunci. Hasil keluar setelah semua film selesai tayang dan admin mencatat penonton aktual." : "Slate sudah dikunci untuk musim ini. Tunggu musim berikutnya.") + '</p>';
+    } else if (ph === "scored" && st.mine) {
+      var me = st.mine;
+      h += '<table class="fi-cmp" style="margin-top:12px"><tr><th>Ukuran</th><th>Nilai</th></tr>' +
+        '<tr class="me"><td>MOIC slate-mu</td><td>' + FI.fmt(+me.moic, 2) + '×</td></tr><tr><td>MOIC indeks</td><td>' + FI.fmt(+me.idx_moic, 2) + '×</td></tr>' +
+        '<tr><td>Selisih</td><td style="color:' + (me.diff >= 0 ? "var(--green)" : "var(--red)") + '">' + (me.diff >= 0 ? "+" : "") + FI.fmt(+me.diff, 2) + '</td></tr><tr><td>Skor per risiko</td><td>' + FI.fmt(+me.risk_score, 2) + '</td></tr><tr><td>Peringkat</td><td>#' + me.rank + '</td></tr></table>';
+    }
+    return h + '</div>';
+  }
+
+  function riskPanel() {
+    var w = weights(), me = FI.portfolio(st.out, w);
+    if (!me) return '<div class="pm-box"><h3 style="margin:0 0 6px">Risiko slate</h3><p style="font-size:14px;margin:0;color:var(--muted)">Tambahkan film dengan tombol + untuk melihat sebaran hasil slate-mu.</p></div>';
+    var idx = FI.portfolio(st.out, st.films.map(function () { return 1; }));
+    var singles = st.films.map(function (_, j) { return FI.portfolio(st.out, st.films.map(function (_, i) { return i === j ? 1 : 0; })); });
+    var avg = function (key) { return FI.mean(singles.map(function (p) { return p[key]; })); };
+    var rnd = { pLoss: avg("pLoss"), pBig: avg("pBig"), p10: avg("p10"), p50: avg("p50"), p90: avg("p90"), e: avg("e") };
+    var W = 360, H = 130, bins = 24, lo = 0, hi = 2.4, cnt = new Array(bins).fill(0);
+    for (var i = 0; i < me.arr.length; i++) { var b = Math.min(bins - 1, Math.max(0, Math.floor((me.arr[i] - lo) / (hi - lo) * bins))); cnt[b]++; }
+    var mx = Math.max.apply(null, cnt), bw = (W - 20) / bins, X = function (v) { return 10 + (v - lo) / (hi - lo) * (W - 20); };
+    var g = cnt.map(function (c, b) { var x = 10 + b * bw, v = lo + (b + .5) * (hi - lo) / bins; return '<rect x="' + (x + 1) + '" y="' + (H - 20 - (c / mx) * (H - 34)) + '" width="' + (bw - 2) + '" height="' + ((c / mx) * (H - 34)) + '" fill="' + (v < 1 ? "#CBD5E1" : OR) + '" stroke="' + INK + '" stroke-width="1"/>'; }).join("");
+    g += '<line x1="' + X(1) + '" x2="' + X(1) + '" y1="6" y2="' + (H - 20) + '" stroke="' + INK + '" stroke-width="2" stroke-dasharray="4 3"/><text x="' + (X(1) + 4) + '" y="14" font-family="JetBrains Mono" font-size="9" font-weight="800">BALIK MODAL 1,0×</text>';
+    [0, .5, 1, 1.5, 2].forEach(function (v) { g += '<text x="' + X(v) + '" y="' + (H - 6) + '" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#64748B">' + FI.fmt(v, 1) + '×</text>'; });
+    var row = function (n, p, cls) { return '<tr class="' + (cls || "") + '"><td>' + n + '</td><td>' + FI.pct(p.pLoss) + '</td><td>' + FI.fmt(p.p10, 2) + '×</td><td>' + FI.fmt(p.p50, 2) + '×</td><td>' + FI.fmt(p.p90, 2) + '×</td></tr>'; };
+    return '<div class="pm-box"><h3 style="margin:0 0 6px">Risiko slate · ' + FI.fmt(FI.N) + ' simulasi model</h3>' +
+      '<div class="fi-lbl">Sebaran pengembalian (MOIC) slate-mu</div><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Histogram MOIC slate">' + g + '</svg>' +
+      '<div style="overflow-x:auto"><table class="fi-cmp"><tr><th>Strategi</th><th>P(rugi)</th><th>P10</th><th>Median</th><th>P90</th></tr>' +
+      row("Slate kamu", me, "me") + row("Indeks (rata " + st.films.length + " film)", idx) + row("All-in 1 film acak", rnd) + '</table></div>' +
+      '<div class="fi-take">Peluang rugi slate-mu <b>' + FI.pct(me.pLoss) + '</b> vs <b>' + FI.pct(rnd.pLoss) + '</b> bila semua dana di satu film acak; peluang kehilangan lebih dari separuh modal <b>' + FI.pct(me.pBig) + '</b> vs <b>' + FI.pct(rnd.pBig) + '</b>. Ini menurut model; hasil sebenarnya ditentukan penonton nyata.</div></div>';
+  }
+
+  function lbHtml() {
+    if (!st.lb) return "";
+    if (!st.lb.length) return '<section class="pm-sec"><h2>Peringkat</h2><div class="pm-empty">Belum ada slate yang dinilai.</div></section>';
+    return '<section class="pm-sec"><h2>Peringkat ' + FI.esc(st.s.name) + '</h2><div class="pm-box fi-lb-wrap" style="padding:0"><table class="pm-tbl" style="min-width:560px;width:100%"><tr><th>#</th><th>Investor</th><th>Film</th><th>MOIC</th><th>Indeks</th><th>Selisih</th><th>Skor per risiko</th></tr>' +
+      st.lb.map(function (r) { return '<tr class="' + (r.is_me ? "me" : "") + '"><td class="n">' + r.rank + '</td><td><b>' + FI.esc(r.handle) + '</b>' + (r.is_me ? ' (kamu)' : '') + '</td><td class="n">' + r.n_films + '</td><td class="n">' + FI.fmt(+r.moic, 2) + '×</td><td class="n">' + FI.fmt(+r.idx_moic, 2) + '×</td><td class="n" style="color:' + (r.diff >= 0 ? "var(--green)" : "var(--red)") + '">' + (r.diff >= 0 ? "+" : "") + FI.fmt(+r.diff, 2) + '</td><td class="n">' + FI.fmt(+r.risk_score, 2) + '</td></tr>'; }).join("") +
+      '</table></div></section>';
+  }
+
+  function render() {
+    var s = st.s;
+    if (!s) {
+      $("#app").innerHTML = '<div class="pm-box" style="margin-top:16px"><h2 style="margin-top:0">Musim pertama sedang disiapkan</h2><p>Admin sedang mengisi daftar film dan estimasi budget-nya. Sambil menunggu, coba <a href="/cinema/mockup/slate.html">versi demo dengan film fiktif</a> untuk memahami cara bermainnya.</p>' + (st.admin ? '<p><a class="pm-btn ink" href="/cinema/investor/admin">Buka admin musim</a></p>' : '') + '</div>';
+      return;
+    }
+    var ph = FI.phase(s);
+    var phaseTxt = { draft: "Draft (hanya admin)", open: "Slate dibuka · dikunci " + FI.wib(s.lock_at) + " (" + FI.until(s.lock_at) + ")", locked: "Slate terkunci · menunggu film tayang", scored: "Musim selesai · sudah dinilai" }[ph];
+    var players = st.crowd && st.crowd._players != null ? ' · ' + st.crowd._players + ' investor ikut' : '';
+    $("#rules").innerHTML = rulesHtml(s);
+    if (!st.films.length) {
+      $("#app").innerHTML = '<div class="pm-box" style="margin-top:16px"><b>' + FI.esc(s.name) + '</b> · ' + phaseTxt + '<p>Belum ada film di musim ini.</p></div>';
+      return;
+    }
+    $("#app").innerHTML = '<p style="margin:14px 0 0;font-size:14px"><b>' + FI.esc(s.name) + '</b> · ' + FI.tgl(s.starts_on) + ' – ' + FI.tgl(s.ends_on) + ' · <span class="pm-tag' + (ph === "open" ? " volt" : "") + '">' + phaseTxt + '</span>' + players + '</p>' +
+      (s.note ? '<p style="font-size:14px;color:var(--muted);margin:6px 0 0">' + FI.esc(s.note) + '</p>' : '') +
+      (ph === "open" && !FI.signedIn() ? '<div class="pm-box" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span style="font-size:14px">Masuk dengan akun Trekkr untuk menyusun dan menyimpan slate.</span><button class="pm-btn ink" id="login2">Masuk untuk bermain</button></div>' : '') +
+      '<div class="fi-game"><div class="fi-films" id="films">' + st.films.map(filmCard).join("") + '</div><aside class="fi-side" id="side">' + budgetPanel() + riskPanel() + '</aside></div>' + lbHtml();
+  }
+  function renderSide() {
+    $("#films").innerHTML = st.films.map(filmCard).join("");
+    $("#side").innerHTML = budgetPanel() + riskPanel();
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-i]");
+    if (b && canEdit()) {
+      var f = st.films[+b.dataset.i], s = st.s;
+      var lim = Math.min(f.budget * s.max_of_budget, s.max_share * s.fund);
+      var v = Math.max(0, Math.min(Math.floor(lim * 2) / 2, (st.alloc[f.id] || 0) + +b.dataset.d));
+      st.alloc[f.id] = Math.round(v * 2) / 2; st.msg = "";
+      var hEl = $("#handle"); if (hEl) st.handle = hEl.value;
+      renderSide(); return;
+    }
+    if (e.target.id === "login" || e.target.id === "login2") { FI.login(); return; }
+    if (e.target.id === "save") {
+      var hv = $("#handle").value.trim(); st.handle = hv;
+      var allocs = {}; st.films.forEach(function (f) { if (st.alloc[f.id]) allocs[f.id] = st.alloc[f.id]; });
+      e.target.disabled = true; $("#msg").textContent = "Menyimpan…";
+      FI.api.save(st.s.id, allocs, hv).then(function (r) {
+        st.mine = r; st.handle = r.handle; st.msg = "Slate tersimpan " + FI.wib(r.saved_at) + ". Masih bisa diubah sampai " + FI.wib(st.s.lock_at) + ".";
+        renderSide();
+      }).catch(function (err) { st.msg = "Gagal: " + err.message; renderSide(); });
+    }
+  });
+
+  function loadSeason(s) {
+    st.s = s; st.alloc = {}; st.mine = null; st.crowd = null; st.lb = null; st.msg = "";
+    return Promise.all([
+      FI.api.films(s.id),
+      FI.api.mySlate(s.id).catch(function () { return null; }),
+      FI.api.crowd(s.id).catch(function () { return []; }),
+      s.status === "scored" ? FI.api.leaderboard(s.id).catch(function () { return []; }) : Promise.resolve(null)
+    ]).then(function (r) {
+      st.films = r[0] || [];
+      st.out = FI.simulate(st.films, s, 2027 + s.id);
+      st.mine = r[1];
+      if (st.mine) { Object.keys(st.mine.allocs).forEach(function (id) { st.alloc[id] = +st.mine.allocs[id]; }); st.handle = st.mine.handle; }
+      var c = {}; (r[2] || []).forEach(function (x) { c[x.film_id] = x; c._players = x.players; }); st.crowd = c;
+      st.lb = r[3];
+      render();
+    });
+  }
+
+  Promise.all([FI.api.seasons(), FI.api.isAdmin()]).then(function (r) {
+    st.admin = !!r[1];
+    st.seasons = (r[0] || []).filter(function (s) { return s.status !== "draft" || st.admin; });
+    var bar = "";
+    if (st.seasons.length > 1) bar += '<label style="flex-direction:row;align-items:center;gap:8px">Musim <select id="season">' + st.seasons.map(function (s) { return '<option value="' + s.id + '">' + FI.esc(s.name) + (s.status === "draft" ? " (draft)" : "") + '</option>'; }).join("") + '</select></label>';
+    if (st.admin) bar += '<a class="pm-btn" href="/cinema/investor/admin">Admin musim &amp; film</a>';
+    bar += '<a class="pm-btn" href="/cinema/mockup/slate.html">Demo film fiktif</a>';
+    $("#bar").innerHTML = bar;
+    var pick = st.seasons.filter(function (s) { return s.status === "open"; })[0] || st.seasons[0];
+    if (pick && $("#season")) { $("#season").value = pick.id; $("#season").onchange = function () { loadSeason(st.seasons.filter(function (s) { return s.id == $("#season").value; })[0]); }; }
+    if (!pick) { render(); return; }
+    return loadSeason(pick);
+  }).catch(function (err) {
+    $("#app").innerHTML = '<div class="pm-box" style="margin-top:16px">Gagal memuat: ' + FI.esc(err.message) + '</div>';
+  });
+})();
+</script>
+<script src="/trekkr-nav.js" defer></script>
+<script src="/cinema/cnav.js" defer></script>
+</body>
+</html>

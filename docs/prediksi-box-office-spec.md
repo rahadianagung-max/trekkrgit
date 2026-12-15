@@ -155,3 +155,12 @@ Hasil akhir butuh **total penonton setiap film nasional**, bukan hanya film #1. 
 
 ### Batasan komunikasi
 Judul dan angka film nyata hanya boleh tampil sebagai estimasi simulasi. Jangan menyatakan film nyata "rugi Rp X". Tidak ada tautan atau ajakan ke investasi sungguhan (wilayah OJK).
+
+### Implementasi fase 1 (15 Des 2026)
+- Halaman: `/cinema/investor` (main), `/cinema/investor/admin` (admin, akun di `pm_admins`). Klien bersama `cinema/investor/fi.js`.
+- Supabase (`supabase/migrations/22_fantasy_investor.sql`): `fi_seasons`, `fi_films`, `fi_slates`; RPC `fi_save_slate`, `fi_leaderboard`, `fi_crowd`, `fi_is_admin`, `fi_admin_season`, `fi_admin_film`, `fi_admin_film_delete`, `fi_admin_actual`, `fi_admin_score`. Tabel hanya bisa ditulis lewat RPC.
+- Aturan ditegakkan di server: dana harus habis, kelipatan Rp 0,5 M, min. film, maks. porsi dana per film, maks. porsi budget film, dan tidak bisa diubah setelah `lock_at`. Estimasi film juga dibekukan setelah slate dikunci.
+- Minat kolektif per film (`fi_crowd`) baru terlihat setelah slate dikunci, agar pemain tidak ikut-ikutan.
+- Skor: MOIC slate, MOIC indeks (dana rata ke semua film musim), selisih, skor per risiko = selisih ÷ max(simpangan baku MOIC film di slate, 0,10). Peringkat memakai skor per risiko.
+- Penonton aktual diisi admin; halaman admin menyarankan angka total kumulatif tertinggi dari `cinema/data/top10.json` (film yang jatuh dari 10 besar bisa sedikit lebih rendah dari total akhir, jadi admin boleh mengoreksi).
+- Sumber daftar film: diisi admin. m.21cineplex.com menolak akses otomatis (HTTP 403) sehingga tidak dipakai sebagai sumber data.

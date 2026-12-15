@@ -51,6 +51,8 @@
     { "source": "/klaim-admin", "destination": "/klaim-admin.html" },
     { "source": "/cinema", "destination": "/cinema/index.html" },
     { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" },
+    { "source": "/cinema/investor", "destination": "/cinema/investor/index.html" },
+    { "source": "/cinema/investor/admin", "destination": "/cinema/investor/admin.html" },
     { "source": "/prediksi", "destination": "/prediksi/index.html" },
     { "source": "/prediksi/admin", "destination": "/prediksi/admin.html" },
     { "source": "/prediksi/:slug", "destination": "/prediksi/pasar.html" }

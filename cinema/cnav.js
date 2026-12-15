@@ -11,7 +11,7 @@
   var LINKS = [
     ["Beranda", "/cinema", function (p) { return p === "/cinema" || p === "/cinema/"; }],
     ["Prediksi", "/prediksi", function (p) { return /^\/prediksi(\/|$)/.test(p); }],
-    ["Fantasy Investor", "/cinema/mockup/slate.html", function (p) { return /slate\.html$/.test(p); }],
+    ["Fantasy Investor", "/cinema/investor", function (p) { return /^\/cinema\/investor/.test(p) || /slate\.html$/.test(p); }],
     ["Simulasi", "/cinema/simulasi/", function (p) { return /^\/cinema\/simulasi/.test(p); }],
     ["Data", "/cinema#pasar", function () { return false; }],
   ];
