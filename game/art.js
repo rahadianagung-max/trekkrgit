@@ -103,12 +103,14 @@ function plotSale(i){const[a,b]=lot(i);flat(a-1.6,b-1.6,13.2,23.2,0,'#93b867');f
 const drops=[...Array(70)].map(()=>[Math.random(),Math.random(),.6+Math.random()*.6]);
 let now=0,floats=[];
 function float(i,t,c='#fff',s=20){const[a,b]=lot(i),p=P(a+5,b+10,7);floats.push({x:p[0],y:p[1]-floats.filter(f=>f.l>1).length*14,t,c,s,l:1.5})}
-function scene(dt){now+=dt;if(!W)return;cam(G.courts);
+// Skala dipasang ulang tiap frame: browser HP bisa mengosongkan memori kanvas (pindah aplikasi, hemat baterai) dan mengembalikan skala ke 1
+function siapkan(){const d=cv.width/W;cx.setTransform(d,0,0,d,0,0);cx.globalAlpha=1}
+function scene(dt){now+=dt;if(!W)return;siapkan();cam(G.courts);
  const h=R?R.hour:16.5,night=h<17?0:h>19?1:(h-17)/2,dawn=h<8?(8-h)/2:0,dusk=h>15.5&&h<19?1-Math.abs(h-17.3)/1.8:0;
  const g=cx.createLinearGradient(0,0,0,H*.5);let top=mix('#3f9fe8','#131b4a',night),bot=mix('#c9ecfb','#3a3f86',night);if(dusk>0||dawn>0){const k=Math.max(dusk,dawn*.7);g.addColorStop(0,top);g.addColorStop(1,`rgba(255,${160-night*40|0},${95+night*30|0},1)`);cx.fillStyle=bot;cx.fillRect(0,0,W,H);cx.globalAlpha=Math.min(1,k);cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.globalAlpha=1}else{g.addColorStop(0,top);g.addColorStop(1,bot);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  // gedung jauh
  const hy=P(-12,-12)[1];cx.fillStyle=mix('#8fbfdf','#28306b',night);for(let i=0;i<13;i++){const w=W/9,x=i*W/11-10,hh=30+(i*37%60);cx.fillRect(x,hy-hh-U*3,w*.62,hh+90)}
- poly([P(-24,-24),P(60,-24),P(60,80),P(-24,80)],mix('#b9c98f','#8fa07a',night));
+ poly([P(-24,-24),P(140,-24),P(140,140),P(-24,140)],mix('#b9c98f','#8fa07a',night));
  // jalan depan
  const eb=ROWS()*LB;poly([P(-30,eb+1),P(34,eb+1),P(34,eb+9),P(-30,eb+9)],'#6b7280');poly([P(29,-30),P(37,-30),P(37,eb+9),P(29,eb+9)],'#6b7280');
  for(let x=-24;x<30;x+=7)flat(x,eb+4.7,3.5,.5,0,'#ffe27a');for(let y=-24;y<eb+2;y+=7)flat(32.8,y,.5,3.5,0,'#ffe27a');
