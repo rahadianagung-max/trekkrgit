@@ -7,9 +7,11 @@ const LOC={
  ruko:{n:'Kawasan ruko',s:500,tutup:24,minat:9.5,x:1.06,daya:320,bising:.3,d:'Serba tengah. Buka sampai jam 12 malam.'},
  strategis:{n:'Lokasi strategis',s:850,tutup:24,minat:14,x:1.25,daya:480,bising:.15,d:'Ramai dan elite. Sewanya bikin sesak napas.'}};
 const COURT={ // c: juta per court, p: tarif wajar ribu/jam, rusak: peluang rusak tiap selesai main, mutu: rating alami
- lokal:{n:'Rakitan lokal',c:400,mutu:3.5,p:200,rusak:.045,suka:.85,d:'Dilas Pak Slamet. Kadang bautnya sisa tiga.'},
+ lokal:{n:'Rakitan lokal',c:400,mutu:3.5,p:200,rusak:.045,suka:.85,d:'Dilas Pak Slamet. Kadang bautnya sisa tiga. Paling sering rusak.'},
  tiongkok:{n:'Impor Tiongkok',c:500,mutu:4,p:250,rusak:.014,suka:1,d:'Harga waras. Manualnya hasil terjemahan otomatis.'},
- spanyol:{n:'Impor Spanyol',c:1000,mutu:4.5,p:350,rusak:.003,suka:1.2,d:'Paling disukai. Kacanya lebih bening dari niat investor.'}};
+ spanyol:{n:'Impor Spanyol',c:1000,mutu:4.5,p:350,rusak:.003,suka:1.2,d:'Paling disukai. Jarang rusak, tapi sekali rusak mahal.'}};
+// kerusakan court: nama dan biaya dasar (juta), dikali RUSAKX sesuai jenis court; makin sering muncul di daftar, makin sering terjadi
+const RUSAK=[['Baut lepas',2],['Baut lepas',2],['Net sobek',3],['Net sobek',3],['Lampu mati',4],['Rumput sobek',6],['Kaca retak',10]],RUSAKX={lokal:.8,tiongkok:1,spanyol:1.6};
 const PARKIR=[{n:'Gratis',v:0,suka:1.08},{n:'Rp10 rb',v:.6,suka:1},{n:'Rp25 rb',v:1.5,suka:.86}];
 const luas=n=>400*n+200, sewaLahan=(l,n)=>luas(n)*LOC[l].s/12000;
 const TIERS=[ // rentang ELO mengikuti tier Trekkr
@@ -39,7 +41,7 @@ const UPS=[
  {k:'wc',n:'Kamar mandi mewah',c:100,g:2,fas:1,col:'#5aa9d6',d:'Tanpa pemasukan, tapi tarif wajarmu naik 10%. Closetnya pintar.'},
  {k:'manajer',n:'Manajer event',c:40,g:8,d:'Bisa menjalankan 3 program sekaligus. Kerjanya di tiga grup WA berbeda.'},
  {k:'medsos',n:'Mbak Admin medsos',c:20,g:5,d:'Nama tempatmu lebih lambat dilupakan orang. Caption-nya selalu pakai "kak".'},
- {k:'udin',n:'Mas Udin, teknisi',c:20,g:4,d:'Court rusak langsung dibetulkan. Alat utamanya lakban.'},
+ {k:'udin',n:'Mas Udin, teknisi',c:20,g:4,d:'Court rusak langsung dibetulkan, biayanya separuh. Alat utamanya lakban.'},
  {k:'tunggu',n:'Ruang tunggu + AC',c:40,g:1,d:'Pengunjung nggak ngomel saat court penuh. Colokan cuma satu.'},
  {k:'prime',n:'Harga jam prime',c:30,g:0,d:'Tarif naik 25% jam 17.00-21.00. Idenya dari ojol pas hujan.'},
  {k:'redam',n:'Peredam suara',c:90,g:0,d:'Emosi warga naik 65% lebih lambat. Bunyi "pok" jadi "puk".'},

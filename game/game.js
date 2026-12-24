@@ -2,7 +2,7 @@ const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),one=a=>a[
 const num=(n,d=1)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
 function rp(j){const s=j<0?'-':'';j=Math.abs(j);return s+'Rp'+(j>=1000?num(j/1000,2)+' M':num(j,j<10?1:0)+' jt')}
 const KEY='juragan-padel-v3',store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
-const fresh=(runs=0)=>({month:0,cash:0,price:250,rating:3.8,warga:10,courts:2,loc:'ruko',jenis:'tiongkok',atap:0,izin:0,parkir:0,up:{},papan:0,kl:[],siapL:[],newsM:0,newsC:0,cab:[],untung:0,raja:0,puas:null,atur:{},progB:{},bosan:{},antre:0,puasM:0,kenang:[],kenal:{},ekor:[],dseen:[],siluman:0,blokL:null,occL:0,netL:0,buzz:0,owe:0,oweLeft:0,early:0,runs,life:0,best:0,seen:[],sound:true,bank:0,bankP:0,mertua:0,inv:0,invT:'',invLeft:0,modal:0,liar:'',
+const fresh=(runs=0)=>({month:0,cash:0,price:250,rating:3.8,warga:10,courts:2,loc:'ruko',jenis:'tiongkok',atap:0,izin:0,parkir:0,up:{},papan:0,kl:[],siapL:[],newsM:0,newsC:0,cab:[],untung:0,raja:0,puas:null,atur:{},progB:{},bosan:{},antre:0,puasM:0,kenang:[],kenal:{},ekor:[],dseen:[],siluman:0,target:0,courtAwal:0,blokL:null,occL:0,netL:0,buzz:0,owe:0,oweLeft:0,early:0,runs,life:0,best:0,seen:[],sound:true,bank:0,bankP:0,mertua:0,inv:0,invT:'',invLeft:0,modal:0,liar:'',
  fame:13,member:6,buka:0,siap:[],bukaH:'',murid:0,prog:[],cd:{},pernah:{},influN:0,rival:[],rivN:0,rivNext:2});
 let G=Object.assign(fresh(),store.get()||{}),R=null,paused=false,beku=false,mode='title',speed=1;
 const save=()=>store.set(G);
@@ -31,7 +31,12 @@ const parkirPer=g=>PARKIR[g.parkir].v*(g.liar==='pegawai'?1.4:1);
 const bankBln=g=>g.bank>0?Math.min(g.bank,g.bankP)+g.bank*.01:0,mertuaBln=g=>Math.min(g.mertua,10),invBln=g=>g.invT==='janji'&&g.invLeft>0?g.inv*1.5/24:0;
 const cicil=g=>bankBln(g)+mertuaBln(g)+invBln(g);
 // okupansi impas: berapa persen court harus terisi supaya semua biaya bulanan tertutup
-function impas(g,price){const h=(g.jam8===1?20:g.jam8===2?21:LOC[g.loc].tutup)-6,fix=opsOf(g)+biayaAturan(g)+sewaLahan(g.loc,g.courts)+gajiOf(g)+cicil(g)-(g.up.gym?15:0),per=UPS.reduce((s,u)=>s+(g.up[u.k]&&u.m||0),0)+parkirPer(g);return fix/(g.courts*h/2*(price*.06*.9+per))}
+function impas(g,price){const h=(g.jam8===1?20:g.jam8===2?21:LOC[g.loc].tutup)-6,fix=opsOf(g)+biayaRusak(g,.7)+biayaAturan(g)+sewaLahan(g.loc,g.courts)+gajiOf(g)+cicil(g)-(g.up.gym?15:0),per=UPS.reduce((s,u)=>s+(g.up[u.k]&&u.m||0),0)+parkirPer(g);return fix/(g.courts*h/2*(price*.06*.9+per))}
+// ---------- kerusakan court
+const kaliRusak=g=>RUSAKX[g.jenis]*(g.up.udin?.5:1),hargaRusak=c=>Math.max(1,Math.round(c.rs[1]*kaliRusak(G)));
+const biayaRusak=(g,o)=>o*g.courts*21*COURT[g.jenis].rusak*RUSAK.reduce((s,x)=>s+x[1],0)/RUSAK.length*kaliRusak(g); // perkiraan sebulan
+function rusakin(c,n){c.st='fix';c.players=[];c.rs=n?RUSAK.find(x=>x[0]===n):one(RUSAK);c.t=G.up.udin?1:7;snd('bad');if(G.up.udin)return;const h=hargaRusak(c);say(`${c.rs[0]}. Perbaikan ${rp(h)}, kalau dibiarkan jadi ${rp(h*1.5)}.`);if(!G.kenal.rusak){G.kenal.rusak=1;hint('Court rusak! Ketuk court-nya sebelum biaya perbaikan naik',5)}}
+function perbaiki(c,i,x=1){const h=hargaRusak(c)*x;G.cash-=h;R.log.rusak+=h;R.log.nRusak++;c.st='open';c.t=.25;float(i,'-'+rp(h),'#ff9b8f',18);hud()}
 const isPrime=h=>h>=17&&h<21;
 // ---------- persaingan: tiap tempat punya daya tarik, pengunjung terbagi sesuai porsinya
 const tarikKu=()=>(G.rating/4)**1.6*minatHarga()*COURT[G.jenis].suka*(1+.07*nFas())*(.85+G.fame/200);
@@ -46,7 +51,7 @@ function startRound(){hide();G.progB=Object.fromEntries(G.prog.map(p=>[p.k,1]));
  let m=0,n=0;for(let h=6;h<close;h+=.5){m+=peak(h);n++}
  R={t:0,hour:6,close,mean:m/n,end:CFG.minggu*4,week:0,courts:[...Array(G.courts)].map((_,i)=>({st:'open',players:[],t:.3+i*.35,dur:1})),busy:0,tot:0,crowd:0,walk:[],seed:Math.random()*9|0,rain:0,basah:0,van:0,
   rainAt:!G.atap&&Math.random()<.5?rnd(8,42):1e9,vanAt:G.liar==='usir'&&Math.random()<.6?rnd(6,36):1e9,evAt:G.month>1?rnd(7,20):rnd(14,24),drAt:G.month>1?rnd(27,43):rnd(34,43),sayT:2,
-  log:{sewa:0,fas:0,parkir:0,ev:0,prog:0,masuk:0,kelas:0,n:0,tolak:0,blok:[[0,0],[0,0],[0,0],[0,0]],hasil:[],setia:1}};R.lb=R.lt=0;
+  log:{rusak:0,nRusak:0,sewa:0,fas:0,parkir:0,ev:0,prog:0,masuk:0,kelas:0,n:0,tolak:0,blok:[[0,0],[0,0],[0,0],[0,0]],hasil:[],setia:1}};R.lb=R.lt=0;
  $('spd').textContent=speed+'x';$('pause').textContent='Jeda';$('when').textContent=`Bulan ${G.month}, mgg 1, 06.00`;$('day').firstElementChild.style.transform='scaleX(0)';tray();hud();pasar();
  say(G.month===1?'Pintu dibuka. Orang datang sendiri, tugasmu bikin mereka punya alasan.':`Bulan ${G.month} dimulai. ${one(['Kopi sudah diseduh, kaca sudah dilap.','Mas Udin sudah menyapu, sebagian.','Grup WA sudah ramai dari subuh.'])}`);
  hint(G.month===1?'Pengunjung masuk otomatis. Bulan ini jalankan rencanamu, atur tarif di bawah':'',7);}
@@ -63,9 +68,9 @@ function step(dt){R.t+=dt;const W=CFG.minggu,H=R.close-6,wk=Math.min(3,R.t/W|0);
  if(R.t>R.rainAt){R.rainAt=1e9;R.rain=2.6;R.basah=4;say('Hujan. Yang main bubar, yang nonton pura-pura mau main.')}if(R.rain>0)R.rain-=dt;if(R.basah>0)R.basah-=dt;
  const tutupHujan=R.basah>0&&!G.atap,f=full?1:lim(D/G.courts,0,.97),b=R.log.blok[h<11?0:h<15?1:h<19?2:3];let noise=0;
  R.courts.forEach((c,i)=>{const siap=c.st!=='seal';R.tot+=dt;b[1]+=dt;
-  if(c.st==='play'){if(tutupHujan){bayar(c,i);return}c.t+=dt;R.busy+=dt;b[0]+=dt;noise++;if(Math.random()<dt*.5)snd('pok');if(c.t>=c.dur){bayar(c,i);if(Math.random()<COURT[G.jenis].rusak){c.st='fix';c.t=G.up.udin?1:7;if(!G.up.udin)say(one(['Kaca bergetar mencurigakan. Ketuk court-nya.','Baut lepas satu. Yang mana, tidak ada yang tahu.']))}else if(Math.random()<f)isi(c,i,h)}}
+  if(c.st==='play'){if(tutupHujan){bayar(c,i);return}c.t+=dt;R.busy+=dt;b[0]+=dt;noise++;if(Math.random()<dt*.5)snd('pok');if(c.t>=c.dur){bayar(c,i);if(Math.random()<COURT[G.jenis].rusak)rusakin(c);else if(Math.random()<f)isi(c,i,h)}}
   else if(c.st==='open'){if((c.t-=dt)<=0){c.t=rnd(.5,1.1);if(!tutupHujan&&Math.random()<f)isi(c,i,h)}}
-  else if(c.st==='fix'){if((c.t-=dt)<=0){c.st='open';c.t=.3;if(!G.up.udin){rate(-.05);money(-4);say('Kelamaan rusak, tukangnya datang sendiri. Bayar Rp4 jt dan sedikit malu.')}}}
+  else if(c.st==='fix'){if((c.t-=dt)<=0){if(G.up.udin)perbaiki(c,i);else{perbaiki(c,i,1.5);rate(-.05);say('Kelamaan rusak, terpaksa panggil tukang darurat. Lebih mahal, dan dia minta kopi.')}}}
   else if((c.t-=dt)<=0)c.st='open'});
  const lebih=full?0:Math.max(0,D-G.courts);R.log.tolak+=lebih*dt*H/2/R.end;R.crowd+=((full?11:jalan('komunitas')?5:1)+Math.min(8,D*1.2+lebih*4)-1-R.crowd)*Math.min(1,dt*1.5);R.lb+=lebih*dt;R.lt+=dt;
  for(const w of R.walk)w.t+=dt*1.5;R.walk=R.walk.filter(w=>w.t<1);
@@ -92,21 +97,21 @@ const slot=()=>CFG.tim+(G.up.manajer?1:0),pakai=()=>G.prog.filter(p=>!tetapP(p.k
 // tutup: iuran, gym, dan DP sudah dicatat ke R.log (dipanggil dari endRound)
 function neraca(tutup){const L=R.log,ac=jalan('academy'),gym=!tutup&&G.up.gym?15:0,kelas=tutup?L.kelas:ac?G.murid*.35:0,dp=tutup?L.dp||0:G.atur.dp?L.sewa*.05:0,row=[],utang=[],jml=a=>a.reduce((s,x)=>s+x[1],0);
  const masuk=[['Sewa court',L.sewa],['Fasilitas',L.fas+gym],['DP hangus',dp],['Iuran academy',kelas],['Turnamen',L.masuk],['Parkir',L.parkir]].filter(x=>x[1]>0);
- row.push(['Sewa lahan',sewaLahan(G.loc,G.courts)],['Listrik, staf, perawatan',opsOf(G)]);const gj=gajiOf(G)+(ac?PROG.academy.g:0);if(gj)row.push(['Fasilitas + karyawan',gj]);const ba=biayaAturan(G);if(ba)row.push(['Aturan main',ba]);row.push(['Pajak hiburan 10%',L.sewa*.1]);
- const op=jml(masuk)+L.ev-L.prog-jml(row),kas=G.cash+(tutup?0:gym+kelas+dp),bb=bankBln(G),mb=mertuaBln(G),ib=invBln(G);
+ row.push(['Sewa lahan',sewaLahan(G.loc,G.courts)],['Listrik, staf, kebersihan',opsOf(G)]);const gj=gajiOf(G)+(ac?PROG.academy.g:0);if(gj)row.push(['Fasilitas + karyawan',gj]);const ba=biayaAturan(G);if(ba)row.push(['Aturan main',ba]);row.push(['Pajak hiburan 10%',L.sewa*.1]);
+ const op=jml(masuk)+L.ev-L.prog-L.rusak-jml(row),kas=G.cash+(tutup?0:gym+kelas+dp),bb=bankBln(G),mb=mertuaBln(G),ib=invBln(G);
  if(bb)utang.push(['Cicilan bank',bb]);if(mb)utang.push(['Cicil ke mertua',mb]);if(ib)utang.push(['Janji ke investor',ib]);else if(G.invT==='bagi'&&op>0)utang.push([`Bagi hasil investor ${G.inv/1000*30}%`,op*G.inv/1000*.3]);if(G.owe)utang.push(['Cicilan grup WA',G.owe]);if(kas<0)utang.push(['Bunga paylater',-kas*.05]);
- const ti=jml(masuk)+Math.max(0,L.ev),to=jml(row)+jml(utang)+L.prog+Math.max(0,-L.ev);return{masuk,row,utang,op,ti,to,net:ti-to}}
+ const ti=jml(masuk)+Math.max(0,L.ev),to=jml(row)+jml(utang)+L.prog+L.rusak+Math.max(0,-L.ev);return{masuk,row,utang,op,ti,to,net:ti-to}}
 const barisKas=(a,b,m)=>`<div class="${m?'m':''}"><span>${a}</span><span>${m?'-':''}${rp(b)}</span></div>`;
 const sisaProg=(p,k)=>k==='academy'?Math.round(G.murid)+' murid':k==='turnamen'?(p.left>1?'Promosi':'Tanding!'):`Sisa ${Math.ceil(p.left)} mgg`;
 let trayKey='';const kunci=()=>G.prog.map(p=>p.k+sisaProg(p,p.k)).join();
 function tray(){if(!R)return;const kol=(j,id,a)=>`<div><h4>${j}<b id="${id}"></b></h4>${a.map((t,i)=>`<p><span>${t}</span><span id="${id+i}"></span></p>`).join('')}</div>`;
  $('queue').innerHTML=`<button id="kas" aria-label="Rincian arus kas"><span class="kj">Arus kas bulan ${G.month}<b id="kn"></b></span><span class="kb"><i id="kbar"></i></span><span class="kk">${kol('Masuk','ki',['Sewa court','Fasilitas, parkir','Lain-lain'])}${kol('Keluar','ko',['Operasional','Cicilan','Program, drama'])}</span></button><div class="pj">${G.prog.map(p=>`<button data-k="${p.k}" style="--c:${PROG[p.k].col}"><b>${PROG[p.k].s}</b><span>${sisaProg(p,p.k)}</span></button>`).join('')||'<p>Tanpa program. Pilih lagi di awal bulan depan.</p>'}</div>`;trayKey=kunci();arusKas()}
-function arusKas(){if(!R||!$('kas'))return;const n=neraca(),L=R.log,v=(k,l)=>l.filter(x=>k.includes(x[0])).reduce((s,x)=>s+x[1],0),t=(i,x)=>$(i).textContent=rp(x<.05?0:x),court=v(['Sewa court'],n.masuk),fas=v(['Fasilitas','Parkir'],n.masuk),ops=n.row.reduce((s,x)=>s+x[1],0),ut=n.utang.reduce((s,x)=>s+x[1],0),ok=n.net>=0;
+function arusKas(){if(!R||!$('kas'))return;const n=neraca(),L=R.log,v=(k,l)=>l.filter(x=>k.includes(x[0])).reduce((s,x)=>s+x[1],0),t=(i,x)=>$(i).textContent=rp(x<.05?0:x),court=v(['Sewa court'],n.masuk),fas=v(['Fasilitas','Parkir'],n.masuk),ops=n.row.reduce((s,x)=>s+x[1],0)+L.rusak,ut=n.utang.reduce((s,x)=>s+x[1],0),ok=n.net>=0;
  t('ki',n.ti);t('ki0',court);t('ki1',fas);t('ki2',n.ti-court-fas);t('ko',n.to);t('ko0',ops);t('ko1',ut);t('ko2',n.to-ops-ut);
  $('kn').textContent=ok?'Untung '+rp(n.net):'Kurang '+rp(-n.net);$('kas').className=ok?'ok':'';$('kbar').style.transform=`scaleX(${lim(n.ti/n.to,0,1)})`;
  if(ok&&!R.impas&&R.t>2){R.impas=1;snd('seru');hint('Biaya bulan ini sudah tertutup. Mulai sekarang untung!',4)}}
 function bukaKas(){if(!R)return;paused=true;const n=neraca(),L=R.log,r=barisKas,m=$('mbox');
- m.innerHTML=`<h2>Arus kas bulan ${G.month}</h2><p>Kas ${rp(G.cash)} di atas belum dipotong tagihan. Semua tagihan ditarik di akhir bulan, kecuali biaya program yang sudah dibayar di depan.</p><div class="struk" style="margin:0 0 14px"><h4>Uang masuk</h4>${n.masuk.map(x=>r(x[0],x[1])).join('')||r('Belum ada',0)}${L.ev>.01?r('Kejadian bulan ini',L.ev):''}<h4>Uang keluar</h4>${L.prog?r('Biaya program',L.prog,1):''}${L.ev<-.01?r('Kejadian bulan ini',-L.ev,1):''}${[...n.row,...n.utang].map(x=>r(x[0],x[1],1)).join('')}<div class="tot"><span>${n.net<0?'Masih kurang':'Sudah untung'}</span><span>${rp(Math.abs(n.net))}</span></div></div>${G.cab.length?'<p class="note">Hasil cabang baru dihitung di akhir bulan.</p>':''}<button class="btn" id="bt">Kembali</button>`;
+ m.innerHTML=`<h2>Arus kas bulan ${G.month}</h2><p>Kas ${rp(G.cash)} di atas belum dipotong tagihan. Semua tagihan ditarik di akhir bulan, kecuali biaya program dan perbaikan court yang sudah dibayar di depan.</p><div class="struk" style="margin:0 0 14px"><h4>Uang masuk</h4>${n.masuk.map(x=>r(x[0],x[1])).join('')||r('Belum ada',0)}${L.ev>.01?r('Kejadian bulan ini',L.ev):''}<h4>Uang keluar</h4>${L.prog?r('Biaya program',L.prog,1):''}${L.rusak?r(`Perbaikan court (${L.nRusak}x)`,L.rusak,1):''}${L.ev<-.01?r('Kejadian bulan ini',-L.ev,1):''}${[...n.row,...n.utang].map(x=>r(x[0],x[1],1)).join('')}<div class="tot"><span>${n.net<0?'Masih kurang':'Sudah untung'}</span><span>${rp(Math.abs(n.net))}</span></div></div>${G.cab.length?'<p class="note">Hasil cabang baru dihitung di akhir bulan.</p>':''}<button class="btn" id="bt">Kembali</button>`;
  $('modal').hidden=false;m.scrollTop=0;$('bt').onclick=()=>{$('modal').hidden=true;paused=false;last=0}}
 const promoBox=p=>p?`<div class="tk" style="margin:4px 5px 18px 0"><h3>${p[0]}</h3><p style="margin:5px 0 11px;font-size:14px">${p[1]}</p><a href="${p[2]}" target="_blank" rel="noopener">${p[3]}</a>${p[4]?`<a href="${p[4][0]}" target="_blank" rel="noopener" class="dua">${p[4][1]}</a>`:''}</div>`:'';
 function buka(k){const p=PROG[k],run=jalan(k),m=$('mbox');if(!run)return;paused=true;
@@ -141,18 +146,18 @@ function sidak(){const c=CFG.izin;ask('Sidak! Mana izinnya?','Petugas datang baw
 function seal(s){R.courts.forEach(c=>{c.st='seal';c.t=s;c.players=[]});rate(-.1);nama(-6);return'Semua court disegel hampir seminggu. Stikernya lumayan estetik.'}
 function pakRT(){const n=10+G.courts*6;ask('Pak RT datang, bawa 11 warga','"Bunyi pok-pok-pok itu masuk ke mimpi istri saya. Di mimpinya pun dia kalah."',[[`Kompensasi + bingkisan (${rp(n)})`,()=>{money(-n);G.warga=25;return'Warga pulang bawa bingkisan. Dua orang malah daftar member.'}],['Janji tutup jam 20.00 bulan depan',()=>{G.early=1;G.warga=30;return'Warga tenang. Jam paling ramai kamu juga ikut tenang.'}]])}
 // ---------- akhir bulan
-function endRound(){R.courts.forEach((c,i)=>{if(c.st==='play')bayar(c,i)});mingguan();const L=R.log;
+function endRound(){R.courts.forEach((c,i)=>{if(c.st==='play')bayar(c,i);else if(c.st==='fix')perbaiki(c,i)});mingguan();const L=R.log;
  R.occ=R.busy/R.tot;R.be=impas(G,G.price);if(G.up.gym){L.fas+=15;G.cash+=15}if(jalan('academy')){L.kelas=G.murid*.35;G.cash+=L.kelas}
  if(G.atur.dp){L.dp=L.sewa*.05;G.cash+=L.dp}const{row,utang,ti,to}=neraca(1);
  if(bankBln(G))G.bank=Math.max(0,G.bank-G.bankP);G.mertua-=mertuaBln(G);if(invBln(G)&&--G.invLeft<=0){G.inv=0;G.invT=''}if(G.owe){if(!G.oweLeft)G.oweLeft=5;if(--G.oweLeft<=0){G.owe=0;G.oweLeft=0}}
- const cab=bulanCab(),hc=cab.reduce((s,x)=>s+x[1],0),keluar=[...row,...utang].reduce((s,x)=>s+x[1],0),net=ti-to+hc;G.cash+=hc-keluar;R.cab=cab;G.untung=net>0?(G.untung||0)+1:0;R.costs=[...(L.prog?[['Biaya program',L.prog]]:[]),...row];R.utang=utang;R.share=pangsa().me;
+ const cab=bulanCab(),hc=cab.reduce((s,x)=>s+x[1],0),keluar=[...row,...utang].reduce((s,x)=>s+x[1],0),net=ti-to+hc;G.cash+=hc-keluar;R.cab=cab;G.untung=net>0?(G.untung||0)+1:0;R.costs=[...(L.prog?[['Biaya program',L.prog]]:[]),...(L.rusak?[[`Perbaikan court (${L.nRusak}x)`,L.rusak]]:[]),...row];R.utang=utang;R.share=pangsa().me;
  G.life+=net;G.best=Math.max(G.best,net);R.net=net;if(G.month===1){const v=nilaiBuka(R.occ,R.be),b=BUKA[v];R.buka=b;G.bukaH=v;nama(b.f);rate(b.r);G.member+=b.m}G.occL=R.occ;G.netL=net;G.blokL=L.blok.map(x=>x[1]?x[0]/x[1]:0);G.month++;G.warga=Math.max(0,G.warga-22);G.buzz=(G.buzz||0)*.4;G.influN*=.8;G.kenang=G.kenang.filter(x=>--x.n>0);for(const k in PROG)if(PROG[k].w)G.bosan[k]=G.progB[k]?(G.bosan[k]||0)+1:Math.max(0,(G.bosan[k]||0)-2);
- mode='report';if(G.cash>CFG.debtLimit)save();hud();hint('');G.cash<=CFG.debtLimit?bust():report()}
+ mode='report';R.capai=G.cash>CFG.debtLimit?cekTarget():[];if(G.cash>CFG.debtLimit)save();hud();hint('');G.cash<=CFG.debtLimit?bust():report()}
 const RANK=()=>G.raja?'Raja Padel Nasional':G.cab.some(v=>!v.buka)?'Juragan Antarkota':G.courts>=6&&!cicil(G)?'Sultan Padel':G.life>1500?'Juragan Padel':G.life>600?'Bos Lapangan':G.life>150?'Pengusaha Muda':'Pejuang Cicilan';
 function saran(b){const L=R.log;if(L.tolak>1.2&&G.courts<CFG.maxCourt)return'Banyak yang pulang karena penuh. Saatnya tambah court atau naikkan tarif.';if(G.price/fair()>1.2)return'Tarifmu kemahalan buat kepuasan pemain sekarang. Turunkan sedikit.';if(R.share<.5)return'Pesaing mengambil banyak pengunjung. Lawan lewat rating, fasilitas, atau tarif.';if(b[1]<.35)return jalan('academy')?'Siang masih sepi. Coba Promo jam sepi.':'Siang kosong melompong. Academy atau Promo jam sepi bisa mengisinya.';if(b[3]<.5&&!jalan('regular'))return'Malam masih longgar. Liga Mingguan Trekkr cocok di sini.';if(G.fame<18)return'Orang mulai lupa tempatmu. Undang influencer atau bikin turnamen.';return'Semua jam lumayan terisi. Pertahankan, lalu pikirkan ekspansi.'}
 function report(){const L=R.log,n=R.net,h=one(HEAD[n<0?'rugi':n<20*G.courts?'biasa':n<60*G.courts?'bagus':'gila']),row=barisKas,b=L.blok.map(x=>x[1]?x[0]/x[1]:0),bonus=Math.max(3,Math.round(L.sewa*.06));
  $('report').innerHTML=`<div class="top"><div><small>Laporan bulan ${G.month-1}, pangkat ${RANK()}</small><h2>${h}</h2></div></div><div class="body">
- ${R.buka?`<div class="goal" style="margin-bottom:18px"><h3>${R.buka.n}!</h3><p style="margin-top:5px;font-size:15px">${R.buka.d}</p><p style="margin-top:7px;font-weight:900;color:var(--yel)">Nama ${R.buka.f>0?"+":""}${R.buka.f}${R.buka.m?`, member +${R.buka.m}`:""}${R.buka.r?`, kepuasan ${R.buka.r>0?"+":""}${Math.round(R.buka.r*30)}`:""}</p></div>`:""}
+ ${R.buka?`<div class="goal" style="margin-bottom:18px"><h3>${R.buka.n}!</h3><p style="margin-top:5px;font-size:15px">${R.buka.d}</p><p style="margin-top:7px;font-weight:900;color:var(--yel)">Nama ${R.buka.f>0?"+":""}${R.buka.f}${R.buka.m?`, member +${R.buka.m}`:""}${R.buka.r?`, kepuasan ${R.buka.r>0?"+":""}${Math.round(R.buka.r*30)}`:""}</p></div>`:""}${kartuTarget(R.capai)}
  <h3>Court terisi ${Math.round(R.occ*100)}% waktu buka</h3><div class="occ"><i data-t="Kamu" style="left:${lim(R.occ*100,5,96)}%"></i><i class="be" data-t="Impas ${Math.round(R.be*100)}%" style="left:${lim(R.be*100,10,90)}%"></i></div>
  <div class="blok">${['Pagi','Siang','Sore','Malam'].map((t,i)=>`<span><div><i class="${b[i]<.35?'lo':''}" style="height:${b[i]*100}%"></i><em>${Math.round(b[i]*100)}%</em></div>${t}</span>`).join('')}</div>
  <p style="background:var(--yel);border-radius:12px;padding:10px 13px;font-weight:800">${saran(b)}</p>
@@ -168,7 +173,7 @@ function copy(b,t){const ok=()=>{b.textContent='Tersalin! Tempel di grup padel'}
 function sponsor(done){const m=$('mbox');let s=5;m.innerHTML=`<div class="tk" style="margin:0 5px 5px 0"><h3>Main bareng tanpa ribut skor</h3><p>Pakai Trekkr Quick Match: bikin Americano atau Mexicano langsung di browser, dan ELO tiap pemain ikut dihitung. Cek ke sini.</p><a href="https://trekkr.online/quick?ref=juragan-padel" target="_blank" rel="noopener">Cek Quick Match</a><button id="cls" disabled></button></div>`;$('modal').hidden=false;const b=$('cls'),tick=()=>{b.textContent=s>0?`Bonus dalam ${s} detik`:'Ambil bonus';b.disabled=s>0;if(s-->0)setTimeout(tick,1000)};tick();b.onclick=()=>{$('modal').hidden=true;done()}}
 function bust(){const o=G,S=o.bank>0&&o.bank>=o.inv?['Court disita bank.','Orang bank yang dulu cuma mau ngopi sekarang pegang kuncinya.']:o.inv>0?['Kamu dikudeta investor.','Tempatnya resmi berganti nama jadi Padel Verse. Kamu dapat 1 kaus.']:['Balik kerja kantoran.','Lapangan dibeli orang yang yakin padel nggak akan pernah jenuh. HRD menyambutmu dengan senyum.'],txt=`Lapangan padelku DIJUAL RUGI di bulan ${o.month-1}. ${o.courts} court, minus ${rp(-o.cash)}. Ada yang minat? Nego sampai jadi. https://trekkr.online/game`;
  $('report').innerHTML=`<div class="top"><div><small>Bulan ${o.month-1}</small><h2>${S[0]}</h2></div></div><div class="body"><p style="font-size:17px">${S[1]}</p><div class="struk"><div><span>Bertahan</span><span>${o.month-1} bulan</span></div><div><span>Court terakhir</span><span>${o.courts}</span></div><div class="tot"><span>Kas</span><span>${rp(o.cash)}</span></div></div><p class="note">Pengalaman pahit ada harganya: tabungan awal berikutnya lebih besar Rp50 jt.</p><br><button class="btn alt" id="copy">Salin iklan jual lapangan</button></div><div class="foot"><button class="btn" id="again">Bangkit lagi</button></div>`;
- G=fresh(o.runs+1);G.sound=o.sound;save();show('report');$('copy').onclick=e=>copy(e.target,txt);$('again').onclick=modalPage}
+ G=fresh(o.runs+1);G.sound=o.sound;G.dseen=o.dseen;save();show('report');$('copy').onclick=e=>copy(e.target,txt);$('again').onclick=modalPage}
 // ---------- modal & rencana bangun
 let D=null;
 const PRE={aman:{nm:'Aman',mobil:1,mertua:1,bank:750,inv:0,t:'bagi'},imbang:{nm:'Seimbang',mobil:1,mertua:0,bank:1250,inv:1000,t:'bagi'},nekat:{nm:'Nekat',mobil:1,mertua:1,bank:2500,inv:2000,t:'janji'}};
@@ -207,8 +212,8 @@ function buildPage(){mode='plan';snap(buildPage);const g=asG(),harga=Math.round(
  keep('plan');const q=(s,f)=>$('plan').querySelectorAll(s).forEach(b=>b.onclick=()=>{f(b.dataset);buildPage()});
  q('[data-k]',d=>D[d.k]=isNaN(d.v)?d.v:+d.v);q('[data-t]',d=>D[d.t]=D[d.t]?0:1);q('[data-u]',d=>{D.up={...D.up};D.up[d.u]?delete D.up[d.u]:D.up[d.u]=1});
  $('cm').onclick=()=>{D.n=Math.max(2,D.n-1);buildPage()};$('cp').onclick=()=>{D.n=Math.min(CFG.maxCourt,D.n+1);buildPage()};$('bk').onclick=()=>{modalPage()};
- $('ok2').onclick=()=>{if(sisa<0)return;const o=G;G=asG();G.runs=o.runs;G.sound=o.sound;G.up={...D.up};G.atap=D.atap;G.izin=D.izin;G.cash=sisa;G.modal=dana();G.price=Math.round(harga/10)*10;G.month=1;save();proyek()}}
-function proyek(){const M=[['Tiga bulan kemudian...','Kaca sempat terpasang terbalik. Mandor pulang kampung dua kali. Entah bagaimana, lapangannya jadi.'],['Akhirnya jadi juga','Tukang bilang "minggu depan beres" selama sebelas minggu. Minggu ke-12 dia benar.']],m=one(M);hide();mode='title';hud();ask(m[0],m[1],[['Susun rencana pembukaan',()=>{rencana();return null}]])}
+ $('ok2').onclick=()=>{if(sisa<0)return;const o=G;G=asG();G.runs=o.runs;G.sound=o.sound;G.dseen=o.dseen;G.courtAwal=D.n;G.up={...D.up};G.atap=D.atap;G.izin=D.izin;G.cash=sisa;G.modal=dana();G.price=Math.round(harga/10)*10;G.month=1;save();proyek()}}
+function proyek(){const M=[['Tiga bulan kemudian...','Kaca sempat terpasang terbalik. Mandor pulang kampung dua kali. Entah bagaimana, lapangannya jadi.'],['Akhirnya jadi juga','Tukang bilang "minggu depan beres" selama sebelas minggu. Minggu ke-12 dia benar.']],m=one(M);hide();mode='title';hud();ask(m[0],m[1],[['Susun rencana pembukaan',()=>{rencana();bukaTujuan(1);return null}]])}
 // ---------- rencana bulanan: program dipilih sebelum bulan dibuka
 const hargaBuka=k=>G.month===1&&PROG[k].cb||PROG[k].c,tetapP=k=>!PROG[k].w;
 const rataPuncak=c=>{let m=0,n=0;for(let h=6;h<c;h+=.5){m+=peak(h);n++}return m/n};
@@ -218,7 +223,7 @@ function ramal(L){const simpan=[G,R],c=Math.min(tutup(),G.early>0?20:24),lama=G.
   for(let h=6;h<c;h+=.5){const D=penuh?0:butuh(h),f=penuh?1:lim(D/G.courts,0,.97),q=2.45*f/(2.45*f+.8*(1-f));s+=q;n++;lb+=Math.max(0,D-G.courts);if(!penuh)u+=q*(h<15&&jalan('promo')?.77:1)*(km?.87:1)*(ac&&h<16?.85:1)*(G.atur.pemula&&h>=11&&h<15?.85:1)*(G.up.prime&&isPrime(h)?1.25:1)}tot+=s/n;sewa+=u/n;puasMinggu(lim(lb/n/G.courts*1.5,0,1));
   if(w===0&&L.includes('influ'))G.fame+=16*.82**G.influN;if(w===1&&L.includes('komunitas'))G.member+=10;if(penuh){G.fame+=17;G.member+=5}setia*=1-kaburan();G.fame*=G.up.medsos?.955:.915;G.member+=sesi().lewat*.2;if(jalan('academy'))G.murid+=2}
  const o=tot/4,jam=G.courts*(c-6)/2,per=UPS.reduce((s,x)=>s+(G.up[x.k]&&x.m||0),0)+parkirPer(G),sw=sewa/4*jam*G.price*.06,ps=lim(8+tm/9+tf/9,8,32),
-  op=sw*(.9+(G.atur.dp?.05:0))+per*o*jam+(G.up.gym?15:0)+(jalan('academy')?G.murid*.35-PROG.academy.g:0)+(G.progB.turnamen?ps*.6+Math.min(1,.35+tf/140)*35*(.6+tf/110):0)-sewaLahan(G.loc,G.courts)-opsOf(G)-gajiOf(G)-biayaAturan(G)-L.reduce((s,k)=>s+hargaBuka(k),0),
+  op=sw*(.9+(G.atur.dp?.05:0))+per*o*jam+(G.up.gym?15:0)+(jalan('academy')?G.murid*.35-PROG.academy.g:0)+(G.progB.turnamen?ps*.6+Math.min(1,.35+tf/140)*35*(.6+tf/110):0)-sewaLahan(G.loc,G.courts)-opsOf(G)-biayaRusak(G,o)-gajiOf(G)-biayaAturan(G)-L.reduce((s,k)=>s+hargaBuka(k),0),
   net=op-cicil(G)-(G.invT==='bagi'&&op>0?op*G.inv/1000*.3:0)-(G.owe||0)+G.cab.reduce((s,v)=>s+(v.buka?0:v.net||0),0),p=G.puas,K=rataPuas();
  [G,R]=simpan;return{o,setia,p,K,net}}
 const nilaiBuka=(o,be)=>o>=Math.max(.75,be+.1)?'pecah':o>=be?'lumayan':'krik';
@@ -232,6 +237,7 @@ function gambarRencana(){snap(gambarRencana);const M1=G.month===1;
  const kartu=k=>{const p=PROG[k],on=L.includes(k),x=on?'':tolak(k,L),jln=!!jalan(k);return`<button data-b="${k}" class="${on||jln?'on':''}" aria-pressed="${on||jln}" ${x?'disabled':''}><b>${p.n}</b><em>${x||rp(hargaBuka(k))}</em><span>${p.e}${p.g?`, gaji ${rp(p.g)}/bln`:M1&&p.cb?', plus subsidi peserta umum':''}${bosanK(k)<.8?'. Pemain mulai bosan':''}</span>${sukaTeks(k)}</button>`};
  const B=G.blokL,ul=G.siapL.reduce((a,k)=>(tolak(k,a)||a.push(k),a),[]),min=B?Math.min(...B):0;
  $('plan').innerHTML=`<div class="top"><div><small>${M1?'Langkah 3 dari 3':'Sebelum buka bulan '+G.month}</small><h2>${M1?'Pembukaan':'Rencana'}</h2></div><b>${rp(G.cash)}</b></div><div class="stik">${ringkasPuas(ra.p)}</div><div class="body">
+ ${targetIni()?`<p class="tr">Target: ${targetIni().d}<b>${targetIni().s(targetIni().v())}</b></p>`:''}
  ${B?`<p class="note">Court terisi bulan lalu. Isi jam yang paling sepi.</p><div class="lalu">${['Pagi','Siang','Sore','Malam'].map((t,i)=>`<span class="${B[i]===min&&min<.8?'lo':''}">${t}<b>${Math.round(B[i]*100)}%</b></span>`).join('')}</div>`:''}
  <h3>Program bulan ini, maksimal ${slot()}</h3>${M1?'<p class="note">Program hanya bisa dipilih di awal bulan, jadi pilih yang pas dengan kasmu.</p>':ul.length&&!L.length?`<button class="btn alt" id="ulang" style="margin:8px 0 2px">Ulangi rencana bulan lalu</button>`:''}<div class="pk">${['komunitas','influ','promo','regular','turnamen'].map(kartu).join('')}</div>
  <h3>Pasang permanen</h3><div class="pk">${['papan','academy'].map(kartu).join('')}${jalan('academy')?'<button id="bubar"><b>Bubarkan academy</b><em>Hemat '+rp(PROG.academy.g)+'/bln</em><span>Muridnya pergi, pemain sedikit kecewa.</span></button>':''}</div>
@@ -249,7 +255,7 @@ function keep(id){const y=keepT.y;show(id);$(id).querySelector('.body').scrollTo
 // ---------- kantor
 const labelHarga=()=>{const f=G.price/fair();return f<.8?'Kemurahan':f<1.08?'Pas':f<1.3?'Agak mahal':'Kemahalan'};
 function shop(){mode='shop';R=null;const h=hypeOf(G.month),cc=courtCost(),be=impas(G,G.price),s=pangsa(),top=$('shop').querySelector('.body')?.scrollTop||0;
- $('shop').innerHTML=`<div class="top"><div><small>Bulan ${G.month}, pangkat ${RANK()}</small><h2>Kantor Juragan</h2></div><b>${rp(G.cash)}</b></div><div class="body">
+ $('shop').innerHTML=`<div class="top"><div><small>Bulan ${G.month}, pangkat ${RANK()}</small><h2>Kantor Juragan</h2></div><b>${rp(G.cash)}</b></div><div class="body">${kartuTarget()}
  <p class="note" style="font-size:15px">Garis impas: court terisi <b>${Math.round(be*100)}%</b>. Tren padel: <b>${hypeName(h)}</b>${h<.85?'. Banyak yang jual rugi, harga court diskon 30%!':'.'}</p>
  ${G.courts<CFG.maxCourt?`<div class="goal"><h3>Court ${G.courts+1}: ${rp(cc)}</h3><div class="bar"><i style="width:${lim(G.cash/cc*100,0,100)}%"></i></div><ul class="cek"><li class="${G.occL>=.75?'ya':''}">Court ramai: terisi ${Math.round(G.occL*100)}%, sebaiknya 75%</li><li class="${G.netL>0?'ya':''}">Bulan lalu untung</li><li class="${G.cash-cc>=2*biayaTetap()?'ya':''}">Sisa kas cukup 2 bulan (${rp(2*biayaTetap())})</li></ul><p style="font-size:14px;margin-top:8px;font-weight:800;color:var(--yel)">${G.cash>=cc&&G.occL>=.75&&G.netL>0&&G.cash-cc>=2*biayaTetap()?'Waktunya ekspansi!':'Tiga centang hijau berarti aman ekspansi.'} Garis impas jadi ${Math.round(impas({...G,courts:G.courts+1},G.price)*100)}%.</p><button class="btn yel" id="bc" style="margin-top:12px">${G.cash>=cc?'Bangun sekarang':'Kurang '+rp(cc-G.cash)}</button></div>`:'<div class="goal"><h3>Pusat penuh, enam court. Saatnya melirik kota lain.</h3></div>'}
  ${bagianCab()}
@@ -265,21 +271,21 @@ function shop(){mode='shop';R=null;const h=hypeOf(G.month),cc=courtCost(),be=imp
 // ---------- tampilan
 function hide(){$('app').className='';for(const i of['title','plan','shop','report','modal'])$(i).hidden=true}
 function show(i){hide();$(i).hidden=false;if(i!=='shop')$(i).querySelector('.body')?.scrollTo(0,0)}
-function hud(){$('cash').textContent=rp(G.cash);$('cash').style.color=G.cash<0?'#ff8b8b':'';$('ok').textContent=(R&&R.tot?Math.round(R.busy/R.tot*100):0)+'%';$('rate').textContent=Math.round(rataPuas())+'%';panelPuas();$('mb').textContent=Math.round(G.member);$('wchip').hidden=G.loc!=='permukiman'||mode!=='play';const w=$('wg');w.style.width=G.warga+'%';w.style.background=G.warga>65?'#e3222b':G.warga>40?'#ffc91f':'#2fbf78';$('tv').textContent='Rp'+G.price+' rb';$('tl').textContent=labelHarga()}
+function hud(){$('cash').textContent=rp(G.cash);$('cash').style.color=G.cash<0?'#ff8b8b':'';$('ok').textContent=(R&&R.tot?Math.round(R.busy/R.tot*100):0)+'%';$('rate').textContent=Math.round(rataPuas())+'%';panelPuas();panelTarget();$('mb').textContent=Math.round(G.member);$('wchip').hidden=G.loc!=='permukiman'||mode!=='play';const w=$('wg');w.style.width=G.warga+'%';w.style.background=G.warga>65?'#e3222b':G.warga>40?'#ffc91f':'#2fbf78';$('tv').textContent='Rp'+G.price+' rb';$('tl').textContent=labelHarga()}
 let hintT=0;function hint(t,s=0){$('hint').textContent=t;hintT=s}
 const say=t=>{$('say').textContent=t};
 $('queue').addEventListener('click',e=>{if(!R||mode!=='play')return;const b=e.target.closest('[data-k]');if(b)buka(b.dataset.k);else if(e.target.closest('#kas'))bukaKas()});
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||!R||paused)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(R.van){const p=P(...VAN());if(Math.abs(x-p[0])<38&&y<p[1]+14&&y>p[1]-U*6-16){snd('pel');if(--R.van<=0){R.van=0;say('Tukang parkir liar mundur teratur. Terus, terus, op!')}return}}
  if(G.papan){const[a,b]=PAPAN(),p=P(a+2.8,b,4.5);if(Math.abs(x-p[0])<30&&Math.abs(y-p[1])<U*4+14)return bukaPapan()}
- const i=hitCourt(x,y);if(i<0)return;const c=R.courts[i];if(!c)return hint('Kavling dijual. Beli di Kantor Juragan akhir bulan',2.5);if(c.st==='fix'){c.st='open';c.t=.2;money(-1.5);float(i,'Beres!','#bfe6ff',19);snd('pel')}});
+ const i=hitCourt(x,y);if(i<0)return;const c=R.courts[i];if(!c)return hint('Kavling dijual. Beli di Kantor Juragan akhir bulan',2.5);if(c.st==='fix'){perbaiki(c,i);snd('pel')}});
 const tarif=v=>{G.price=lim(G.price+v,100,700);hud();pasar();snd('pok')};$('tm').onclick=()=>tarif(-10);$('tp').onclick=()=>tarif(10);
-$('puas').onclick=bukaPuas;$('spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('spd').textContent=speed+'x'};
+$('puas').onclick=bukaPuas;$('tgt').onclick=()=>bukaTujuan();$('spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('spd').textContent=speed+'x'};
 $('mute').onclick=()=>{G.sound=!G.sound;$('mute').textContent=G.sound?'Suara':'Senyap'};$('mute').textContent=G.sound?'Suara':'Senyap';
 function jeda(v){if(mode!=='play')return;beku=v;$('pause').textContent=beku?'Lanjut':'Jeda';hint(beku?'Dijeda. Tarif tetap bisa diatur':'')}
 $('pause').onclick=()=>jeda(!beku);document.addEventListener('visibilitychange',()=>{if(document.hidden)jeda(true)});
 $('cont').hidden=!(store.get()&&G.month>0);$('cont').onclick=()=>G.month===1&&!G.buka?rencana():shop();$('new').textContent=$('cont').hidden?'Mulai bisnis':'Mulai dari nol';
-let sure=false;$('new').onclick=()=>{if(!$('cont').hidden&&!sure){sure=true;$('new').textContent='Yakin? Ketuk lagi untuk hapus progres';return}G=fresh(G.runs);modalPage()};
+let sure=false;$('new').onclick=()=>{if(!$('cont').hidden&&!sure){sure=true;$('new').textContent='Yakin? Ketuk lagi untuk hapus progres';return}const s=G.dseen;G=fresh(G.runs);G.dseen=s;modalPage()};
 if(!$('cont').hidden)$('new').classList.add('alt');
 let last=0,hudT=0;function loop(t){const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
  if(mode==='play'&&R&&!paused){if(!beku)for(let i=0;i<speed&&mode==='play'&&!paused;i++)step(dt);if(hintT>0&&(hintT-=dt)<=0)hint('');

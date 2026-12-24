@@ -50,10 +50,68 @@ const DRAMA=[
   {l:'Angkat jadi maskot resmi',a:'oren',e:'anak',p:[4,-2,7,0],h:'Dia dapat ID card dan jatah tuna. Mas Udin mulai cemburu.'},
   {l:'Titipkan ke warga',c:-1,f:()=>warga(-8),p:[-3,3,-6,2],h:'Besoknya dia pulang sendiri, bawa dua teman.'},
   {l:'Biarkan, memang dia yang punya',p:[2,-6,4,-3],h:'Match lanjut dengan aturan baru: kena kucing, ulang.'}]},
- {k:'izin',n:'izin sakit palsu',t:'Izin tifus, ketahuan smash',w:['Founder Startup','Tim HRD'],s:['Uhuk. Uhuk.','Lho, tifusnya?'],b:'Tadi pagi izin sakit. Sorenya lompat smash di court 1. Di court 2: seluruh Tim HRD.',km:['Tempat ini menjaga rahasia medis saya.','Saya izin sakit, tapi masuk story lapangan.'],o:[
-  {l:'Selundupkan lewat pintu belakang',p:[4,2,4,-6],h:'Dia lolos. Tim HRD memberimu bintang dua untuk "integritas".'},
-  {l:'Satukan di satu court, minum gratis',c:-2,p:[1,1,4,5],h:'Skor 6-4, cuti tahunan dipotong dua hari. Semua pulang salaman.'},
-  {l:'Upload ke story lapangan',f:()=>nama(6),p:[-6,1,6,-9],h:'Ditonton 80 ribu orang. Salah satunya direktur.'}]},
+ {k:'izin',n:'nabrak kaca',t:'DUG! Nabrak kaca court',w:['Bapak Kompetitif','Geng Arisan'],s:['Kejar bolaaa!','Itu KACA, Pak'],b:'Dia mengejar bola dengan gagah, lalu berhenti mendadak di kaca. Cap mukanya menempel lengkap, termasuk ekspresi kagetnya.',km:['Kacanya dikasih stiker. Hidung saya berterima kasih.','Kacanya terlalu bening. Kening saya saksinya.'],o:[
+  {l:'Tempel stiker burung di kaca',c:-2,p:[5,1,3,5],h:'Tidak ada lagi yang nabrak. Burung beneran malah mampir.'},
+  {l:'Bingkai cap mukanya',f:()=>nama(4),p:[-3,-1,8,-5],h:'Jadi spot foto. Pemilik mukanya datang tiap minggu untuk menjenguk.'},
+  {l:'Kompres dan es teh gratis',c:-1,p:[4,2,3,1],h:'Benjolnya kempes. Dia nabrak lagi waktu mengambil es tehnya.'},
+  {l:'"Itu bukti kacanya bersih, Pak"',p:[-5,4,-3,-3],h:'Mas Udin terharu. Itu pujian pertama untuk hasil lap-nya.'}]},
+ {k:'pasutri',n:'suami istri satu tim',t:'Suami istri, satu tim',w:['Pasutri','Geng Arisan'],s:['Itu bolamu!','Itu bola KITA'],b:'Bola jatuh tepat di tengah. Keduanya saling lihat, tidak ada yang bergerak. Sekarang yang dibahas bukan bola lagi, tapi Lebaran 2019.',km:['Pasangan ribut dibantu damai. Mediasi termurah.','Kami main sambil dengar rapat rumah tangga orang.'],o:[
+  {l:'Pisahkan, jadikan lawan',p:[-1,7,2,-2],h:'Mainnya jauh lebih bagus. Motivasinya dendam.'},
+  {l:'Tambah 30 menit gratis biar tuntas',c:-3,p:[4,-2,6,2],h:'Tiga puluh menit tanpa satu pukulan pun. Tapi pulangnya gandengan.'},
+  {l:'Buka kelas ganda pasutri',c:-4,p:[8,-1,5,2],h:'Materi pertama: teriak "punyaku". Materi kedua: berani minta maaf.'},
+  {l:'Pura-pura cek net',p:[-3,1,-4,3],h:'Net-nya sudah kamu cek 14 kali. Mereka masih di Lebaran 2019.'}]},
+ {k:'celana',n:'celana robek',t:'KREEEK! Celana robek',w:['Bapak Kompetitif','Selebgram'],s:['Bolanya selamat!','Celananya tidak'],b:'Dia menyelamatkan bola dengan split sempurna. Satu gedung dengar bunyinya, lalu satu gedung pura-pura lihat ke atas.',km:['Celana robek, dipinjami sarung. Pelayanan bintang lima.','Celana saya robek dan itu diumumkan.'],o:[
+  {l:'Pinjamkan sarung',c:-1,p:[4,-1,6,2],h:'Dia lanjut main pakai sarung dan menang. Minggu depan tiga orang ikut bersarung.'},
+  {l:'Jual celana, harga darurat',c:3,p:[-4,1,-5,-2],h:'Harganya dua kali lipat. Orang dalam posisi itu tidak menawar.'},
+  {l:'Umumkan lewat pengeras suara',f:()=>nama(3),p:[-4,-2,7,-6],h:'"Kepada pemilik celana biru di court 2..." Semua yang bercelana biru langsung duduk.'}]},
+ {k:'tetangga',n:'bola masuk rumah warga',t:'Bola ke-11 masuk rumah warga',w:['Bocil Akademi','Anak Kos'],s:['Kamu yang ambil','Ada anjingnya'],b:'Bu RT menyimpan semua bola di ember, lengkap dengan label tanggal. Ember kedua sudah disiapkan.',km:['Bola saya kembali, plus dua pisang dari Bu RT.','Lob sekali, bolanya pindah alamat.'],o:[
+  {l:'Pasang jaring lebih tinggi',c:-8,f:()=>warga(-15),p:[4,5,2,4],h:'Bola tidak keluar lagi. Bu RT agak kehilangan hobinya.'},
+  {l:'Kirim bocil paling imut',f:()=>warga(-6),p:[5,-4,6,-2],h:'Dia pulang bawa 11 bola, dua pisang, dan undangan arisan.'},
+  {l:'Ikhlaskan, beli bola baru',c:-3,f:()=>warga(6),p:[1,3,1,1],h:'Bu RT sekarang jual bola bekas di depan pagar. Harganya bersaing.'}]},
+ {k:'gundul',n:'bola sewaan gundul',t:'Bola sewaan sudah gundul',w:['Mantan Tenis','Anak Kos'],s:['Kok nggak mantul?','Ini bola apa batu?'],b:'Bulunya habis, mantulnya setinggi mata kaki. Ada yang curiga bola ini ikut dari pembukaan.',km:['Bolanya baru. Sekarang salahnya jelas di saya.','Bolanya sudah pensiun, tapi masih disuruh kerja.'],o:[
+  {l:'Beli stok bola baru',c:-6,p:[5,8,3,5],h:'Bola baru, suara baru. Skill-nya masih yang lama.'},
+  {l:'Jual sebagai "bola latihan mental"',c:3,p:[-6,-7,-1,-5],h:'Laku satu tabung. Pembelinya motivator.'},
+  {l:'Bola baru, harga sewanya naik',c:1,p:[-6,4,-2,1],h:'Yang protes harga menang 6-1. Protesnya langsung reda.'}]},
+ {k:'speaker',n:'perang speaker',t:'Perang speaker dua court',w:['Geng Arisan','Anak SCBD'],s:['Dangdut dong!','Techno, please'],b:'Court 1 dangdut, court 2 techno. Tepat di tengahnya lahir genre baru yang tidak diminta siapa pun.',km:['Musiknya pas. Servis saya jadi ada ketukannya.','Saya main di antara dua konser.'],o:[
+  {l:'Sita semua speaker',p:[2,6,-8,3],h:'Hening. Sekarang terdengar semua orang menyalahkan partnernya.'},
+  {l:'Adu main, pemenang pilih lagu',p:[-3,5,6,-4],h:'Dangdut menang 6-3. Court 2 terpaksa servis sambil goyang.'},
+  {l:'Kamu yang pegang playlist',c:-1,p:[4,-2,3,3],h:'Isinya lagu tahun 2004 semua. Anehnya, tidak ada yang protes.'}]},
+ {k:'komentator',n:'komentator tak diundang',t:'Pelatih dari balik kaca',w:['Mantan Tenis','Pasutri'],s:['Tekuk lututnya!','Bapak siapa, ya?'],b:'Dia tidak booking dan tidak bawa raket, tapi sejak jam 4 sore sudah melatih tiga court dari balik kaca.',km:['Komentator kacanya diurus. Lutut saya merdeka.','Saya bayar court, dapat omelan gratis.'],o:[
+  {l:'Ajak masuk, suruh main',p:[6,-4,4,1],h:'Kalah 6-0. Besoknya dia tetap datang, tapi komentarnya dari parkiran.'},
+  {l:'Kasih kursi dan mikrofon',f:()=>nama(3),p:[-6,-2,8,-4],h:'"Sayang sekali, sodara-sodara." Penonton naik, percaya diri pemain turun.'},
+  {l:'Pasang tulisan "Dilarang melatih istri orang"',c:-1,p:[5,1,2,4],h:'Dia membaca, mengangguk, lalu melatih suaminya.'}]},
+ {k:'terbang',n:'raket terbang',t:'Raket terbang ke court sebelah',w:['Founder Startup','Anak Kos'],s:['Licin, sumpah!','HAMPIR KENA!'],b:'Lepas waktu smash, melewati kaca, mendarat di garis servis orang. Tim sebelah menghitungnya sebagai poin.',km:['Semua raket sekarang terikat. Lebih setia dari mantan.','Main di sini harus lihat bola, dan lihat raket orang.'],o:[
+  {l:'Wajib tali pergelangan',c:-2,p:[5,2,1,5],h:'Aman. Sekarang yang terbang orangnya, ditarik raketnya.'},
+  {l:'Sahkan sebagai poin',p:[-6,-4,7,-3],h:'Besoknya 6 raket melayang dalam satu set. Skornya tertinggi sepanjang sejarah.'},
+  {l:'Pemiliknya main pakai tangan',p:[2,-5,5,-4],h:'Dia dapat dua poin pakai telapak. Lawannya sampai sekarang belum mau cerita.'}]},
+ {k:'dobel',n:'booking dobel',t:'Satu jam, dua rombongan',w:['Tim HRD','Geng Arisan'],s:['Kami booking!','Kami JUGA!'],b:'Dua-duanya punya bukti. Yang satu dari aplikasi, yang satu dari chat kamu jam 1 pagi, isinya "siap kak".',km:['Booking dobel malah jadi kenalan. Terima kasih, admin ngantuk.','Booking saya kalah sama chat jam 1 pagi.'],o:[
+  {l:'Gabung, jadikan Americano',p:[4,-4,8,-5],h:'Delapan orang satu court, skornya dihitung lewat Trekkr Quick Match. Pulangnya sudah satu grup WA.'},
+  {l:'Refund dan voucher buat satu tim',c:-6,p:[3,3,3,6],h:'Yang dapat voucher terlihat lebih senang dari yang dapat court.'},
+  {l:'Suit di garis servis',p:[-1,4,3,-7],h:'Wakil HRD kalah. Dia minta hasilnya dibuatkan berita acara.'}]},
+ {k:'sandal',n:'main pakai sandal',t:'Main pakai sandal hotel',w:['Anak Kos','Tim HRD'],s:['Sandal juga sepatu','Kanan kirinya beda'],b:'Dia lupa bawa sepatu. Gantinya sandal hotel, kiri dan kanan dari dua hotel yang berbeda.',km:['Lupa sepatu, dipinjami. Ukurannya soal nanti.','Partner saya pakai sandal. Saya pakai doa.'],o:[
+  {l:'Sewakan sepatu',c:2,p:[-3,2,-3,4],h:'Tersisa ukuran 39 dan 45. Dia pakai satu-satu.'},
+  {l:'Pinjamkan sepatu Mas Udin',c:-1,p:[5,1,4,0],h:'Pas sekali. Mas Udin melayani tamu sambil nyeker sampai malam.'},
+  {l:'Boleh, asal tanggung sendiri',p:[2,-7,6,-3],h:'Sandalnya dua kali ikut melewati net. Sekali dihitung masuk.'}]},
+ {k:'ultah',n:'ulang tahun tepung',t:'Tepung dan telur di court 3',w:['Geng Arisan','Anak Kos'],s:['HAPPY BIRTHDAY!','Rumputnya, Kak...'],b:'Yang ulang tahun diguyur tepung, telur, dan kecap. Court-mu sekarang tinggal digoreng.',km:['Ulang tahun di sini dapat court bersih dan tepuk tangan.','Main padel, pulangnya bau adonan.'],o:[
+  {l:'Kenakan denda kebersihan',c:5,p:[-5,3,-8,2],h:'Dibayar patungan. Yang ulang tahun kena paling banyak.'},
+  {l:'Bersihkan, ikut nyanyi',c:-5,p:[4,1,8,1],h:'Kamu dapat sepotong kue. Mas Udin dapat sisanya, dalam bentuk noda.'},
+  {l:'Suruh pel sendiri',p:[-2,5,-4,4],h:'Mereka mengepel sambil karaoke. Court bersih, telinga belum.'}]},
+ {k:'pawang',n:'pawang hujan',t:'Pawang hujan menawarkan jasa',when:()=>!G.atap,w:['Mantan Tenis','Geng Arisan'],s:['Dijamin cerah','Kemarin hujan, Pak'],b:'Court-mu tidak beratap dan dia tahu itu. Alatnya: cabai, bawang, dan aplikasi cuaca yang disembunyikan.',km:['Pawangnya manjur. Panasnya juga manjur.','Hujan turun tepat di match point saya.'],o:[
+  {l:'Pakai jasanya',c:-3,f:()=>{R.jw=Math.random()<.65;R.rainAt=R.jw?1e9:R.t+1.5},p:[3,1,5,2],h:()=>R.jw?'Cerah sampai akhir bulan. Kampung sebelah kebanjiran dan menanyakan alamatmu.':'Hujan 40 detik kemudian. Katanya itu "hujan pembersih".'},
+  {l:'Percaya aplikasi cuaca saja',f:()=>{R.jw=Math.random()<.5;R.rainAt=R.jw?1e9:R.t+1.5},p:[0,3,-3,4],h:()=>R.jw?'Aplikasinya benar. Pawangnya mengaku ikut membantu.':'Aplikasinya bilang cerah. Langitnya belum baca.'},
+  {l:'Sewakan payung ke pemain',c:2,p:[-3,-4,2,-3],h:'Ada yang servis sambil pegang payung. Masuk, ternyata.'}]},
+ {k:'kumistaruhan',n:'taruhan kumis',t:'Taruhan: kalah cukur kumis',w:['Bapak Kompetitif','Founder Startup'],s:['Deal, ya?','Kumis ini warisan'],b:'Skor 5-5. Seluruh gedung berhenti main untuk menonton. Ada yang sudah lari beli alat cukur.',km:['Nonton orang cukur kumis di garis servis. Bernilai seni.','Jam main saya dipakai pemakaman kumis.'],o:[
+  {l:'Sediakan kursi dan alat cukur',c:-1,f:()=>nama(4),p:[-1,4,8,-3],h:'Kumisnya jatuh di garis servis. Hening cipta 10 detik.'},
+  {l:'Jual tiket nonton',c:5,p:[-4,-3,4,-6],h:'Habis terjual. Yang kalah minta jatah, katanya itu aset pribadinya.'},
+  {l:'Ganti taruhan: traktir semua',p:[4,-5,2,3],h:'Yang kalah traktir 30 es teh. Dia menyesal, kumis bisa tumbuh lagi.'}]},
+ {k:'tripod',n:'tripod di court',t:'Tripod berdiri di tengah court',w:['Selebgram','Bapak Kompetitif'],s:['Take 14, ya!','Saya mau SERVIS'],b:'Satu servis sudah diulang 14 kali demi sudut yang pas. Bolanya belum pernah sampai ke seberang net.',km:['Fotografernya punya jam sendiri. Dunia damai.','Saya main sebagai figuran, tanpa honor.'],o:[
+  {l:'Bikin jam khusus konten',c:3,p:[-2,3,2,-1],h:'Laku tiap siang. Total bola yang dipukul bulan ini: tiga.'},
+  {l:'Bantu pegangkan lampu',f:()=>nama(5),p:[-4,-8,8,-3],h:'Videonya bagus. Kamu masuk, di bagian "terima kasih buat mas-masnya".'},
+  {l:'Matikan lampu court',p:[2,7,-9,3],h:'Dia mengunggahnya juga. Judulnya "POV: diusir secara halus".'}]},
+ {k:'kacapecah',n:'kaca court retak',t:'Kaca retak, semua saling tunjuk',w:['Mantan Tenis','Anak SCBD','Pasutri'],s:['Dari tadi retak','Bukan saya'],b:'Bunyinya "krek" panjang. Empat pemain, empat tersangka, nol saksi. Semua mendadak sibuk mengikat sepatu.',km:['Kaca retak langsung diganti. Tempat ini serius.','Kacanya dilakban. Saya mainnya pelan-pelan.'],o:[
+  {l:'Ganti kaca, kamu yang bayar',c:-14,p:[5,7,4,7],h:'Kaca baru datang. Mas Udin menyuruh semua orang bernapas pelan.'},
+  {l:'Tagih patungan berempat',c:-4,p:[-4,-3,-5,-2],h:'Dibayar tiga orang. Yang keempat bilang dia cuma "ikut lihat".'},
+  {l:'Lakban dulu, yang penting jalan',c:-1,f:()=>{const c=R.courts.find(c=>c.st!=='seal');if(c)rusakin(c,'Kaca retak')},p:[-5,-7,0,-6],h:'Bertahan empat pukulan. Sekarang court-nya harus diperbaiki betulan.'}]},
  {k:'nunggak',n:'member nunggak',t:'"Nanti malam ya, Bang"',w:['Anak Kos','Bapak Kompetitif'],s:['Siap bos','Sejak Agustus lho'],b:'Satu member nunggak Rp3 jt. Tiap ditagih, dia kirim stiker jempol yang berbeda.',km:['Boleh nyicil. Tempat ini paham tanggal tua.','Telat bayar sekali, foto saya dipajang di kasir.'],o:[
   {l:'Pajang fotonya di kasir',c:3,p:[-8,4,-2,1],h:'Langsung lunas. Dia cuma protes fotonya kurang bagus.'},
   {l:'Boleh cicil sepuluh kali',c:-1,p:[6,-2,2,0],h:'Cicilan pertama: Rp50 ribu dan ucapan terima kasih yang panjang.'},
@@ -169,7 +227,7 @@ for(const d of DRAMA){NAMA['d_'+d.k]='urusan '+d.n;KOMEN['d_'+d.k]=d.km}
 const isiD=x=>typeof x==='function'?x():x;
 function pilihDrama(){G.ekor=G.ekor.filter(e=>DRAMA.some(d=>d.k===e.k));const e=G.ekor.find(e=>e.m<=G.month);if(e){G.ekor=G.ekor.filter(x=>x!==e);const d=DRAMA.find(d=>d.k===e.k);if(!d.when||d.when())return d}
  // aturan yang sudah berlaku mencegah dramanya muncul lagi
- const ok=d=>!d.x&&!d.tr&&(!d.when||d.when())&&!d.o.some(o=>o.a&&G.atur[o.a]);let L=DRAMA.filter(d=>ok(d)&&!G.dseen.includes(d.k));if(!L.length){G.dseen=G.dseen.slice(-4);L=DRAMA.filter(d=>ok(d)&&!G.dseen.includes(d.k))}const B=L.filter(d=>d.v);return L.length?one(B.length&&Math.random()<.6?B:L):null}
+ const ok=d=>!d.x&&!d.tr&&(!d.when||d.when())&&!d.o.some(o=>o.a&&G.atur[o.a]);let L=DRAMA.filter(d=>ok(d)&&!G.dseen.includes(d.k));if(!L.length){G.dseen=G.dseen.slice(-4);L=DRAMA.filter(d=>ok(d)&&!G.dseen.includes(d.k))}const B=L.filter(d=>d.v);return L.length?one(B.length&&Math.random()<.3?B:L):null}
 // dua drama per turnamen: hari pertama siluman atau goodie bag, lalu bad call atau siluman yang belum muncul
 function dramaTurnamen(T){const a=T.d1?(T.d1==='siluman'||Math.random()<.5?'badcall':'siluman'):one(['siluman','goodie']);if(!T.d1)T.d1=a;else T.d2=a;R.drAt=1e9;return dramaPemain(DRAMA.find(d=>d.k===a))}
 function dramaPemain(d=pilihDrama()){if(!d)return false;if(!d.x&&!d.tr)G.dseen.push(d.k);
