@@ -108,7 +108,11 @@
     Room,
     create: (name, base, inc, side, invited) => rpc("chess_create", { p_name: name, p_base: base, p_inc: inc, p_side: side, p_invited: invited || null }),
     join: (code, name) => rpc("chess_join", { p_code: code, p_name: name }),
-    peek: (code, token) => rpc("chess_state", { p_code: code, p_token: token || null }),
+    // Dipakai saat membuka tautan undangan: sinyal HP yang putus sesaat dicoba sekali lagi.
+    peek: (code, token) => {
+      const get = () => rpc("chess_state", { p_code: code, p_token: token || null });
+      return get().catch(e => { if (e.server) throw e; return wait(1200).then(get); });
+    },
     invites: id => rpc("chess_invites", { p_id: id }),
   };
 })(window);
