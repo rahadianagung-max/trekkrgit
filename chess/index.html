@@ -57,7 +57,7 @@ h1{font-size:clamp(18px,4.8vw,25px);font-weight:700;line-height:1.1;color:var(--
 .brand a{font-size:13px;color:var(--mut);text-decoration:none}.brand a:hover{text-decoration:underline}
 .tools{display:flex;gap:8px;align-items:center}
 .elo{background:#fff;border:2px solid #f0d3ab;border-radius:14px;padding:5px 12px;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-.elo b{color:var(--ind);font-size:15px}
+.elo i{font-style:normal}.elo b{color:var(--ind);font-size:15px}
 .tools .btn{padding:6px 12px}
 .badge{background:var(--ind-l);color:var(--ind-d);border-radius:99px;font-size:12px;padding:0 7px}
 
@@ -110,8 +110,8 @@ aside{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;mar
 @media(prefers-reduced-motion:reduce){.shake,.cap:after{animation:none}.btn,.pc{transition:none}}
 
 .stat{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:30px;font-weight:600;text-align:center}
-.stat .btn{box-shadow:none}
-.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
+.stat .btn{box-shadow:none}.stat span:not(:last-child){flex-basis:100%}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:7px}
 .acts .btn{flex-direction:column;padding:5px 2px;font-size:13px;line-height:1.2;gap:1px;min-height:52px}.acts i{font-style:normal;font-size:17px}
 .hist{max-height:300px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums}
 .hist ol{margin:0;padding:0;list-style:none}
@@ -155,6 +155,46 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 .box b{font-size:20px;color:var(--ind-d);font-variant-numeric:tabular-nums}
 .fr{display:flex;align-items:center;gap:8px;border:2px solid var(--ind-b);border-radius:16px;padding:8px 10px;background:#fff}.fr div{flex:1}.fr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{color:var(--mut)}
 
+.caps:empty{display:none}
+
+/* HP tegak: semua kontrol dipadatkan supaya papan selebar mungkin dan tombol tetap terlihat.
+   svh = tinggi layar saat bilah browser tampil, jadi ukuran papan tidak berubah ketika digulir. */
+@media(max-width:479px),(max-width:560px) and (orientation:portrait){
+  body{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{margin-bottom:6px}.elo i{display:none}.elo{padding:8px 10px}h1{font-size:15px}
+  .tools .btn{min-height:40px}.logo{width:34px;height:34px}
+  .stage{gap:6px;--bw:min(100%,max(300px,100svh - 236px))}
+  .pl{padding:2px 6px;border-radius:13px;gap:8px}.ava{width:34px;height:34px;border-radius:10px}
+  .who b{line-height:1.2;font-size:15px}.caps{font-size:14px;line-height:16px;min-height:16px}.clk{font-size:19px;padding:3px 10px;min-width:80px}
+  .frame{border-radius:16px;padding:6px}
+  .stat{min-height:22px;line-height:1.3}
+  .acts{gap:5px}.acts .btn{min-height:44px;padding:2px 3px;font-size:12px;border-radius:12px}.acts i{font-size:15px;line-height:1.15}
+  dialog{padding:16px;border-width:3px}
+}
+@media(max-width:350px){.logo,.badge{display:none}}
+@media(max-width:479px) and (max-height:520px){.hero{display:none}.mode{padding:7px 12px}}
+
+/* HP mendatar: papan setinggi layar di kiri, semua kontrol di kanan */
+@media(orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:1023px){
+  body{display:grid;grid-template-columns:auto minmax(0,360px);grid-template-rows:auto auto minmax(22px,1fr) auto auto;justify-content:center;gap:5px 14px;padding-top:8px;padding-bottom:8px}
+  main,.stage{display:contents}
+  .stage>*,header{width:auto;grid-column:2;margin:0}
+  header{grid-row:1;flex-wrap:nowrap;gap:6px}#plTop{grid-row:2}.stat{grid-row:3;min-height:22px}#plBot{grid-row:4}.acts{grid-row:5}
+  .frame{grid-column:1;grid-row:1/6;--f:min(100svh - 16px,100vw - 324px);width:var(--f);height:var(--f);padding:6px;border-radius:14px}
+  .brand{flex:1 1 0}.tools{flex:none}.brand a,#wdl,.elo br,.elo i{display:none}.logo{width:36px;height:36px;font-size:18px}h1{position:absolute;clip-path:inset(50%)}
+  .tools{gap:6px}.tools .btn{min-height:40px;padding:4px 9px}.elo{padding:7px 10px}
+  .pl{padding:2px 8px;border-radius:13px}.ava{width:34px;height:34px}.caps{line-height:16px;min-height:16px}
+  .acts{gap:5px}.acts .btn{min-height:44px;padding:2px 3px;font-size:12px;border-radius:12px}.acts i{font-size:15px;line-height:1.15}
+  aside{grid-column:1/3;margin:8px auto 0}
+  dialog{width:min(620px,calc(100vw - 24px));padding:14px 18px;max-height:calc(100dvh - 12px);border-width:3px}
+  .col{gap:9px}.top{margin-bottom:0}.hero{display:none}
+  .mode{padding:6px 14px;grid-template-columns:44px 1fr}.mode .pick{width:44px;height:44px}
+  [data-v=setup],[data-v=wait]{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+  [data-v=setup]>:is(.top,.box,.err,#sJoin),[data-v=wait]>:is(.top,p){grid-column:1/3}
+  .emo{font-size:34px}.big{font-size:30px;padding:3px}
+  #wStat{order:1}
+}
+
 /* Pesan singkat: popover supaya selalu di atas dialog */
 #toast{position:fixed;inset:auto;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 24px);border:3px solid #f472b6;border-radius:99px;background:#fff;color:#9d174d;font:600 16px/1.3 Fredoka,system-ui,sans-serif;padding:9px 20px;text-align:center;box-shadow:0 10px 30px rgba(67,40,24,.25);pointer-events:none}
 #shout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:#fff;border:4px solid #f472b6;color:#be185d;border-radius:99px;padding:8px 26px;font-size:28px;font-weight:700;animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
@@ -164,7 +204,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <header>
   <div class="brand"><div class="logo" aria-hidden="true">⚔️</div><div><h1>Chibi Battle Chess</h1><a href="https://trekkr.online/">trekkr.online</a></div></div>
   <div class="tools">
-    <div class="elo" title="Rating catur melawan AI, disimpan di perangkat ini">ELO catur <b id="elo">1200</b><br><span id="wdl"></span></div>
+    <div class="elo" title="Rating catur melawan AI, disimpan di perangkat ini">ELO <i>catur </i><b id="elo">1200</b><br><span id="wdl"></span></div>
     <button class="btn" id="bSound" aria-label="Suara" aria-pressed="true">🔊</button>
     <button class="btn" id="bFriends" aria-label="Daftar teman">👥 <span class="badge" id="nFriends">0</span></button>
   </div>
