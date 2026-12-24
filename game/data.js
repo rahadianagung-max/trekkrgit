@@ -34,10 +34,10 @@ const hypeOf=m=>HYPE[(m-1)%HYPE.length];
 const hypeName=h=>h>=1.1?'Booming':h>=.95?'Stabil':h>=.85?'Mulai jenuh':'Perang harga';
 // c: modal, g: biaya/bulan, m: hasil per sesi main, f: hasil tetap/bulan, fas: bisa dibangun sejak awal
 const UPS=[
- {k:'kafe',n:'Coffee shop',c:150,g:6,m:.9,fas:1,col:'#7a4a2b',d:'Kopi susu 45 ribu. Makin ramai court, makin laku.'},
- {k:'toko',n:'Toko alat padel',c:200,g:5,m:.9,fas:1,col:'#e3222b',d:'Raket baru dipercaya bisa mengganti latihan.'},
- {k:'gym',n:'Gym kecil',c:180,g:4,f:15,fas:1,col:'#14213d',d:'Iuran member tetap masuk, orangnya jarang. Siang ikut ramai.'},
- {k:'fisio',n:'Fisioterapi',c:120,g:5,m:.5,fas:1,col:'#0b8a4d',d:'Match timpang bikin pasien datang sendiri.'},
+ {k:'kafe',n:'Coffee shop',c:150,g:6,m:1.1,fas:1,col:'#7a4a2b',d:'Kopi susu 45 ribu. Makin ramai court, makin laku.'},
+ {k:'toko',n:'Toko alat padel',c:200,g:5,m:1.2,b:g=>g.member*.08,fas:1,col:'#e3222b',d:'Jual raket dan bola. Makin banyak member, makin laku. Raket baru dipercaya bisa mengganti latihan.'},
+ {k:'gym',n:'Gym kecil',c:180,g:4,b:()=>15,fas:1,col:'#14213d',d:'Iuran member tetap masuk, orangnya jarang. Siang ikut ramai.'},
+ {k:'fisio',n:'Fisioterapi',c:120,g:5,m:1.1,b:g=>g.progB&&(g.progB.regular?4:0)+(g.progB.turnamen?6:0)||0,fas:1,col:'#0b8a4d',d:'Pasien datang dari court sendiri. Liga dan turnamen bikin antrean lutut.'},
  {k:'wc',n:'Kamar mandi mewah',c:100,g:2,fas:1,col:'#5aa9d6',d:'Tanpa pemasukan, tapi tarif wajarmu naik 10%. Closetnya pintar.'},
  {k:'manajer',n:'Manajer event',c:40,g:8,d:'Bisa menjalankan 3 program sekaligus. Kerjanya di tiga grup WA berbeda.'},
  {k:'medsos',n:'Mbak Admin medsos',c:20,g:5,d:'Nama tempatmu lebih lambat dilupakan orang. Caption-nya selalu pakai "kak".'},
