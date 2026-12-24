@@ -32,6 +32,9 @@ function kumpulSaran(b){const L=R.log,n=R.net,S=[],T=(p,t)=>S.push([p,t]),tp=bia
  if(jalan('academy')&&L.kelas<PROG.academy.g&&G.murid>8)T(46,`Iuran academy ${rp(L.kelas)} belum menutup gaji coach ${rp(PROG.academy.g)}.`);
  for(const[t,v,c]of R.cab)if(v<0)T(66,`${t} rugi ${rp(-v)}. Coba kebijakan Hemat, atau ganti manajernya.`);
  if(L.tolak>1.2)T(64,G.courts<CFG.maxCourt?`Banyak yang pulang karena court penuh. ${G.cash-courtCost()>=2*tp?'Kasmu cukup, saatnya tambah court.':maks2()>=courtCost()/2?'Pinjaman kedua bisa bantu tambah court.':'Kumpulkan kas buat tambah court, atau naikkan tarif sedikit.'}`:'Banyak yang pulang karena penuh. Naikkan tarif sedikit demi sedikit.');
+ if(G.babak===2&&G.kondisi<60)T(76,`Kondisi court tinggal ${Math.round(G.kondisi)}%. Renovasi ${rp(biayaReno())} di Kantor Juragan sebelum pemain kabur.`);
+ if(G.babak===2&&!G.tanah&&G.sewaM-G.month<=1&&G.sewaM>=G.month)T(62,`Pemilik tanah sebentar lagi datang menaikkan sewa. Siapkan ${rp(Math.round(sewaG(G)*3))} kalau mau kontrak panjang yang naiknya kecil.`);
+ if(G.babak===2&&!G.tanah&&G.cash-hargaTanah()>=2*tp)T(37,`Kasmu cukup untuk membeli tanah. Sewa ${rp(sewaG(G))} per bulan bisa hilang selamanya.`);
  if(R.share<.5)T(56,`Pesaing mengambil ${Math.round(100-R.share*100)}% pengunjung. Lawan lewat kepuasan dan fasilitas, bukan perang harga.`);
  if(L.setia<.85)T(52,`${Math.round(100-L.setia*100)}% member berhenti bulan ini. ${G.papan?'Liga Mingguan Trekkr bikin mereka betah.':'Trekkr Leaderboard dan Liga bikin mereka betah.'}`);
  if(rataPuas()<50)T(58,'Pemain mulai kesal, bulan depan bisa makin sepi. Ketuk deretan wajah saat main untuk melihat sebabnya.');

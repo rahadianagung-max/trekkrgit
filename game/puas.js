@@ -33,7 +33,7 @@ function faktor(g){const i=GK.indexOf(g),L=[],add=(k,d)=>{if(Math.abs(d)>=1)L.pu
  for(const u of UPS)if(G.up[u.k]&&RASA[u.k])add(u.k,RASA[u.k][i]);
  for(const k in ATURAN)if(G.atur&&G.atur[k])add(k,RASA[k][i]);
  const P={...(G.progB||{})};if(G.papan)P.papan=1;for(const k in P){const d=RASA[k][i];add(k,d>0?d*bosanK(k):d)}
- if(G.antre>.05)add('antre',-G.antre*[14,12,12,24][i]*(G.up.tunggu?.45:1));if(tutup()<=20||G.early>0)add('tutup',[-1,-8,-4,-13][i]);if(G.liar==='jatah'||(R&&R.van))add('liar',-5);for(const x of G.kenang||[])add('d_'+x.k,x.d[i]);add('manja',-Math.min(9,(G.month-1)*.6));
+ if(G.antre>.05)add('antre',-G.antre*[14,12,12,24][i]*(G.up.tunggu?.45:1));if(tutup()<=20||G.early>0)add('tutup',[-1,-8,-4,-13][i]);if(G.liar==='jatah'||(R&&R.van))add('liar',-5);for(const x of G.kenang||[])add('d_'+x.k,x.d[i]);add('usang',usangPuas(i));add('manja',-Math.min(9,(G.month-1)*.6));
  return L.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))}
 // kesenangan yang ditumpuk makin tipis efeknya, kekesalan dihitung penuh
 const targetPuas=g=>{let p=0,m=0;for(const x of faktor(g))x.d>0?p+=x.d:m+=x.d;return lim(54+50*(1-Math.exp(-p/50))+m,4,98)};

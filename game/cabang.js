@@ -20,7 +20,7 @@ function jalanCab(v,h,acak=1){const K=KOTA[v.k],M=MGR[v.m],B=KEB[v.keb==='liga'&
  const harga=Math.round(fairCab(v)*(.6+v.rating/9.5)*(.7+.3*h)/5)*5,ramai=1+(acak?rnd(-.12,.12):0),lewat=.88*K.minat*(.3+v.fame/75)*h*v.saing*COURT[v.jenis].suka*M.mutu*ramai,f=lim((lewat+v.member*.034)/9/v.n,0,.97),occ=2.45*f/(2.45*f+.8*(1-f));
  const sewa=occ*v.n*.54*harga,biaya=luas(v.n)*K.s/12000+CFG.ops[0]+CFG.ops[1]*v.n+M.g+(v.naik||0)+sewa*.1+B.c,cic=v.bank>0?Math.min(v.bank,v.bankP)+v.bank*.01:0;let net=sewa-biaya;const bagi=v.inv&&net>0?net*.4:0;net-=bagi+cic;
  v.bank=Math.max(0,v.bank-v.bankP);v.fame=lim(v.fame*.72+B.f,4,100);v.member=Math.max(0,v.member*(1-B.l*(G.papan?.8:1))+lewat*.62*(v.rating/4)**2);
- const mutu=COURT[v.jenis].mutu+(M.mutu-1)*1.1+(B===KEB.liga?.25:0);v.rating=lim(v.rating+(lim(mutu,1,5)-v.rating)*.4,1,5);if(acak)v.saing=lim(v.saing+rnd(-.055,.03)+(v.keb==='hemat'?-.01:.008),.4,1);
+ const mutu=COURT[v.jenis].mutu+(M.mutu-1)*1.1+(B===KEB.liga?.25:0);v.rating=lim(v.rating+(lim(mutu,1,5)-v.rating)*.4,1,5);if(acak)v.saing=lim(v.saing+rnd(-.055,.03)+(v.keb==='hemat'?-.01:.008)-(G.rival.some(x=>x.mega)?.01:0),.4,1);
  v.occ=occ;v.net=net;v.harga=harga;v.umur=(v.umur||0)+1;return net}
 const ramalCab=v=>{const c={...v,buka:0,fame:34,member:12,rating:4,saing:KOTA[v.k].saing,keb:v.keb||'promo'};for(let i=0;i<6;i++)jalanCab(c,1,0);return c};
 // dipanggil di akhir bulan pusat; hasilnya jadi baris laporan
