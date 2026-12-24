@@ -1,6 +1,6 @@
 /* ==========================================================================
-   chess/art.js — gambar bidak chibi, efek suara, dan animasi pertarungan.
-   Bidak & suara berasal dari versi asli Chibi Battle Chess.
+   chess/art.js — gambar bidak, efek suara, dan animasi pertarungan.
+   Bentuk bidak & suara berasal dari game versi asli.
    ========================================================================== */
 (function (w) {
 "use strict";
@@ -105,85 +105,39 @@ const SoundFX = {
     }
 };
 
-function getChibiSVG(color, type) {
-    const isW = color === 'w';
-    const bodyFill = isW ? '#F8FBFF' : '#4C3D63';
-    const bodyStroke = isW ? '#4A6FA5' : '#241838';
-    const accent = isW ? '#7CC6FE' : '#C084FC';
-    const blush = isW ? '#FFA6B8' : '#F472B6';
-    const eyeColor = isW ? '#2E3A59' : '#FFF3B0';
-    const gold = isW ? '#FBBF24' : '#F59E0B';
+/* Bidak satu warna: putih penuh atau hitam penuh. Garis tepi memakai warna lawannya
+   supaya bentuknya tetap terbaca di petak terang, petak gelap, dan latar hitam. */
+function pieceSVG(color, type) {
+    const isW = color === 'w', fill = isW ? '#FFFFFF' : '#000000', edge = isW ? '#000000' : '#FFFFFF', sw = isW ? 2.8 : 2;
+    const st = `fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"`;
+    // Garis senjata: tepi dulu, lalu isi di atasnya
+    const rod = (d, n) => `<path d="${d}" stroke="${edge}" stroke-width="${n + 2.6}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${fill}" stroke-width="${n}" stroke-linecap="round" fill="none"/>`;
+    const thin = `fill="${fill}" stroke="${edge}" stroke-width="1.6" stroke-linejoin="round"`;
 
-    const baseFace = `
-        <circle cx="38" cy="52" r="4.2" fill="${eyeColor}" />
-        <circle cx="39.5" cy="50.5" r="1.5" fill="#FFFFFF" />
-        <circle cx="62" cy="52" r="4.2" fill="${eyeColor}" />
-        <circle cx="63.5" cy="50.5" r="1.5" fill="#FFFFFF" />
-        <ellipse cx="31" cy="58" rx="4.5" ry="2.6" fill="${blush}" opacity="0.8"/>
-        <ellipse cx="69" cy="58" rx="4.5" ry="2.6" fill="${blush}" opacity="0.8"/>
-        <path d="M46 58 Q50 62 54 58" stroke="${eyeColor}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    `;
-
-    let headAccessory = '';
-    let weaponBadge = '';
-    switch (type) {
-        case 'p': // Pawn - Sword
-            headAccessory = `<circle cx="50" cy="24" r="7" fill="${accent}" stroke="${bodyStroke}" stroke-width="3"/>`;
-            weaponBadge = `<path d="M75 68 L88 45" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/><path d="M72 62 L81 67" stroke="${gold}" stroke-width="3.5" stroke-linecap="round"/>`;
-            break;
-        case 'r': // Rook - Fire Arrow
-            headAccessory = `
-                <path d="M27 32 L27 18 L37 18 L37 24 L45 24 L45 18 L55 18 L55 24 L63 24 L63 18 L73 18 L73 32 Z"
-                      fill="${accent}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
-            `;
-            weaponBadge = `<path d="M74 68 L90 46" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><polygon points="91,44 84,48 89,53" fill="#F97316"/>`;
-            break;
-        case 'n': // Knight - Cute Horse Ears + Spear
-            headAccessory = `
-                <path d="M30 33 L24 14 L42 26 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M70 33 L76 14 L58 26 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M40 24 Q50 10 60 24" fill="${accent}" stroke="${bodyStroke}" stroke-width="2.5"/>
-            `;
-            weaponBadge = `<path d="M77 74 L86 30" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/><polygon points="87,24 81,34 90,35" fill="#38BDF8"/>`;
-            break;
-        case 'b': // Bishop - Mitre Hat + Sniper scope feel
-            headAccessory = `
-                <path d="M32 34 Q50 4 68 34 Z" fill="${accent}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
-                <circle cx="50" cy="11" r="4.5" fill="${gold}" stroke="${bodyStroke}" stroke-width="2.2"/>
-                <path d="M45 23 H55 M50 18 V28" stroke="${bodyFill}" stroke-width="2.8" stroke-linecap="round"/>
-            `;
-            weaponBadge = `<rect x="70" y="55" width="22" height="6" rx="2" fill="#334155"/><circle cx="80" cy="52" r="3" fill="#10B981"/>`;
-            break;
-        case 'q': // Queen - Royal Crown + Magic Wand
-            headAccessory = `
-                <path d="M26 35 L29 14 L41 25 L50 10 L59 25 L71 14 L74 35 Z"
-                      fill="${gold}" stroke="${bodyStroke}" stroke-width="2.8" stroke-linejoin="round"/>
-                <circle cx="50" cy="24" r="3.5" fill="#F43F5E"/>
-            `;
-            weaponBadge = `<path d="M76 72 L86 42" stroke="#7E22CE" stroke-width="3.2" stroke-linecap="round"/><circle cx="87" cy="39" r="5" fill="#E879F9"/>`;
-            break;
-        case 'k': // King - Big Crown + Cross + Lightning aura
-            headAccessory = `
-                <path d="M25 36 L27 16 L40 26 L50 12 L60 26 L73 16 L75 36 Z"
-                      fill="${gold}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M46 6 H54 M50 2 V13" stroke="${gold}" stroke-width="4" stroke-linecap="round"/>
-            `;
-            weaponBadge = `<polygon points="84,32 76,50 83,50 79,66 91,45 84,45" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>`;
-            break;
-    }
+    const [hat, weapon] = {
+        p: [`<circle cx="50" cy="22" r="7.5" ${st}/>`,                                                    // Pion: pedang
+            rod('M75 68 L88 45', 4) + rod('M72 62 L81 67', 3)],
+        r: [`<path d="M27 33 V17 H37 V24 H45 V17 H55 V24 H63 V17 H73 V33 Z" ${st}/>`,                     // Benteng: panah api
+            rod('M74 68 L88 48', 3) + `<polygon points="93,40 82,47 90,54" ${thin}/>`],
+        n: [`<path d="M30 33 L24 14 L42 26 Z" ${st}/><path d="M70 33 L76 14 L58 26 Z" ${st}/><path d="M40 25 Q50 10 60 25 Z" ${st}/>`,   // Kuda: tombak
+            rod('M77 74 L85 36', 3) + `<polygon points="88,22 80,36 91,37" ${thin}/>`],
+        b: [`<path d="M32 34 Q50 2 68 34 Z" ${st}/><circle cx="50" cy="11" r="4.5" ${st}/><path d="M45 25 H55 M50 20 V30" stroke="${edge}" stroke-width="2.6" stroke-linecap="round"/>`,   // Gajah: sniper
+            `<rect x="70" y="55" width="23" height="7" rx="2" ${thin}/><circle cx="80" cy="51.5" r="3.2" ${thin}/>`],
+        q: [`<path d="M26 35 L29 14 L41 25 L50 10 L59 25 L71 14 L74 35 Z" ${st}/><circle cx="29" cy="13" r="3" ${st}/><circle cx="50" cy="9" r="3" ${st}/><circle cx="71" cy="13" r="3" ${st}/>`,   // Ratu: tongkat sihir
+            rod('M76 72 L86 42', 3) + `<circle cx="87" cy="39" r="5" ${thin}/>`],
+        k: [`${rod('M44 7 H56 M50 1 V14', 3.6)}<path d="M25 36 L27 16 L40 26 L50 12 L60 26 L73 16 L75 36 Z" ${st}/>`,   // Raja: petir
+            `<polygon points="84,32 76,50 83,50 79,66 91,45 84,45" ${thin}/>`],
+    }[type];
 
     return `
     <svg viewBox="0 0 100 100" aria-hidden="true">
-        <!-- Soft Pedestal Base -->
-        <ellipse cx="50" cy="85" rx="30" ry="9" fill="${accent}" stroke="${bodyStroke}" stroke-width="3"/>
-        <!-- Chibi Body -->
-        <path d="M28 82 C28 65, 34 62, 50 62 C66 62, 72 65, 72 82 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3.2"/>
-        <path d="M42 66 Q50 74 58 66" fill="${accent}" opacity="0.8"/>
-        <!-- Chibi Big Cute Head -->
-        <circle cx="50" cy="49" r="24" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3.2"/>
-        ${headAccessory}
-        ${baseFace}
-        ${weaponBadge}
+        <ellipse cx="50" cy="85" rx="30" ry="9" ${st}/>
+        <path d="M28 82 C28 65, 34 62, 50 62 C66 62, 72 65, 72 82 Z" ${st}/>
+        <circle cx="50" cy="49" r="24" ${st}/>
+        ${hat}
+        <circle cx="40" cy="51" r="4" fill="${edge}"/><circle cx="60" cy="51" r="4" fill="${edge}"/>
+        <path d="M45 58 Q50 62.5 55 58" stroke="${edge}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        ${weapon}
     </svg>`;
 }
 
@@ -296,5 +250,5 @@ function battle(canvas, type, from, to, onHit, done) {
   requestAnimationFrame(frame);
 }
 
-w.ChessArt = { pieceSVG: getChibiSVG, SoundFX, battle };
+w.ChessArt = { pieceSVG, SoundFX, battle };
 })(window);
