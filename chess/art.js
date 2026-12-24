@@ -1,6 +1,6 @@
 /* ==========================================================================
    chess/art.js — gambar bidak, efek suara, dan animasi pertarungan.
-   Bentuk bidak & suara berasal dari game versi asli.
+   Suara berasal dari game versi asli; bidak dari set Cburnett (lisensi di bawah).
    ========================================================================== */
 (function (w) {
 "use strict";
@@ -105,41 +105,37 @@ const SoundFX = {
     }
 };
 
-/* Bidak satu warna: putih penuh atau hitam penuh. Garis tepi memakai warna lawannya
-   supaya bentuknya tetap terbaca di petak terang, petak gelap, dan latar hitam. */
-function pieceSVG(color, type) {
-    const isW = color === 'w', fill = isW ? '#FFFFFF' : '#000000', edge = isW ? '#000000' : '#FFFFFF', sw = isW ? 2.8 : 2;
-    const st = `fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"`;
-    // Garis senjata: tepi dulu, lalu isi di atasnya
-    const rod = (d, n) => `<path d="${d}" stroke="${edge}" stroke-width="${n + 2.6}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${fill}" stroke-width="${n}" stroke-linecap="round" fill="none"/>`;
-    const thin = `fill="${fill}" stroke="${edge}" stroke-width="1.6" stroke-linejoin="round"`;
+/* Bidak klasik Staunton (set "Cburnett", sama dengan yang dipakai Wikipedia dan Lichess),
+   digambar pada petak 45x45.
+   Copyright (c) Colin M.L. Burnett, https://en.wikipedia.org/wiki/User:Cburnett
+   Berlisensi rangkap tiga: GFDL, BSD, dan GPL. Di sini dipakai dengan lisensi BSD:
 
-    const [hat, weapon] = {
-        p: [`<circle cx="50" cy="22" r="7.5" ${st}/>`,                                                    // Pion: pedang
-            rod('M75 68 L88 45', 4) + rod('M72 62 L81 67', 3)],
-        r: [`<path d="M27 33 V17 H37 V24 H45 V17 H55 V24 H63 V17 H73 V33 Z" ${st}/>`,                     // Benteng: panah api
-            rod('M74 68 L88 48', 3) + `<polygon points="93,40 82,47 90,54" ${thin}/>`],
-        n: [`<path d="M30 33 L24 14 L42 26 Z" ${st}/><path d="M70 33 L76 14 L58 26 Z" ${st}/><path d="M40 25 Q50 10 60 25 Z" ${st}/>`,   // Kuda: tombak
-            rod('M77 74 L85 36', 3) + `<polygon points="88,22 80,36 91,37" ${thin}/>`],
-        b: [`<path d="M32 34 Q50 2 68 34 Z" ${st}/><circle cx="50" cy="11" r="4.5" ${st}/><path d="M45 25 H55 M50 20 V30" stroke="${edge}" stroke-width="2.6" stroke-linecap="round"/>`,   // Gajah: sniper
-            `<rect x="70" y="55" width="23" height="7" rx="2" ${thin}/><circle cx="80" cy="51.5" r="3.2" ${thin}/>`],
-        q: [`<path d="M26 35 L29 14 L41 25 L50 10 L59 25 L71 14 L74 35 Z" ${st}/><circle cx="29" cy="13" r="3" ${st}/><circle cx="50" cy="9" r="3" ${st}/><circle cx="71" cy="13" r="3" ${st}/>`,   // Ratu: tongkat sihir
-            rod('M76 72 L86 42', 3) + `<circle cx="87" cy="39" r="5" ${thin}/>`],
-        k: [`${rod('M44 7 H56 M50 1 V14', 3.6)}<path d="M25 36 L27 16 L40 26 L50 12 L60 26 L73 16 L75 36 Z" ${st}/>`,   // Raja: petir
-            `<polygon points="84,32 76,50 83,50 79,66 91,45 84,45" ${thin}/>`],
-    }[type];
-
-    return `
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-        <ellipse cx="50" cy="85" rx="30" ry="9" ${st}/>
-        <path d="M28 82 C28 65, 34 62, 50 62 C66 62, 72 65, 72 82 Z" ${st}/>
-        <circle cx="50" cy="49" r="24" ${st}/>
-        ${hat}
-        <circle cx="40" cy="51" r="4" fill="${edge}"/><circle cx="60" cy="51" r="4" fill="${edge}"/>
-        <path d="M45 58 Q50 62.5 55 58" stroke="${edge}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        ${weapon}
-    </svg>`;
-}
+   Redistribution and use in source and binary forms, with or without modification, are
+   permitted provided that the following conditions are met: (1) Redistributions of source
+   code must retain the above copyright notice, this list of conditions and the following
+   disclaimer. (2) Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation and/or other
+   materials provided with the distribution. (3) Neither the name of the author nor the names
+   of its contributors may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+   THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES ARE
+   DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DAMAGES ARISING IN ANY WAY OUT
+   OF THE USE OF THIS SOFTWARE. */
+const PIECES = {
+  wp: '<g><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></g>',
+  wn: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22,10C32.5,11 38.5,18 38,39L15,39C15,30 25,32.5 23,18" fill="#fff" stroke="#000"/><path d="M24,18C24.38,20.91 18.45,25.37 16,27C13,29 13.18,31.34 11,31C9.958,30.06 12.41,27.96 11,28C10,28 11.19,29.23 10,30C9,30 5.997,31 6,26C6,24 12,14 12,14C12,14 13.89,12.1 14,10.5C13.27,9.506 13.5,8.5 13.5,7.5C14.5,6.5 16.5,10 16.5,10L18.5,10C18.5,10 19.28,8.008 21,7C22,7 22,10 22,10" fill="#fff" stroke="#000"/><path d="M9.5 25.5A0.5 0.5 0 1 1 8.5,25.5A0.5 0.5 0 1 1 9.5 25.5z" fill="#000" stroke="#000"/><path d="M15 15.5A0.5 1.5 0 1 1 14,15.5A0.5 1.5 0 1 1 15 15.5z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#000" stroke="#000"/></g>',
+  wb: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2zM15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2zM25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g>',
+  wr: '<g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" stroke-linecap="butt"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g>',
+  wq: '<g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12zM9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g>',
+  wk: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g>',
+  bp: '<g><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></g>',
+  bn: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22,10C32.5,11 38.5,18 38,39L15,39C15,30 25,32.5 23,18" fill="#000" stroke="#000"/><path d="M24,18C24.38,20.91 18.45,25.37 16,27C13,29 13.18,31.34 11,31C9.958,30.06 12.41,27.96 11,28C10,28 11.19,29.23 10,30C9,30 5.997,31 6,26C6,24 12,14 12,14C12,14 13.89,12.1 14,10.5C13.27,9.506 13.5,8.5 13.5,7.5C14.5,6.5 16.5,10 16.5,10L18.5,10C18.5,10 19.28,8.008 21,7C22,7 22,10 22,10" fill="#000" stroke="#000"/><path d="M9.5 25.5A0.5 0.5 0 1 1 8.5,25.5A0.5 0.5 0 1 1 9.5 25.5z" fill="#ececec" stroke="#ececec"/><path d="M15 15.5A0.5 1.5 0 1 1 14,15.5A0.5 1.5 0 1 1 15 15.5z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#ececec" stroke="#ececec"/><path d="M24.55,10.4L24.1,11.85L24.6,12C27.75,13 30.25,14.49 32.5,18.75C34.75,23.01 35.75,29.06 35.25,39L35.2,39.5L37.45,39.5L37.5,39C38,28.94 36.62,22.15 34.25,17.66C31.88,13.17 28.46,11.02 25.06,10.5L24.55,10.4z" fill="#ececec" stroke="none"/></g>',
+  bb: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2zm6-4c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2zM25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z" fill="#000" stroke-linecap="butt"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g>',
+  br: '<g fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g>',
+  bq: '<g fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26zM9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#fff"/></g>',
+  bk: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#000" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#000"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g>',
+};
+const pieceSVG = (color, type) => `<svg viewBox="0 0 45 45" aria-hidden="true">${PIECES[color + type]}</svg>`;
 
 const LABEL = { b: "🎯 SNIPER!", q: "✨ MAGIC BLAST!", p: "⚔️ SLASH!", n: "🔱 LANCE CHARGE!", r: "🔥 FIRE ARROW!", k: "⚡ THUNDER!" };
 const SPARK = {
