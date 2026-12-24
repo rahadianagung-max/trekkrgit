@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Chibi Battle Chess | Trekkr</title>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PGLZP7EPD"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+// Buang parameter sensitif (termasuk kode room) dari URL sebelum dikirim ke GA.
+(function(){var u;try{u=new URL(location.href);}catch(e){gtag('config','G-6PGLZP7EPD');return;}
+['e','email','t','token','code','key','room','access_token','refresh_token'].forEach(function(k){u.searchParams.delete(k);});
+u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
+</script>
+<meta name="robots" content="noindex">
+<meta name="description" content="Catur chibi dengan animasi pertarungan. Undang teman lewat tautan dan langsung main online, tanpa daftar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trekkr">
+<meta property="og:title" content="Chibi Battle Chess: ayo tanding!">
+<meta property="og:description" content="Catur chibi dengan animasi pertarungan. Buka tautannya, langsung main, tanpa daftar.">
+<meta property="og:url" content="https://trekkr.online/chess">
+<meta property="og:image" content="https://trekkr.online/chess/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://trekkr.online/chess">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⚔️</text></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF5EC">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#432818;--mut:#7d5a44;--line:#f3dfc4;--card:#fffdf9;--light:#F7EAD8;--dark:#D5A888;--ind:#4f46e5;--ind-d:#312e81;--ind-l:#eef2ff;--ind-b:#c7d2fe;--rose:#be123c;--grn:#047857;--r:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;font:500 15px/1.45 Fredoka,system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#FFF5EC,#FCE7F3 50%,#E0E7FF) fixed;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:manipulation}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+
+/* Tombol */
+.btn{min-height:44px;padding:8px 16px;border-radius:14px;font-weight:600;background:#fff;border:2px solid #f0d3ab;box-shadow:0 4px 0 rgba(67,40,24,.13);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(67,40,24,.13)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn.pri{background:linear-gradient(90deg,#4f46e5,#9333ea);border-color:transparent;color:#fff}
+.btn.go{background:#047857;border-color:transparent;color:#fff}
+.btn.wa{background:#0b7a43;border-color:transparent;color:#fff}
+.btn.bad{background:#fff1f2;border-color:#fda4af;color:var(--rose)}
+.btn.badf{background:#be123c;border-color:transparent;color:#fff}
+.btn.wide{width:100%}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px;border-radius:11px}
+
+/* Kepala */
+header{max-width:1180px;margin:0 auto 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#f472b6,#6366f1);display:grid;place-items:center;font-size:22px;flex:none}
+h1{font-size:clamp(18px,4.8vw,25px);font-weight:700;line-height:1.1;color:var(--ind-d)}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 200px}
+.brand a{font-size:13px;color:var(--mut);text-decoration:none}.brand a:hover{text-decoration:underline}
+.tools{display:flex;gap:8px;align-items:center}
+.elo{background:#fff;border:2px solid #f0d3ab;border-radius:14px;padding:5px 12px;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.elo b{color:var(--ind);font-size:15px}
+.tools .btn{padding:6px 12px}
+.badge{background:var(--ind-l);color:var(--ind-d);border-radius:99px;font-size:12px;padding:0 7px}
+
+/* Tata letak */
+main{max-width:1180px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;--bw:min(100%,560px,max(280px,100dvh - 300px))}
+.stage>*{width:var(--bw)}
+aside{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:auto}
+.card{background:rgba(255,253,249,.92);border:2px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 4px 14px rgba(67,40,24,.07)}
+.card h2{font-size:15px;font-weight:600;margin-bottom:8px}
+@media(min-width:1024px){main{grid-template-columns:250px minmax(0,1fr) 270px;align-items:start}aside{margin:0}.stage{order:0}.left{order:-1}}
+@media(max-width:1023px){.left{order:3}}
+@media(max-width:560px){header{flex-wrap:nowrap;gap:6px;margin-bottom:8px}.brand{flex:1 1 0;gap:8px}.brand a,#wdl,.elo br{display:none}.logo{width:36px;height:36px;border-radius:12px;font-size:18px}h1{font-size:16px}.tools{gap:6px}.tools .btn{padding:6px 9px}.elo{padding:10px}}
+
+/* Bilah pemain */
+.pl{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid #e9d5ff;border-radius:16px;padding:6px 10px}
+.pl.w{border-color:#bae6fd}
+.pl.on{box-shadow:0 0 0 3px #34d399}
+.ava{width:38px;height:38px;border-radius:12px;background:#4c1d95;flex:none;padding:3px}.pl.w .ava{background:#0ea5e9}
+.ava svg,.pc svg,.pick svg,.hero svg{width:100%;height:100%;overflow:visible;display:block}
+.who{flex:1}.who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.caps{font-size:15px;line-height:18px;min-height:18px;letter-spacing:-1px;color:#5b4636;white-space:nowrap;overflow:hidden}.caps i{font:600 12px Fredoka;letter-spacing:0;margin-left:6px;color:var(--grn)}
+.clk{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;background:#3b0764;color:#faf5ff;border-radius:12px;padding:4px 12px;min-width:86px;text-align:center}
+.pl.w .clk{background:#075985;color:#fff}
+.clk.low{background:#be123c!important;color:#fff}
+
+/* Papan */
+.frame{position:relative;background:linear-gradient(145deg,#9C6644,#7F4F24);border-radius:22px;padding:clamp(6px,2%,13px);box-shadow:0 18px 32px -12px rgba(67,40,24,.4),inset 0 2px 4px rgba(255,255,255,.25)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);border-radius:11px;overflow:hidden;border:2px solid rgba(67,40,24,.4)}
+.sq{position:relative;aspect-ratio:1;padding:0;display:grid;place-items:center;background:var(--light);user-select:none;-webkit-user-select:none}
+.sq.d{background:var(--dark)}
+.sq:focus-visible{outline-offset:-4px;z-index:3}
+.sq.last{background:#c9f2dc}.sq.d.last{background:#93d9b6}
+.sq.chk{background:radial-gradient(circle,#FF4D6D,#C9184A)}
+.sq.pre{background:#fb9b4a}
+.sq.sel{background:#FDE047;box-shadow:inset 0 0 0 3px #EAB308}
+.sq small{position:absolute;font-size:clamp(9px,2.3vw,11px);font-weight:600;line-height:1;color:#6b4430;pointer-events:none;z-index:3}
+.sq .rk{top:3px;left:3px}.sq .fl{bottom:3px;right:3px}
+.pc{width:90%;height:90%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.22));transition:transform .15s cubic-bezier(.34,1.56,.64,1);z-index:2;pointer-events:none}
+@media(hover:hover){.sq:hover .pc{transform:translateY(-3px) scale(1.05)}}
+.sq.sel .pc{transform:translateY(-4px) scale(1.09)}
+.pc.ko{animation:ko .5s ease-in forwards}
+.dot:after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(59,130,246,.6);z-index:3}
+.cap:after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(244,63,94,.85);animation:ring .9s infinite alternate;z-index:3}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.shake{animation:shake .45s ease-in-out}
+@keyframes ko{20%{transform:translate(6%,-8%) rotate(14deg)}100%{transform:translate(10%,60%) rotate(80deg) scale(.2);opacity:0}}
+@keyframes ring{from{transform:scale(.94);opacity:.7}to{transform:scale(1.02)}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-8px,6px) rotate(-1deg)}30%{transform:translate(8px,-6px) rotate(1deg)}45%{transform:translate(-6px,-4px)}60%{transform:translate(6px,4px)}75%{transform:translate(-3px,2px)}}
+@media(prefers-reduced-motion:reduce){.shake,.cap:after{animation:none}.btn,.pc{transition:none}}
+
+.stat{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:30px;font-weight:600;text-align:center}
+.stat .btn{box-shadow:none}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
+.acts .btn{flex-direction:column;padding:5px 2px;font-size:13px;line-height:1.2;gap:1px;min-height:52px}.acts i{font-style:normal;font-size:17px}
+.hist{max-height:300px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums}
+.hist ol{margin:0;padding:0;list-style:none}
+.hist li{display:grid;grid-template-columns:34px 1fr 1fr;padding:3px 6px;border-radius:8px}.hist li:nth-child(even){background:#fdf3e3}
+.hist li span:first-child{color:var(--mut)}
+.leg{margin:0;padding:0;list-style:none;font-size:14px}.leg li{display:flex;justify-content:space-between;padding:3px 0}
+.mut{color:var(--mut);font-size:14px}
+
+/* Dialog */
+dialog{border:4px solid var(--ind-b);border-radius:26px;background:var(--card);color:var(--ink);padding:20px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 60px rgba(49,46,129,.35)}
+dialog::backdrop{background:rgba(49,34,68,.55)}
+dialog h2{font-size:22px;font-weight:700;line-height:1.2;color:var(--ind-d)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.top h2{flex:1;outline:none}
+.x{width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:50%;font-size:18px;color:var(--mut);flex:none}.x:hover{background:#f6eadb}
+.back{width:44px;height:44px;margin:-8px 0 -8px -10px;font-size:22px;border-radius:50%;flex:none}.back:hover{background:#f6eadb}
+.col{display:flex;flex-direction:column;gap:12px}
+.mode{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:18px;border:2px solid #f0d3ab;background:#fff;box-shadow:0 4px 0 rgba(67,40,24,.13);transition:transform .15s}
+.mode:hover{transform:translateY(-2px)}.mode .pick{width:54px;height:54px}
+.mode b{display:block;font-weight:600;font-size:17px;line-height:1.25}.mode small{font-size:14px;color:var(--mut)}
+.mode.hot{background:linear-gradient(90deg,#4338ca,#7e22ce);color:#fff;border-color:transparent}.mode.hot small{color:#e0e7ff}
+.hero{display:flex;justify-content:center;height:84px;margin:-4px 0 2px}.hero div{width:84px;margin:0 -8px}
+label.f,fieldset.f{display:block;border:0;padding:0;margin:0}
+.f>span,.f legend{display:block;font-weight:600;font-size:14px;margin-bottom:5px;padding:0}
+input[type=text],select{width:100%;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;padding:8px 12px;font-size:16px;font-weight:500}
+input::placeholder{color:#8f705c;opacity:1}
+input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
+.code{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.code::placeholder{letter-spacing:0;text-transform:none;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;font-weight:600}
+.seg input:checked+span{background:var(--ind-l);border-color:var(--ind);color:var(--ind-d)}.seg input:focus-visible+span{outline:3px solid var(--ind);outline-offset:2px}
+.row{display:flex;gap:8px}.row>:first-child{flex:1}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}.or:before,.or:after{content:"";flex:1;height:2px;background:var(--line)}
+.big{font-size:38px;font-weight:700;letter-spacing:.14em;text-indent:.14em;text-align:center;color:var(--ind-d);background:var(--ind-l);border:2px dashed #818cf8;border-radius:18px;padding:8px;user-select:all;-webkit-user-select:all}
+.err{color:var(--rose);font-weight:600;font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--ind-b);border-top-color:var(--ind);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}@keyframes sp{to{transform:rotate(1turn)}}
+.mid{text-align:center}
+.emo{font-size:52px;line-height:1.1}
+.promo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.promo button{border:2px solid #f0d3ab;border-radius:16px;background:#fff;padding:6px;font-weight:600;font-size:13px}.promo button:hover{background:#fef3c7}
+.box{background:var(--ind-l);border:2px solid var(--ind-b);border-radius:16px;padding:10px 12px}
+.box b{font-size:20px;color:var(--ind-d);font-variant-numeric:tabular-nums}
+.fr{display:flex;align-items:center;gap:8px;border:2px solid var(--ind-b);border-radius:16px;padding:8px 10px;background:#fff}.fr div{flex:1}.fr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{color:var(--mut)}
+
+/* Pesan singkat: popover supaya selalu di atas dialog */
+#toast{position:fixed;inset:auto;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 24px);border:3px solid #f472b6;border-radius:99px;background:#fff;color:#9d174d;font:600 16px/1.3 Fredoka,system-ui,sans-serif;padding:9px 20px;text-align:center;box-shadow:0 10px 30px rgba(67,40,24,.25);pointer-events:none}
+#shout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:#fff;border:4px solid #f472b6;color:#be185d;border-radius:99px;padding:8px 26px;font-size:28px;font-weight:700;animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}}
+</style></head>
+<body>
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true">⚔️</div><div><h1>Chibi Battle Chess</h1><a href="https://trekkr.online/">trekkr.online</a></div></div>
+  <div class="tools">
+    <div class="elo" title="Rating catur melawan AI, disimpan di perangkat ini">ELO catur <b id="elo">1200</b><br><span id="wdl"></span></div>
+    <button class="btn" id="bSound" aria-label="Suara" aria-pressed="true">🔊</button>
+    <button class="btn" id="bFriends" aria-label="Daftar teman">👥 <span class="badge" id="nFriends">0</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-label="Papan catur">
+    <div class="pl" id="plTop"><div class="ava"></div><div class="who"><b></b><div class="caps"></div></div><div class="clk"></div></div>
+    <div class="frame" id="frame"><div class="grid" id="grid"></div><canvas id="fx"></canvas><div id="shout" hidden></div></div>
+    <div class="pl" id="plBot"><div class="ava"></div><div class="who"><b></b><div class="caps"></div></div><div class="clk"></div></div>
+    <div class="stat" id="stat" role="status"></div>
+    <div class="acts">
+      <button class="btn pri" id="bMenu"><i aria-hidden="true">✨</i>Menu</button>
+      <button class="btn" id="bFlip"><i aria-hidden="true">🔄</i>Putar</button>
+      <button class="btn" id="bUndo"><i aria-hidden="true">↩️</i>Undo</button>
+      <button class="btn" id="bDraw"><i aria-hidden="true">🤝</i>Remis</button>
+      <button class="btn bad" id="bResign"><i aria-hidden="true">🏳️</i>Menyerah</button>
+    </div>
+  </section>
+  <aside class="left"><div class="card"><h2>⚔️ Senjata pertarungan</h2>
+    <ul class="leg"><li>♟ Pion<span>Pedang ⚔️</span></li><li>♞ Kuda<span>Tombak 🔱</span></li><li>♝ Gajah<span>Sniper 🎯</span></li><li>♜ Benteng<span>Panah api 🔥</span></li><li>♛ Ratu<span>Sihir ✨</span></li><li>♚ Raja<span>Petir ⚡</span></li></ul></div></aside>
+  <aside><div class="card"><h2>📜 Riwayat langkah</h2><div class="hist" id="hist" tabindex="0" aria-label="Riwayat langkah"></div></div></aside>
+</main>
+
+<dialog id="dMenu" aria-label="Menu permainan">
+  <div data-v="home" class="col">
+    <div class="top"><h2 tabindex="-1">Mau main apa?</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="hero" id="hero" aria-hidden="true"></div>
+    <button class="btn go wide" id="bResume" hidden></button>
+    <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan, tanpa daftar</small></div></button>
+    <button class="mode" data-go="ai"><div class="pick" data-p="bk"></div><div><b>Lawan AI</b><small>Level 100 sampai 2800, dapat ELO</small></div></button>
+    <button class="mode" data-go="local"><div class="pick" data-p="wn"></div><div><b>Berdua di satu layar</b><small>Gantian di HP atau laptop yang sama</small></div></button>
+  </div>
+
+  <form data-v="setup" class="col" hidden>
+    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1" id="sTitle"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="box" id="sInvite" hidden></p>
+    <label class="f" data-for="online"><span>Nama kamu</span><input type="text" id="iName" maxlength="20" placeholder="Nama yang dilihat lawan" autocomplete="nickname"></label>
+    <label class="f" data-for="ai"><span>Level AI: <output id="oElo">1200</output></span><input type="range" id="iElo" min="100" max="2800" step="50" value="1200"></label>
+    <fieldset class="f" data-for="ai online"><legend>Kamu main sebagai</legend><div class="seg">
+      <label><input type="radio" name="side" value="w" checked><span>♔ Putih</span></label><label><input type="radio" name="side" value="r"><span>🎲 Acak</span></label><label><input type="radio" name="side" value="b"><span>♚ Hitam</span></label></div></fieldset>
+    <label class="f"><span>Waktu</span><select id="iTime">
+      <optgroup label="Bullet"><option value="60|0">Bullet 1+0</option><option value="120|1">Bullet 2+1</option></optgroup>
+      <optgroup label="Blitz"><option value="180|2">Blitz 3+2</option><option value="300|0" selected>Blitz 5+0</option></optgroup>
+      <optgroup label="Rapid"><option value="600|0">Rapid 10+0</option><option value="600|5">Rapid 10+5</option></optgroup>
+      <optgroup label="Santai"><option value="0|0">Tanpa waktu</option></optgroup></select></label>
+    <button class="btn pri wide" id="sGo"></button>
+    <p class="err" id="sErr" role="alert" hidden></p>
+    <div class="col" data-for="online" id="sJoin"><div class="or">atau punya kode dari teman?</div>
+      <div class="row"><input type="text" class="code" id="iCode" maxlength="6" placeholder="Kode 6 huruf" aria-label="Kode room" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn" id="bCode">Gabung</button></div></div>
+  </form>
+
+  <form data-v="join" class="col" hidden>
+    <div class="top"><h2 tabindex="-1" id="jTitle"></h2><button type="button" class="x" data-leave aria-label="Tutup">✕</button></div>
+    <p class="box" id="jInfo"></p>
+    <label class="f" id="jNameF"><span>Nama kamu</span><input type="text" id="jName" maxlength="20" placeholder="Nama yang dilihat lawan" autocomplete="nickname"></label>
+    <button class="btn pri wide" id="jGo">⚔️ Terima tantangan</button>
+    <p class="err" id="jErr" role="alert" hidden></p>
+  </form>
+
+  <div data-v="wait" class="col" hidden>
+    <div class="top"><h2 tabindex="-1">Undang temanmu</h2></div>
+    <p>Kirim tautan ini. Begitu temanmu membukanya dan menekan terima, permainan langsung mulai.</p>
+    <div class="big" id="wCode"></div>
+    <a class="btn wa wide" id="wWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
+    <div class="row"><button class="btn" id="wCopy" style="flex:1">📋 Salin tautan</button><button class="btn" id="wShare" style="flex:1" hidden>Bagikan…</button></div>
+    <p class="mut mid" id="wStat"><span class="spin"></span>Menunggu lawan bergabung…</p>
+    <button class="btn bad wide" id="wCancel">Batalkan room</button>
+  </div>
+</dialog>
+
+<dialog id="dPromo" aria-label="Promosi pion"><div class="col mid"><h2>Promosi pion! ✨</h2><div class="promo" id="promo"></div></div></dialog>
+<dialog id="dAsk"><div class="col mid"><h2 id="aT"></h2><p id="aP"></p><div class="seg" style="grid-template-columns:1fr 1fr"><button class="btn" id="aNo">Batal</button><button class="btn badf" id="aYes"></button></div></div></dialog>
+<dialog id="dOver" aria-label="Partai selesai"><div class="col mid"><div class="emo" id="oE" aria-hidden="true"></div><h2 id="oT"></h2><p id="oP"></p><div class="box" id="oElo2" hidden></div>
+  <button class="btn pri wide" id="oAgain"></button><div class="row"><button class="btn" id="oView" style="flex:1">Lihat papan</button><button class="btn" id="oMenu" style="flex:1">Menu</button></div></div></dialog>
+<dialog id="dFriends" aria-label="Daftar teman"><div class="col">
+  <div class="top"><h2 tabindex="-1">👥 Daftar teman</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <div class="box row" style="align-items:center"><div><small>Player ID kamu</small><br><b id="myId"></b></div><button class="btn sm" id="bCopyId">Salin ID</button></div>
+  <div id="friends" class="col" style="gap:8px"></div>
+  <form class="col" id="fAdd" style="gap:8px"><div class="or">Tambah teman</div>
+    <input type="text" id="fName" maxlength="20" placeholder="Nama teman" aria-label="Nama teman"><div class="row"><input type="text" class="code" style="letter-spacing:.05em" id="fId" maxlength="16" placeholder="ID, contoh CHIBI-A1B2C3" aria-label="Player ID teman" autocomplete="off"><button class="btn go">Tambah</button></div></form>
+  <p class="mut">Ajakan muncul di layar temanmu kalau dia sedang membuka game ini. Kalau tidak, kirim tautan room-nya.</p>
+</div></dialog>
+<div id="toast" popover="manual" role="status"></div>
+
+<script src="/chess/engine.js"></script><script src="/chess/art.js"></script><script src="/chess/online.js"></script><script src="/chess/game.js"></script>
+</body></html>
