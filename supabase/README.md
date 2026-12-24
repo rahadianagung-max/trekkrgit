@@ -37,6 +37,7 @@ Jalankan berurutan di Supabase SQL Editor:
 10. `migrations/10_playrank_seed.sql` (kolom `seed_estimate` — PlayRank Step 1)
 11. `migrations/11_tier_boundaries.sql` (cache cutoff Series Tier — PlayRank Step 3)
 12. `migrations/12_calibration_flags.sql` (flag sandbagging kalibrasi — PlayRank Step 5)
+13. `migrations/23_chibi_chess.sql` (room online game `/chess`; mandiri, tidak menyentuh tabel lain)
 
 Data lama diimpor via CSV (Table Editor → Import data from CSV).
 

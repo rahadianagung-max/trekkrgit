@@ -50,6 +50,7 @@
     { "source": "/akun", "destination": "/akun.html" },
     { "source": "/klaim-admin", "destination": "/klaim-admin.html" },
     { "source": "/game", "destination": "/game/index.html" },
+    { "source": "/chess", "destination": "/chess/index.html" },
     { "source": "/cinema", "destination": "/cinema/index.html" },
     { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" },
     { "source": "/cinema/investor", "destination": "/cinema/investor/index.html" },
