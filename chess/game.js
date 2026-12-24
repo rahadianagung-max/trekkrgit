@@ -1,11 +1,12 @@
 /* ==========================================================================
    chess/game.js — alur permainan & tampilan It's Just Battle Chess.
    Aturan: engine.js · gambar/suara: art.js · AI: ai.js (worker) · online: online.js
+   Akun, leaderboard, histori: rank.js
    Warna di dalam kode: 1 = putih, -1 = hitam.
    ========================================================================== */
 (function () {
 "use strict";
-const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet;
+const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -140,7 +141,8 @@ function drawBars() {
     const el = $(id), adv = diff * c;
     el.classList.toggle("w", c === 1); el.classList.toggle("on", S.started && !S.over && S.game.turn === c);
     const av = el.querySelector(".ava"); if (av.dataset.c !== String(c)) { av.dataset.c = c; av.innerHTML = pieceSVG(cc(c), "k"); }
-    el.querySelector("b").textContent = nameOf(c);
+    const elo = S.mode === "online" ? net && net.st[cc(c) + "_elo"] : S.mode === "ai" && c === S.me && Rank.me && Rank.me.ai_elo;
+    el.querySelector("b").textContent = nameOf(c) + (elo ? ` · ${elo}` : "");
     const caps = el.querySelector(".caps"); caps.textContent = lost[c].slice().sort((a, b) => PVAL[b] - PVAL[a]).map(p => GLYPH[p]).join("");
     if (adv > 0) { const i = document.createElement("i"); i.textContent = "+" + adv; caps.appendChild(i); }
   }
@@ -184,9 +186,10 @@ function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(
 
 // ── Mulai / ulang papan ────────────────────────────────────────────────────
 function reset(o) {
-  gen++; Object.assign(S, { game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, sel: -1, hints: [], pre: null, started: true }, o);
+  gen++; Object.assign(S, { game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, rec: null, sel: -1, hints: [], pre: null, started: true }, o);
   S.ms = { 1: S.base * 1000, "-1": S.base * 1000 }; S.at = performance.now();
   $("fx").getContext("2d").clearRect(0, 0, 9999, 9999); $("frame").classList.remove("shake"); close("dOver"); close("dPromo");
+  if (S.mode === "ai" && S.started) S.rec = Rank.aiStart(S.elo, cc(S.me), S.base, S.inc);
   buildGrid(); draw();
 }
 function startLocal(mode, side) {
@@ -282,22 +285,47 @@ function finish(result, reason) {
   $("oE").textContent = reason === "foul" ? "⚠️" : !win ? "🤝" : !S.me || iWon ? "🏆" : "💪";
   $("oT").textContent = w[0];
   $("oP").textContent = w[1] || (reason === "resign" ? `${who(-win)} menyerah. ` : reason === "timeout" ? `${who(-win)} kehabisan waktu. ` : "") + `${who(win)} menang!`;
-  $("oElo2").hidden = S.mode !== "ai";
+  $("oElo2").hidden = S.mode !== "ai"; $("oReg").hidden = S.mode !== "ai" || !!Rank.me;
   if (S.mode === "ai") {
-    if (S.usedUndo) $("oElo2").textContent = "Kamu memakai Undo, jadi ELO tidak berubah.";
+    if (S.rec) saveAI(result, reason);
+    else if (S.usedUndo) $("oElo2").textContent = "Kamu memakai Undo, jadi ELO tidak berubah.";
     else {
       const sc = !win ? 0.5 : iWon ? 1 : 0, old = stats.elo;
       stats.elo = Math.max(100, old + Math.round(32 * (sc - 1 / (1 + 10 ** ((S.elo - old) / 400)))));
       stats[sc === 1 ? "wins" : sc ? "draws" : "losses"]++; LS.set("stats", stats); drawStats();
-      const d = stats.elo - old; $("oElo2").innerHTML = `ELO catur<br><b>${old} → ${stats.elo} (${d >= 0 ? "+" : ""}${d})</b>`;
+      showElo("ELO di perangkat ini", old, stats.elo - old);
     }
   }
   drawAgain(); draw();
   const id = gen; setTimeout(() => { if (id === gen && S.over) { close("dAsk"); close("dPromo"); open("dOver"); } }, reason === "checkmate" ? 900 : 250);
 }
+function showElo(label, old, d) { $("oElo2").innerHTML = `${label}<br><b>${old} → ${old + d} (${d >= 0 ? "+" : ""}${d})</b>`; $("oElo2").hidden = false; }
+async function saveAI(result, reason) {   // pemain terdaftar: server yang menghitung ELO
+  const id = gen, box = $("oElo2");
+  if (!S.hist.length) { box.hidden = true; return; }
+  box.textContent = "Menyimpan hasil…";
+  let show;
+  try {
+    const r = await Rank.aiFinish(S.rec, S.hist.map(h => h.uci), result, reason, S.usedUndo);
+    show = () => r.diff != null ? showElo("ELO lawan AI", r.elo, r.diff) : box.textContent = S.usedUndo ? "Tercatat di histori. Kamu memakai Undo, jadi ELO tidak berubah." : "Tercatat di histori. Partai terlalu singkat untuk mengubah ELO.";
+  } catch (e) { show = () => { box.textContent = "Partai ini tidak tercatat. " + e.message; }; }
+  if (id === gen) show();
+}
+const SKIP = {
+  guest: "Partai ini tidak masuk peringkat karena salah satu pemain belum terdaftar.", self: "Kamu melawan akunmu sendiri, jadi ELO tidak berubah.",
+  short: "Partai terlalu singkat untuk mengubah ELO.", limit: "Kalian sudah 10 partai berperingkat dalam 24 jam, jadi ELO tidak berubah.",
+};
+function drawRating() {   // akhir partai online
+  const st = net && net.st, r = st && st.status === "ended" && S.me && S.over.reason !== "foul" ? st.rating || { skip: "guest" } : null;
+  $("oElo2").hidden = !r; $("oReg").hidden = !r || !!Rank.me; if (!r) return;
+  if (r.skip) { $("oElo2").textContent = SKIP[r.skip] || ""; return; }
+  showElo("ELO online", ...r[cc(S.me)]);
+  if (net.rated !== st.game) { net.rated = st.game; Rank.refresh(); }
+}
 function drawAgain() {
   const b = $("oAgain"); b.hidden = false; b.disabled = false; b.textContent = "Main lagi! ✨";
   if (S.mode !== "online") return;
+  drawRating();
   const st = net && net.st;
   if (!S.me || !st || S.over.reason === "foul") { b.hidden = true; return; }
   if (st.rematch === cc(S.me)) { b.disabled = true; b.textContent = "Menunggu jawaban lawan…"; }
@@ -305,6 +333,7 @@ function drawAgain() {
   else b.textContent = "Tanding ulang (tukar warna) ✨";
 }
 $("oAgain").onclick = () => { if (S.mode === "online") return act("rematch"); const me = S.me; reset({ flip: S.flip, me }); aiTurn(); };
+$("oReg").onclick = () => Rank.openReg("reg");
 $("oView").onclick = () => close("dOver");
 $("oMenu").onclick = () => { close("dOver"); openMenu("home"); };
 
@@ -363,7 +392,7 @@ function sync() {
     const again = net.gameNo > 0; net.gameNo = st.game; net.pending = false;
     reset({ mode: "online", me, base: st.base, inc: st.inc, flip: me === -1 });
     close("dMenu");
-    if (!st.moves.length && me) { SoundFX.check(); toast(again ? `Partai baru! Sekarang kamu ${warna(me)}.` : `${st[cc(-me)]} siap bertanding. Kamu ${warna(me)}!`, 3500); }
+    if (!st.moves.length && me) { SoundFX.check(); toast(again ? `Partai baru! Sekarang kamu ${warna(me)}.` : `${st[cc(-me)]} siap bertanding. Kamu ${warna(me)}!` + (st.rated ? " Partai ini masuk peringkat 🏆" : ""), 3500); }
   }
   if (S.busy) return drawStatus();   // dipanggil lagi begitu animasi selesai
   const mine = S.hist.map(h => h.uci), srv = st.moves, same = mine.every((u, i) => i >= srv.length || u === srv[i]);
@@ -418,7 +447,7 @@ async function mayLeave() {
 }
 
 // Dibuka lewat tautan undangan atau kode
-let joining = null;
+let joining = null, jFull = false;
 async function openRoom(code) {
   code = code.trim().toUpperCase();
   if (net && net.code === code) return close("dMenu");
@@ -429,14 +458,14 @@ async function openRoom(code) {
   const host = st.w || st.b, full = st.status !== "waiting";
   $("jTitle").textContent = full ? "Room sudah penuh" : `${host} menantangmu! ⚔️`;
   $("jInfo").textContent = full ? `${st.w} lawan ${st.b}. Kamu tetap bisa menonton.` : `${timeName(st.base, st.inc)} · kamu main sebagai ${st.w ? "Hitam ♚" : "Putih ♔"}`;
-  $("jNameF").hidden = full; $("jGo").textContent = full ? "👀 Tonton" : "⚔️ Terima tantangan"; joining = { code, full, st };
+  jFull = full; drawAccount(); $("jGo").textContent = full ? "👀 Tonton" : "⚔️ Terima tantangan"; joining = { code, full, st };
   $("jName").value = LS.get("name", ""); $("jErr").hidden = true; openMenu("join");
 }
 document.querySelector('[data-v="join"]').onsubmit = async e => {
   e.preventDefault();
   if (joining.full) { close("dMenu"); return enter(joining.st, null); }
   const name = $("jName").value.trim(); if (name) LS.set("name", name);
-  await working($("jGo"), $("jErr"), async () => { const st = await Net.join(joining.code, name); enter(st, st.token); });
+  await working($("jGo"), $("jErr"), async () => { const st = await Net.join(joining.code, name, Rank.token); enter(st, st.token); });
 };
 async function working(btn, err, fn) {
   btn.disabled = true; err.hidden = true;
@@ -460,6 +489,7 @@ function openMenu(v) {
     $("sInvite").hidden = !inviting; if (inviting) $("sInvite").textContent = `Mengajak ${inviting.name}. Ajakan muncul di layarnya kalau dia sedang membuka game ini.`;
     $("sJoin").hidden = v !== "online" || !!inviting;
     if (v === "online") $("iName").value = LS.get("name", "");
+    drawAccount();
     v = "setup";
   }
   document.querySelectorAll("#dMenu [data-v]").forEach(x => { x.hidden = x.dataset.v !== v; });
@@ -477,7 +507,7 @@ document.querySelector('[data-v="setup"]').onsubmit = async e => {
   if (!await mayLeave()) return;
   if (setup !== "online") return startLocal(setup, side);
   const name = $("iName").value.trim(), [b, i] = $("iTime").value.split("|").map(Number); if (name) LS.set("name", name);
-  await working($("sGo"), $("sErr"), async () => { const st = await Net.create(name, b, i, side, inviting && inviting.id); enter(st, st.token); });
+  await working($("sGo"), $("sErr"), async () => { const st = await Net.create(name, b, i, side, inviting && inviting.id, Rank.token); enter(st, st.token); });
 };
 $("bCode").onclick = () => {
   const c = $("iCode").value.trim();
@@ -531,7 +561,21 @@ document.addEventListener("visibilitychange", drawStatus);
 function drawSound() { $("bSound").textContent = SoundFX.enabled ? "🔊" : "🔇"; $("bSound").setAttribute("aria-pressed", SoundFX.enabled); }
 SoundFX.enabled = LS.get("sound", true); drawSound();
 $("bSound").onclick = () => { SoundFX.enabled = !SoundFX.enabled; LS.set("sound", SoundFX.enabled); drawSound(); };
-function drawStats() { $("elo").textContent = stats.elo; $("wdl").textContent = `${stats.wins} menang · ${stats.draws} seri · ${stats.losses} kalah`; }
+function drawStats() { const a = Rank.me || stats; $("elo").textContent = a.elo; $("wdl").textContent = `${Rank.me ? "Online: " : ""}${a.wins} menang · ${a.draws} seri · ${a.losses} kalah`; }
+/* Semua bagian yang berbeda antara tamu dan pemain terdaftar */
+function drawAccount() {
+  const a = Rank.me;
+  $("iNameF").hidden = setup !== "online" || !!a; $("jNameF").hidden = jFull || !!a;
+  $("iAs").hidden = setup !== "online"; $("jAs").hidden = jFull;
+  for (const id of ["iAs", "jAs"]) {
+    const p = $(id); p.textContent = "";
+    if (a) { const b = document.createElement("b"); b.textContent = a.name; p.append("Main sebagai ", b, ` · ELO ${a.elo}`); }
+    else { const b = document.createElement("button"); b.type = "button"; b.className = "lnk"; b.textContent = "Daftar"; b.onclick = () => Rank.openReg("reg"); p.append(b, " supaya partai lawan pemain terdaftar masuk peringkat."); }
+  }
+  $("mRank").textContent = a ? `${a.name}, ELO ${a.elo}` : "Daftar pakai nama & email";
+  if (a) $("oReg").hidden = true;
+  drawStats(); drawBars();
+}
 function drawFriends() {
   $("nFriends").textContent = friends.length; $("myId").textContent = myId;
   const box = $("friends"); box.textContent = "";
@@ -545,6 +589,7 @@ function drawFriends() {
     box.appendChild(row);
   });
 }
+$("bRank").onclick = $("bRank2").onclick = () => Rank.openRank();
 $("bFriends").onclick = () => { LS.set("id_shared", true); drawFriends(); open("dFriends"); };
 $("bCopyId").onclick = () => copy(myId, "Player ID disalin.");
 $("fAdd").onsubmit = e => {
@@ -568,7 +613,8 @@ setInterval(checkInvites, 15000);
 // ── Mulai ──────────────────────────────────────────────────────────────────
 document.querySelectorAll(".pick").forEach(x => { x.innerHTML = pieceSVG(x.dataset.p[0], x.dataset.p[1]); });
 $("hero").innerHTML = ["wn", "wk", "bq", "bb"].map(p => `<div>${pieceSVG(p[0], p[1])}</div>`).join("");
-drawStats(); drawFriends(); buildGrid(); draw();
+drawFriends(); buildGrid(); draw();
+Rank.init({ toast, ask, copy, onAccount: drawAccount, guestName: () => LS.get("name", "") });
 const q = new URLSearchParams(location.search).get("room");
 if (q && /^[a-z0-9]{6}$/i.test(q)) {
   toast("Membuka room " + q.toUpperCase() + "…", 9000);
