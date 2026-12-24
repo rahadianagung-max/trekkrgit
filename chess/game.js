@@ -1,5 +1,5 @@
 /* ==========================================================================
-   chess/game.js — alur permainan & tampilan Chibi Battle Chess.
+   chess/game.js — alur permainan & tampilan It's Just Battle Chess.
    Aturan: engine.js · gambar/suara: art.js · AI: ai.js (worker) · online: online.js
    Warna di dalam kode: 1 = putih, -1 = hitam.
    ========================================================================== */
@@ -112,7 +112,7 @@ function slide(a, b) {
 // ── Bilah pemain, jam, riwayat, status ─────────────────────────────────────
 function nameOf(c) {
   if (S.mode === "local") return warna(c);
-  if (S.mode === "ai") return c === S.me ? "Kamu" : `Chibi AI (${S.elo})`;
+  if (S.mode === "ai") return c === S.me ? "Kamu" : `AI (${S.elo})`;
   const st = net && net.st, n = st && st[cc(c)];
   return (n || "Menunggu lawan…") + (c === S.me ? " (kamu)" : "");
 }
@@ -178,7 +178,7 @@ function drawStatus() {
   }
   const play = S.started && !S.over, mine = play && (S.mode !== "online" || S.me);
   $("bUndo").hidden = S.mode === "online"; $("bUndo").disabled = !play || !S.hist.length; $("bDraw").disabled = !mine || S.hist.length < 2; $("bResign").disabled = !mine;
-  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? "● Giliranmu! " : "") + "Chibi Battle Chess | Trekkr";
+  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? "● Giliranmu! " : "") + "It's Just Battle Chess | Trekkr";
 }
 function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(); }
 
@@ -309,13 +309,16 @@ $("oView").onclick = () => close("dOver");
 $("oMenu").onclick = () => { close("dOver"); openMenu("home"); };
 
 // ── AI ─────────────────────────────────────────────────────────────────────
-let worker = null, aiId = 0;
+let worker = null, aiId = 0, aiFail = 0;
 function aiTurn() {
   if (S.mode !== "ai" || S.over || S.busy || !S.started || S.game.turn === S.me) return;
   if (!worker) {
     worker = new Worker("/chess/ai.js");
-    worker.onmessage = e => { if (worker.cb) worker.cb(e.data); };
-    worker.onerror = () => { worker = null; toast("AI gagal dimuat. Muat ulang halaman ini."); };
+    worker.onmessage = e => { aiFail = 0; if (worker.cb) worker.cb(e.data); };
+    worker.onerror = () => {   // berkas AI gagal diambil (sinyal putus): coba lagi sendiri
+      worker.terminate(); worker = null;
+      if (++aiFail <= 4) setTimeout(aiTurn, 700 * aiFail); else { aiFail = 0; toast("AI gagal dimuat. Periksa koneksi, lalu muat ulang halaman ini.", 5000); }
+    };
   }
   const id = ++aiId, g = gen, t0 = performance.now(), n = S.hist.length;
   worker.cb = d => {
@@ -394,13 +397,13 @@ async function sendMove(ply, uci, end, isBattle) {
 }
 async function act(a) { if (!net) return; try { await net.room.act(a); } catch (e) { toast(e.message); } }
 
-function invText() { const s = net.st, me = s[s.you]; return `${me} mengajakmu tanding Chibi Battle Chess ⚔️ (${timeName(s.base, s.inc)}). Buka tautan ini untuk langsung main:`; }
+function invText() { const s = net.st, me = s[s.you]; return `${me} mengajakmu tanding It's Just Battle Chess ⚔️ (${timeName(s.base, s.inc)}). Buka tautan ini untuk langsung main:`; }
 function showWait() {
   $("wCode").textContent = net.code; $("wWa").href = "https://wa.me/?text=" + encodeURIComponent(invText() + "\n" + link(net.code));
   $("wShare").hidden = !navigator.share; openMenu("wait");
 }
 $("wCopy").onclick = () => copy(link(net.code), "Tautan disalin. Kirim ke temanmu!");
-$("wShare").onclick = () => navigator.share({ title: "Chibi Battle Chess", text: invText(), url: link(net.code) }).catch(() => {});
+$("wShare").onclick = () => navigator.share({ title: "It's Just Battle Chess", text: invText(), url: link(net.code) }).catch(() => {});
 $("wCancel").onclick = async () => { const n = net; $("wCancel").disabled = true; await act("cancel"); $("wCancel").disabled = false; if (net === n && n && n.st.status !== "playing") { forget(); openMenu("home"); } };
 
 /* Boleh meninggalkan partai sekarang? (online = menyerah) */
