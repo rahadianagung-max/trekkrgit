@@ -1,6 +1,6 @@
 /* ==========================================================================
    chess/online.js — sambungan room online (Supabase, tanpa library).
-   - Semua data lewat fungsi SQL chess_* (supabase/migrations/23_chibi_chess.sql).
+   - Semua data lewat fungsi SQL chess_* (supabase/migrations/23_… dan 24_…).
    - Realtime Broadcast hanya dipakai sebagai "colekan": isinya tidak dipercaya,
      penerima selalu mengambil keadaan resmi dari server. Kalau Realtime mati,
      permainan tetap jalan lewat polling.
@@ -105,9 +105,10 @@
   }
 
   w.ChessNet = {
-    Room,
-    create: (name, base, inc, side, invited) => rpc("chess_create", { p_name: name, p_base: base, p_inc: inc, p_side: side, p_invited: invited || null }),
-    join: (code, name) => rpc("chess_join", { p_code: code, p_name: name }),
+    Room, rpc,
+    // player = token akun (rank.js); kosong untuk tamu
+    create: (name, base, inc, side, invited, player) => rpc("chess_create", { p_name: name, p_base: base, p_inc: inc, p_side: side, p_invited: invited || null, p_player: player || null }),
+    join: (code, name, player) => rpc("chess_join", { p_code: code, p_name: name, p_player: player || null }),
     // Dipakai saat membuka tautan undangan: sinyal HP yang putus sesaat dicoba sekali lagi.
     peek: (code, token) => {
       const get = () => rpc("chess_state", { p_code: code, p_token: token || null });
