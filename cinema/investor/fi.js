@@ -51,6 +51,7 @@
     adminSeason: function (a) { return rpc("fi_admin_season", a); },
     adminFilm: function (a) { return rpc("fi_admin_film", a); },
     adminFilmDelete: function (id) { return rpc("fi_admin_film_delete", { p_id: id }); },
+    adminNote: function (id, note) { return rpc("fi_admin_film_note", { p_id: id, p_note: note || null }); },
     adminActual: function (id, adm, note) { return rpc("fi_admin_actual", { p_id: id, p_adm: adm, p_note: note || null }); },
     adminScore: function (sid) { return rpc("fi_admin_score", { p_season: sid }); }
   };

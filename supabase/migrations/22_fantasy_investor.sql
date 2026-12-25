@@ -295,3 +295,20 @@ grant execute on function public.fi_save_slate(bigint,jsonb,text) to authenticat
 grant execute on function public.fi_is_admin() to authenticated;
 grant execute on function public.fi_leaderboard(bigint) to anon, authenticated;
 grant execute on function public.fi_crowd(bigint) to anon, authenticated;
+
+-- 22b: catatan admin per film untuk pemain (boleh diubah sampai musim dinilai)
+alter table public.fi_films add column if not exists note text check (note is null or length(note) <= 600);
+
+create or replace function public.fi_admin_film_note(p_id bigint, p_note text)
+returns public.fi_films language plpgsql security definer set search_path = public as $$
+declare f public.fi_films;
+begin
+  perform public.pm_require_admin();
+  update public.fi_films set note = nullif(btrim(p_note), '')
+  where id = p_id and season_id in (select id from public.fi_seasons where status <> 'scored')
+  returning * into f;
+  if not found then raise exception 'Film tidak ada atau musim sudah dinilai.'; end if;
+  return f;
+end $$;
+revoke execute on function public.fi_admin_film_note(bigint, text) from public, anon;
+grant execute on function public.fi_admin_film_note(bigint, text) to authenticated;

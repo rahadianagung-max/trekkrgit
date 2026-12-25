@@ -151,6 +151,7 @@
         '<div class="act">' +
         (cur.status !== "scored" && ph !== "locked" ? '<button class="pm-btn" data-act="edit">Ubah estimasi</button>' : '') +
         (cur.status === "draft" ? '<button class="pm-btn" data-act="del">Hapus</button>' : '') +
+        (cur.status !== "scored" ? '<label style="flex:1 1 100%">Catatan admin untuk pemain (boleh diubah kapan saja sebelum dinilai)<textarea data-note maxlength="600" rows="3">' + FI.esc(f.note || '') + '</textarea></label><button class="pm-btn" data-act="note">Simpan catatan</button>' : '') +
         (cur.status !== "scored" ? '<label>Penonton aktual<input type="number" min="0" step="1" data-adm value="' + (f.actual_adm != null ? f.actual_adm : "") + '"/></label><button class="pm-btn ink" data-act="adm">Simpan penonton</button>' : '') +
         '</div></div>';
     }).join("");
@@ -180,6 +181,8 @@
     } else if (act === "del") {
       if (!confirm("Hapus film " + f.title + "?")) return;
       FI.api.adminFilmDelete(f.id).then(loadFilms).catch(function (err) { alert(err.message); });
+    } else if (act === "note") {
+      FI.api.adminNote(f.id, row.querySelector("[data-note]").value).then(loadFilms).catch(function (err) { alert(err.message); });
     } else if (act === "adm") {
       var v = row.querySelector("[data-adm]").value;
       if (v === "") return;

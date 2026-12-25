@@ -37,6 +37,8 @@
 .fi-kv b{display:block;font:800 13px var(--mono);white-space:nowrap}
 .fi-kv span{font:700 9px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
 .fi-why{font-size:11.5px;color:var(--muted);margin-top:6px}
+.fi-note{margin-top:8px;font-size:12.5px;line-height:1.45;background:#F7FEE0;border-left:4px solid var(--ink);padding:7px 10px}
+.fi-note b{font:800 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
 .fi-step{display:grid;grid-template-columns:40px 1fr 40px;border:2px solid var(--ink)}
 .fi-step button{border:0;background:var(--volt);font:800 18px var(--mono);cursor:pointer;min-height:44px}
 .fi-step button:first-child{background:#fff;border-right:2px solid var(--ink)}
@@ -89,7 +91,7 @@ svg{display:block;width:100%;height:auto}
   <section class="pm-sec" id="metode">
     <h2>Cara simulasi bekerja</h2>
     <div class="fi-method">
-      <div><h4>Penonton (model)</h4><ul><li>Median = median semua film × √(median genre ÷ semua) × √(median asal cerita ÷ semua) × √(indeks bulan tayang), dari 262 film nasional 2023–2025.</li><li>Sebaran lognormal; σ = 0,65 × rata-rata σ log genre &amp; asal cerita. Satu faktor pasar bersama (σ 0,15).</li><li>Model hanya alat bantu. Kamu boleh tidak setuju dengannya — di situlah keahlianmu diuji.</li></ul></div>
+      <div><h4>Penonton (model)</h4><ul><li>Median = median semua film × √(median genre ÷ semua) × √(median asal cerita ÷ semua) × √(indeks bulan tayang), dari 262 film nasional 2023–2025.</li><li>Sebaran lognormal; σ = 0,65 × rata-rata σ log genre &amp; asal cerita. Satu faktor pasar bersama (σ 0,15).</li><li>Model hanya alat bantu: ia memakai median per kategori dan tidak mengenal kekuatan franchise tertentu (mis. Pengabdi Setan dihitung sama seperti sekuel horor lain). Baca catatan admin di tiap film. Kamu boleh tidak setuju dengan model — di situlah keahlianmu diuji.</li></ul></div>
       <div><h4>Uang</h4><ul><li>Pendapatan bioskop = penonton × Rp 14.450 bersih per penonton.</li><li>Pra-jual (OTT, TV, sponsor) = estimasi admin × 90% realisasi.</li><li>Waterfall per film: investor menerima seluruh pendapatan proporsional sampai BEP, lalu laba dibagi sesuai porsi investor.</li></ul></div>
       <div><h4>Skor</h4><ul><li>MOIC = uang kembali ÷ modal.</li><li>Selisih = MOIC slate − MOIC indeks (dana rata ke semua film musim).</li><li>Peringkat memakai skor per risiko = selisih ÷ sebaran MOIC film-film di slate-mu (minimal 0,10).</li><li>Penonton aktual = total kumulatif Cinepoint, dicatat admin setelah film selesai tayang.</li></ul></div>
     </div>
@@ -166,6 +168,7 @@ svg{display:block;width:100%;height:auto}
       '<div class="fi-kv"><div><span>Budget*</span><b>Rp ' + FI.fmt(f.budget, 1) + ' M</b></div><div><span>Pra-jual*</span><b>Rp ' + FI.fmt(FI.preTot(f), 1) + ' M</b></div><div><span>P50 model</span><b>' + FI.k(m.p50) + '</b></div><div><span>P90 model</span><b>' + FI.k(m.p90) + '</b></div><div><span>Impas</span><b style="color:var(--orange)">' + FI.k(m.beAdm) + '</b></div></div>' +
       spark(f) +
       '<div class="fi-why">* Estimasi admin, hanya simulasi. Pra-jual = OTT ' + FI.fmt(+f.pre_ott, 1) + ' + TV ' + FI.fmt(+f.pre_tv, 1) + ' + sponsor ' + FI.fmt(+f.pre_sp, 1) + '. Median ' + FI.esc(f.genre.toLowerCase()) + ' ' + FI.k(m.G.m) + ' · ' + FI.esc(f.ip.toLowerCase()) + ' ' + FI.k(m.I.m) + ' · indeks ' + FI.BL[m.mon] + ' ' + FI.fmt(FI.MON[m.mon], 2) + '×.</div>' +
+      (f.note ? '<div class="fi-note"><b>Catatan admin</b>' + FI.esc(f.note) + '</div>' : '') +
       '</div><div>' + right + '</div></article>';
   }
 
