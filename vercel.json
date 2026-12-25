@@ -108,8 +108,8 @@
     { "source": "/re-scorer-all.html", "destination": "https://liga.trekkr.online", "permanent": false },
     { "source": "/tourney", "destination": "https://turnamenpadel.com", "permanent": false },
     { "source": "/tourney/:path*", "destination": "https://turnamenpadel.com", "permanent": false },
-    { "source": "/chess", "destination": "https://its-just-battle-chess.vercel.app/", "permanent": false },
-    { "source": "/chess/", "destination": "https://its-just-battle-chess.vercel.app/", "permanent": false },
-    { "source": "/chess/index.html", "destination": "https://its-just-battle-chess.vercel.app/", "permanent": false }
+    { "source": "/chess", "destination": "https://banta.web.id/", "permanent": false },
+    { "source": "/chess/", "destination": "https://banta.web.id/", "permanent": false },
+    { "source": "/chess/index.html", "destination": "https://banta.web.id/", "permanent": false }
   ]
 }
