@@ -55,6 +55,7 @@
     { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" },
     { "source": "/cinema/investor", "destination": "/cinema/investor/index.html" },
     { "source": "/cinema/investor/admin", "destination": "/cinema/investor/admin.html" },
+    { "source": "/cinema/karier", "destination": "/cinema/karier/index.html" },
     { "source": "/prediksi", "destination": "/prediksi/index.html" },
     { "source": "/prediksi/admin", "destination": "/prediksi/admin.html" },
     { "source": "/prediksi/:slug", "destination": "/prediksi/pasar.html" }

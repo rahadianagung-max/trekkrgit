@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#090D14"/>
+<meta name="robots" content="noindex"/>
+<title>Juragan Film: game investor film Indonesia · Cinema Trekkr</title>
+<meta name="description" content="Jadi investor film di Republik Layar Lebar. Hadapi produser, sutradara sinetron, dana promosi yang hilang, dan bioskop yang menolak filmmu. Semua tokoh fiktif, pola penonton nyata."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<style>
+/* Juragan Film — game satir investor film (PlayRank League theme, mobile-first).
+   Semua tokoh, judul film, rumah produksi dan jaringan bioskop FIKTIF.
+   Penonton tiap proyek meminjam pola film nasional nyata 2023–2025 (cinema/data/films.json, Cinepoint).
+   Kitab cerita: docs/investor-karier-drama-satir.md */
+:root{color-scheme:light}
+html,body{margin:0;height:100%;background:var(--ink);overscroll-behavior:none}
+body{font-family:var(--body,'Plus Jakarta Sans'),system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#app{position:relative;max-width:440px;margin:0 auto;height:100dvh;min-height:560px;display:flex;flex-direction:column;overflow:hidden;background:#fff;user-select:none;-webkit-user-select:none}
+@media(min-width:600px){body{display:grid;place-items:center;background:var(--ink) var(--grid-bg);background-size:28px 28px}#app{height:min(100dvh,880px);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--orange)}}
+button{font:inherit;color:inherit;cursor:pointer}
+/* HUD */
+.hud{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--ink);color:#fff;z-index:5;flex:none}
+.hud[hidden]{display:none}
+.hud .x{width:34px;height:34px;border:2px solid #fff;background:none;color:#fff;font:800 15px var(--mono);flex:none}
+.hud .q{font:800 12px var(--mono);background:var(--volt);color:var(--ink);padding:5px 7px;white-space:nowrap}
+.hud .st{flex:1;display:flex;justify-content:flex-end;gap:10px;font:800 13px var(--mono);white-space:nowrap;min-width:0}
+.hud .st span{display:flex;align-items:center;gap:4px}
+.hud .st small{font-size:9px;color:#94A3B8;letter-spacing:.06em}
+.hud .rep{color:var(--volt);letter-spacing:1px}
+.hud .kas.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25);color:var(--volt)}}
+.float{position:absolute;right:14px;top:56px;font:800 14px var(--mono);padding:3px 7px;border:2px solid var(--ink);z-index:9;animation:flt 1.6s forwards;pointer-events:none}
+.float.m{background:#FEE2E2;color:var(--red)}.float.p{background:var(--volt)}
+@keyframes flt{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+/* SCENES */
+.scene{position:relative;flex:1;overflow:hidden;transition:background .4s}
+.set{position:absolute;inset:0;pointer-events:none}
+.office{background:linear-gradient(#FFF1DD 0 60%,#B98A5C 60% 61%,#D4A373 61%)}
+.office .win{position:absolute;left:7%;top:7%;width:44%;height:27%;border:6px solid var(--ink);background:linear-gradient(#7DD3FC,#E0F2FE 70%);overflow:hidden}
+.office .win::before{content:'';position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(90deg,#334155 0 12%,transparent 12% 16%,#475569 16% 30%,transparent 30% 33%,#1E293B 33% 47%,transparent 47% 52%,#334155 52% 70%,transparent 70% 74%,#475569 74% 90%,transparent 90%);clip-path:polygon(0 30%,12% 30%,12% 0,30% 0,30% 45%,47% 45%,47% 10%,70% 10%,70% 35%,90% 35%,90% 20%,100% 20%,100% 100%,0 100%)}
+.office .win::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:5px solid var(--ink)}
+.poster-w{position:absolute;top:9%;width:15%;aspect-ratio:2/3;border:4px solid var(--ink);display:flex;align-items:flex-end;padding:3px;font:800 6.5px/1.1 var(--mono);color:#fff;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink)}
+.office .p1{right:22%;background:linear-gradient(#7F1D1D,#1C0505)}.office .p2{right:5%;background:linear-gradient(#1D4ED8,#0B1A4A);top:14%}
+.office .clock{position:absolute;right:8%;top:42%;font:800 11px var(--mono);background:var(--ink);color:var(--volt);padding:3px 6px}
+.plant{position:absolute;left:3%;bottom:22%;width:44px;height:84px}
+.plant::before{content:'';position:absolute;bottom:0;left:8px;width:28px;height:26px;background:var(--orange);border:3px solid var(--ink)}
+.plant::after{content:'';position:absolute;bottom:24px;left:0;width:44px;height:58px;background:radial-gradient(circle at 30% 40%,#15803D 0 30%,transparent 31%),radial-gradient(circle at 70% 35%,#16A34A 0 30%,transparent 31%),radial-gradient(circle at 50% 70%,#166534 0 34%,transparent 35%)}
+.desk{position:absolute;left:-4%;right:-4%;bottom:0;height:23%;background:var(--ink);border-top:7px solid var(--volt);z-index:3}
+.desk .plate{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff;border:2px solid var(--volt);font:800 10px var(--mono);padding:3px 8px;letter-spacing:.08em;white-space:nowrap}
+.desk .lap{position:absolute;right:12%;top:-34px;width:62px;height:36px;background:#CBD5E1;border:3px solid var(--ink)}
+.desk .lap::after{content:'';position:absolute;left:-10px;right:-10px;bottom:-9px;height:6px;background:#94A3B8;border:2px solid var(--ink)}
+.desk .mug{position:absolute;left:13%;top:-22px;width:20px;height:22px;background:#fff;border:3px solid var(--ink)}
+.cinema{background:linear-gradient(#0B1020,#1E1B4B 55%,#111827 55%)}
+.cinema .stars{position:absolute;inset:0 0 50% 0;background:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 35%,#fff,transparent)}
+.cinema .fac{position:absolute;left:6%;right:6%;top:9%;height:60%;background:#7F1D1D;border:4px solid var(--ink)}
+.cinema.small .fac{left:20%;right:20%;background:#374151}
+.cinema .mq{position:absolute;left:-5%;right:-5%;top:14%;background:var(--orange);border:4px solid var(--ink);padding:14px 8px 10px;text-align:center;box-shadow:0 0 0 6px #fde68a inset}
+.cinema .mq::before{content:'';position:absolute;inset:3px;background:radial-gradient(circle,#FEF3C7 2.4px,transparent 3px) 0 0/14px 14px;opacity:.9;animation:blink 1.2s steps(2) infinite;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;-webkit-mask-composite:xor;padding:4px}
+@keyframes blink{50%{opacity:.35}}
+.cinema .mq b{display:block;font:800 10px var(--mono);letter-spacing:.14em;color:var(--ink)}
+.cinema .mq strong{display:block;font:700 18px/1.1 var(--disp);color:#fff;text-shadow:2px 2px 0 var(--ink);margin-top:4px}
+.cinema .doors{position:absolute;left:30%;right:30%;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#FDE68A 0 46%,var(--ink) 46% 54%);border:4px solid var(--ink);opacity:.85}
+.cinema.small .mq{background:#9CA3AF}
+.board{background:#fff var(--grid-bg);background-size:24px 24px}
+.title-s{background:radial-gradient(circle at 50% 30%,#1E293B,var(--ink) 70%)}
+/* ACTORS */
+#actors{position:absolute;left:0;right:0;bottom:19%;height:64%;z-index:2;pointer-events:none}
+.actor{position:absolute;bottom:0;width:min(56%,230px);transition:filter .25s,transform .25s;animation:enter .45s cubic-bezier(.2,.9,.3,1.2) both}
+.actor svg{display:block;width:100%;height:auto;filter:drop-shadow(5px 5px 0 rgba(9,13,20,.85))}
+.actor.p-c{left:50%;transform:translateX(-50%)}.actor.p-l{left:0}.actor.p-r{right:0}
+.actor.dim{filter:brightness(.6) saturate(.7)}
+.actor.p-c.dim{transform:translateX(-50%) scale(.96)}
+.actor.talk svg{animation:bob .5s ease-in-out 2}
+@keyframes enter{from{opacity:0;translate:60px 0}to{opacity:1;translate:0 0}}
+@keyframes bob{50%{translate:0 -5px}}
+/* DIALOG */
+#dlg{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px 14px 12px;min-height:96px;cursor:pointer}
+#dlg[hidden]{display:none}
+#dlg .nm{position:absolute;top:-15px;left:10px;background:var(--volt);border:2.5px solid var(--ink);font:800 12px var(--mono);padding:3px 8px;text-transform:uppercase;letter-spacing:.04em}
+#dlg .nm small{font-weight:700;text-transform:none;letter-spacing:0;color:#334155;margin-left:4px}
+#dlg.narr .nm{background:var(--ink);color:#fff}
+#dlg .tx{font-size:16px;line-height:1.45;min-height:46px}
+#dlg .tx b{color:var(--orange)}
+#dlg .more{position:absolute;right:10px;bottom:6px;font:800 12px var(--mono);animation:blink .8s steps(2) infinite}
+/* LAYER (cards, sheets) */
+#layer{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:flex-end}
+#layer:empty{display:none}
+.swl{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column}
+.shade{position:absolute;inset:0;background:rgba(9,13,20,.55);animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;background:#fff;border-top:4px solid var(--ink);padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:92%;overflow:auto;animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(100%)}}
+.btn{border:2.5px solid var(--ink);background:#fff;min-height:48px;padding:0 12px;font:800 13px var(--mono);text-transform:uppercase;letter-spacing:.03em;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ink{background:var(--ink);color:var(--volt)}.btn.ora{background:var(--orange);color:#fff}.btn.volt{background:var(--volt)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+/* poster proposal */
+.prop{display:grid;grid-template-columns:104px 1fr;gap:12px}
+.poster{aspect-ratio:2/3;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:7px;color:#fff;position:relative;overflow:hidden}
+.poster::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),transparent 55%)}
+.poster b{font:700 14px/1.05 var(--disp);position:relative}
+.poster small{font:700 7.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;opacity:.85;position:relative;margin-top:4px}
+.poster .gi{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:34px}
+.g-Horor{background:linear-gradient(#450A0A,#7F1D1D)}.g-Drama{background:linear-gradient(#172554,#1D4ED8)}.g-Komedi{background:linear-gradient(#14532D,#65A30D)}.g-Laga{background:linear-gradient(#431407,#EA580C)}.g-Animasi{background:linear-gradient(#3B0764,#9333EA)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.chip{font:800 9px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 5px;border:1.5px solid var(--ink);white-space:nowrap}
+.chip.k{background:var(--ink);color:var(--volt)}.chip.w{background:#FEF2F2;color:var(--red);border-color:var(--red)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12.5px}
+.kv span{color:#475569}.kv b{font-family:var(--mono);text-align:right}
+.odds{margin-top:8px;font:700 11px var(--mono)}
+.odds .bar{height:10px;border:2px solid var(--ink);margin-top:3px;background:#fff;position:relative}
+.odds .bar i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+.odds .bar i.lo{background:var(--red)}.odds .bar i.md{background:var(--amber)}
+.datab{font-size:12px;color:#475569;margin:10px 0 0;padding:8px 10px;background:#F8FAFC;border-left:4px solid var(--orange)}
+.fund{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.fund .btn{padding:0 4px;font-size:12px}
+.sheet h3{font:700 19px/1.1 var(--disp);margin:0 0 2px;text-transform:none}
+.sheet .who{font-size:12.5px;color:#475569;margin:0 0 8px}
+/* swipe card */
+.sw{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));gap:12px}
+.sw-hint{position:relative;z-index:2;display:flex;justify-content:space-between;width:100%;max-width:380px;font:800 11px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.card{position:relative;z-index:3;width:100%;max-width:380px;background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);touch-action:pan-y;cursor:grab;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}}
+.card .hd{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;background:var(--ink);color:#fff;padding:10px}
+.card .hd .pt{background:var(--volt);border:2px solid #fff;height:76px;overflow:hidden}
+.card .hd .pt svg{width:100%;height:auto;margin-top:-4px}
+.card .hd small{display:block;font:800 9.5px var(--mono);color:var(--volt);letter-spacing:.08em;text-transform:uppercase}
+.card .hd b{font:700 16px/1.15 var(--disp)}
+.card .hd em{display:block;font-style:normal;font-size:11.5px;color:#CBD5E1}
+.card .bd{padding:12px 14px 14px}
+.card .tag{font:800 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.card h4{font:700 21px/1.1 var(--disp);margin:2px 0 8px}
+.card .qt{margin:0;font-size:15px;line-height:1.45}
+.card .doc{font:600 11px/1.6 var(--mono);border:1.5px dashed #94A3B8;background:#F8FAFC;padding:8px;margin-top:10px;white-space:pre-wrap}
+.card .doc .x{color:var(--red)}
+.card .stamp{position:absolute;top:44%;font:800 18px var(--mono);border:4px solid;padding:4px 10px;text-transform:uppercase;opacity:0;pointer-events:none;background:#fff;max-width:70%;text-align:center;line-height:1.1}
+.card .stamp.l{left:10px;color:var(--red);transform:rotate(-12deg)}.card .stamp.r{right:10px;color:var(--green);transform:rotate(12deg)}
+.opts{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:380px}
+.opt{border:2.5px solid var(--ink);background:#fff;padding:9px 10px;text-align:left;box-shadow:3px 3px 0 var(--ink);min-height:64px;transition:background .15s}
+.opt b{display:block;font-size:13.5px;line-height:1.2}
+.opt span{display:block;font:700 10.5px var(--mono);color:#475569;margin-top:4px}
+.opt.hl{background:var(--volt)}
+.opt .ar{font:800 12px var(--mono);color:var(--orange)}
+/* premiere */
+.pp{position:relative;background:var(--ink);color:#fff;border-top:4px solid var(--volt);padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:up .3s}
+.pp small{font:800 10px var(--mono);color:var(--volt);letter-spacing:.08em;text-transform:uppercase}
+.pp .big{font:800 40px/1.05 var(--mono);font-variant-numeric:tabular-nums}
+.pp .sub{font:700 11.5px var(--mono);color:#94A3B8}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;align-items:end;height:74px;margin:10px 0 22px}
+.bars div{background:#1E293B;position:relative;height:6%;transition:height .5s}
+.bars div.on{background:var(--volt)}.bars div.off{background:#334155}
+.bars div span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font:700 9.5px var(--mono);color:#94A3B8}
+.bep{height:0;border-top:2px dashed var(--orange);position:relative;margin-top:-2px}
+.news{position:absolute;left:10px;right:10px;top:10px;z-index:9;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.nw{background:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:7px 10px;font-size:13px;animation:pop .3s}
+.nw small{display:block;font:800 9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#64748B}
+.nw.bad{border-left:7px solid var(--red)}.nw.good{border-left:7px solid var(--green)}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid #334155;margin-top:6px}
+.res div{padding:8px;border-right:1px solid #334155}.res div:last-child{border:0}
+.res span{display:block;font:700 9px var(--mono);color:#94A3B8;text-transform:uppercase;letter-spacing:.06em}
+.res b{font:800 16px var(--mono)}
+.up{color:var(--volt)}.dn{color:#F87171}
+/* report */
+.rp{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
+.rp td,.rp th{padding:7px 4px;border-bottom:1px solid #E2E8F0;text-align:left}
+.rp th{font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#64748B}
+.rp .n{text-align:right;font-family:var(--mono);font-weight:800;white-space:nowrap}
+.rp .n.g{color:var(--green)}.rp .n.r{color:var(--red)}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:800 9.5px var(--mono);margin-top:4px}
+.chain span{border:1.5px solid var(--red);background:#FEF2F2;color:var(--red);padding:2px 5px}
+.chain span.ok{border-color:var(--green);background:#ECFDF5;color:var(--green)}
+/* title & end */
+.ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:28px 18px;color:#fff;text-align:center;z-index:4}
+.ttl .logo{font:800 11px var(--mono);letter-spacing:.2em;color:var(--volt)}
+.ttl h1{font:700 52px/.9 var(--disp);margin:10px 0 6px;text-transform:uppercase;letter-spacing:-.02em;color:#fff;text-shadow:4px 4px 0 var(--orange)}
+.ttl p{color:#CBD5E1;font-size:14.5px;max-width:330px;margin:4px 0 0}
+.ttl .lineup{display:flex;justify-content:center;margin:auto 0 0;width:110%}
+.ttl .lineup div{width:22%;margin:0 -3%}
+.ttl .lineup svg{width:100%;filter:drop-shadow(3px 3px 0 #000)}
+.ttl .go{display:grid;gap:8px;width:100%;max-width:320px;margin-top:14px}
+.ttl .fine{font:600 10.5px var(--mono);color:#64748B;margin-top:10px}
+.qsplash{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:var(--ink);color:#fff;animation:fade .3s;text-align:center}
+.qsplash b{display:block;font:800 13px var(--mono);color:var(--volt);letter-spacing:.2em}
+.qsplash strong{display:block;font:700 48px var(--disp)}
+.qsplash span{font:700 12px var(--mono);color:#94A3B8}
+.endc{background:var(--ink);color:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--volt);padding:14px;margin-bottom:12px}
+.endc small{font:800 10px var(--mono);color:var(--volt);letter-spacing:.1em;text-transform:uppercase}
+.endc h3{color:#fff;font:700 28px/1 var(--disp);margin:4px 0 6px}
+.endc .w{font:800 26px var(--mono);color:var(--volt)}
+.cmp{display:grid;gap:6px;margin:10px 0}
+.cmp div{display:grid;grid-template-columns:92px 1fr 78px;gap:8px;align-items:center;font-size:12px}
+.cmp i{display:block;height:14px;border:2px solid var(--ink)}
+.cmp b{font-family:var(--mono);text-align:right;white-space:nowrap}
+.bdg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bdg span{border:2px solid var(--ink);padding:4px 7px;font:800 9.5px var(--mono);text-transform:uppercase;background:var(--volt)}
+.bdg span.off{background:transparent;color:#64748B;border-color:#475569}
+.real{font-size:12px;color:#475569;background:#F8FAFC;border:1.5px dashed #94A3B8;padding:8px 10px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:640px){#actors{height:58%}.actor{width:min(48%,200px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud" id="hud" hidden>
+    <button class="x" id="quit" aria-label="Keluar ke Cinema Trekkr">✕</button>
+    <span class="q" id="hq">Q1 2023</span>
+    <div class="st">
+      <span><small>KAS</small><b class="kas" id="hk">Rp 20 M</b></span>
+      <span><small>REP</small><b class="rep" id="hr">★★☆☆☆</b></span>
+      <span><small>FILM</small><b id="hf">0</b></span>
+    </div>
+  </div>
+  <div class="scene title-s" id="scene">
+    <div class="set" id="set"></div>
+    <div id="actors"></div>
+    <div id="dlg" hidden role="button" tabindex="0" aria-live="polite"><span class="nm" id="dn"></span><div class="tx" id="dt"></div><span class="more" id="dm">▼</span></div>
+    <div class="news" id="news" aria-live="polite"></div>
+    <div id="layer"></div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var R = Math.random, KEY = "juragan_film_v1", NPA = 14450, START = 20, QN = 12;
+  var RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FILMS = [], MED = {}, S = null;
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, RM ? Math.min(ms, 60) : ms); }); };
+  var pick = function (a) { return a[Math.floor(R() * a.length)]; };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(n) { return Math.round(n).toLocaleString("id-ID"); }
+  function rp(m) { var a = Math.abs(m), s = m < 0 ? "−" : ""; return a < 1 && a > 0 ? s + "Rp " + Math.round(a * 1000) + " jt" : s + "Rp " + a.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " M"; }
+  function k(n) { return n >= 1e6 ? (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt" : n >= 1e3 ? Math.round(n / 1e3) + " rb" : fmt(n); }
+  function qlabel(q) { return "Q" + (q % 4 + 1) + " " + (2023 + Math.floor(q / 4)); }
+  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+  // ═════════ TOKOH (semua fiktif) ═════════
+  var CH = {
+    hartono: { n: "Om Hartono", r: "mentor", L: { skin: "#C9935F", hair: "bald", hc: "#D4D4D4", shirt: "#7C2D12", acc: ["glasses", "mustache"] } },
+    sari: { n: "Sari", r: "asistenmu", L: { skin: "#E3AA7A", hair: "hijab", hc: "#0D9488", shirt: "#115E59", acc: [] } },
+    ratna: { n: "Bu Ratna", r: "Layar Tancap Digital", L: { skin: "#EAB98E", hair: "bob", hc: "#5B1D1D", shirt: "#BE185D", acc: ["pearls", "earrings"] } },
+    broto: { n: "Pak Broto", r: "Pocong Raya Pictures", L: { skin: "#B9824F", hair: "comb", hc: "#1F1F1F", shirt: "#111827", acc: ["tie", "mustache"] } },
+    vivi: { n: "Mbak Vivi", r: "Lentera Senja Films", L: { skin: "#E6B48A", hair: "hijab", hc: "#7C3AED", shirt: "#4C1D95", acc: ["glasses"] } },
+    kevin: { n: "Bang Kevin", r: "PT Centang Sinema Mandiri", L: { skin: "#F0C8A0", hair: "comb", hc: "#A16207", shirt: "#2563EB", acc: ["shades", "tie"], tie: "#FACC15" } },
+    rendra: { n: "Rendra Kalbu", r: "sutradara-influencer", L: { skin: "#D39A6A", hair: "quiff", hc: "#111", shirt: "#111827", acc: ["phone"] } },
+    bayu: { n: "Mas Bayu Senja", r: "sutradara idealis", L: { skin: "#A86F45", hair: "long", hc: "#1C1917", shirt: "#57534E", acc: ["beret", "beard"], beard: "#1C1917" } },
+    ucup: { n: "Coach Ucup", r: "sutradara horor", L: { skin: "#C08552", hair: "cap", hc: "#111", cap: "#DC2626", shirt: "#14532D", acc: ["whistle"] } },
+    joni: { n: "Pak Joni Mahkota", r: "sutradara 1.200 episode", L: { skin: "#C08552", hair: "comb", hc: "#111", shirt: "#EAB308", acc: ["mustache"] } },
+    dimas: { n: "Dimas Arunika", r: "sutradara debutan", L: { skin: "#A86F45", hair: "messy", hc: "#292524", shirt: "#065F46", acc: [] } },
+    sisca: { n: "Tante Sisca Glow", r: "selebgram 4 jt pengikut", L: { skin: "#F2CDA8", hair: "long", hc: "#B45309", shirt: "#F472B6", acc: ["earrings", "phone"] } },
+    andi: { n: "Koh Andi", r: "programmer Layar Emas Cinemas", L: { skin: "#F3D4B5", hair: "short", hc: "#111", shirt: "#1E3A8A", acc: ["glasses", "tie"] } },
+    tono: { n: "Mas Tono", r: "tim marketing", L: { skin: "#D39A6A", hair: "messy", hc: "#111", shirt: "#F97316", acc: ["phone"] } },
+    gun: { n: "Om Gun", r: "grup WA alumni", L: { skin: "#C9935F", hair: "cap", hc: "#555", cap: "#0F172A", shirt: "#15803D", acc: ["glasses", "phone"] } }
+  };
+  var PH = {
+    ratna: { n: "Layar Tancap Digital", mk: .7, pr: .5, neu: 1, share: 55, w: [3, 3, 2, 1, 1, 1] },
+    broto: { n: "Pocong Raya Pictures", mk: .15, pr: .08, big: 1, share: 45, max: 2, w: [0, 1, 1, 2, 3, 4] },
+    vivi: { n: "Lentera Senja Films", mk: .12, pr: .15, share: 60, w: [1, 2, 2, 3, 3, 3] },
+    kevin: { n: "PT Centang Sinema Mandiri", mk: .5, pr: .6, neu: 1, scam: .5, share: 65, w: [3, 2, 2, 1, 1, 0] }
+  };
+  var DIR = {
+    ucup: { g: ["Horor"], line: ["Horor, Bos. Judulnya sudah ada, ceritanya nanti menyesuaikan.", "Ini horor ketujuh saya tahun ini. Rumusnya sudah terbukti: kaget, kaget, kaget, tamat."] },
+    rendra: { g: ["Komedi", "Drama", "Horor"], hype: 1, line: ["Minimal sejuta penonton, Bos. Kalau tidak tembus, saya hapus akun Instagram!", "Followers saya 2 juta. Kalau separuhnya nonton, kita sudah balik modal. Hitungannya gampang."] },
+    bayu: { g: ["Drama"], art: 1, line: ["Film ini tidak untuk semua orang, Bos. Tapi festival pasti suka.", "Naskah ini sudah saya endapkan delapan tahun. Durasinya tiga jam, dan itu tidak bisa ditawar."] },
+    joni: { g: ["Drama", "Horor", "Komedi"], sin: 1, line: ["Sudah 1.200 episode, Bos. Film kan sama saja, cuma lebih panjang.", "Syuting film? Gampang. Sinetron saya stripping tiap hari, film cuma sekali tayang."] },
+    dimas: { g: ["Laga", "Animasi", "Drama", "Horor", "Komedi"], debut: 1, line: ["Film pendek saya menang di tiga festival. Ini debut layar lebar saya, Bos.", "Saya sudah siapkan storyboard 400 halaman. Tinggal dananya."] }
+  };
+  var TITLES = {
+    Horor: ["Pabrik Gaib: Shift Malam", "Arwah Kos Putri 3", "Tali Pocong Tante Wiwik", "Kuntilanak Jalur Pantura", "Santet Grup Arisan", "Rumah Dinas Lantai 13", "Pesugihan Kredit Online", "Penghuni Gudang Ekspedisi", "Jembatan Malam Jumat", "Mayat di Kamar Kos", "Teror Wisma Atlet Tua", "Ritual Sebelum Subuh"],
+    Drama: ["Ibu, Maafkan Aku (Lagi)", "Senja di Pelabuhan Ratu", "Ipar Juga Manusia", "Ayah, Kita Pulang", "Seribu Kali Sabar", "Menantu Pilihan Mama", "Cinta di Kontrakan 3 Petak", "Surat dari Perantauan", "Kartu Keluarga", "Warisan Rumah Gadang Mini", "Anak Rantau Pulang Lebaran", "Tetangga Rasa Saudara", "Kakak Ipar Pilihan Netizen", "Satu Atap Tiga Mertua", "Hutang Arisan Ibu"],
+    Komedi: ["Bapak Ojol Juara", "Sumpah Saya Juga Takut", "Arisan Kompleks", "Pak RT Mencari Cinta", "Gaji UMR Rasa Sultan", "Liburan Keluarga Gagal Total", "Kredit Macet Cinta"],
+    Laga: ["Pendekar Jalur Busway", "Operasi Kampung Rambutan", "Silat Tengah Malam", "Tinju Terakhir"],
+    Animasi: ["Petualangan Kancil 2077", "Si Ojol Kecil", "Robot dari Cikini"]
+  };
+  var BUD = { Horor: [5, 9], Drama: [4, 8], Komedi: [5, 9], Laga: [10, 16], Animasi: [12, 20] };
+  var GI = { Horor: "👻", Drama: "💔", Komedi: "😂", Laga: "👊", Animasi: "🦊" };
+
+  // ═════════ AVATAR SVG ═════════
+  function avatar(L, m) {
+    m = m || "n";
+    var s = L.skin, h = L.hc, acc = L.acc || [], back = "", front = "", ears = L.hair !== "hijab";
+    var short = '<path d="M29 58 Q28 22 60 22 Q92 22 91 58 Q88 40 60 36 Q32 40 29 58Z" fill="' + h + '"/>';
+    switch (L.hair) {
+      case "long": back = '<path d="M24 62 Q22 18 60 18 Q98 18 96 62 L102 122 L18 122Z" fill="' + h + '"/>'; front = '<path d="M29 58 Q30 22 60 22 Q90 22 91 58 Q82 36 60 38 Q40 40 29 58Z" fill="' + h + '"/>'; break;
+      case "bob": back = '<path d="M25 78 Q20 18 60 18 Q100 18 95 78 L84 82 L36 82Z" fill="' + h + '"/>'; front = '<path d="M29 60 Q30 22 60 22 Q90 22 91 60 Q86 40 70 35 Q52 46 29 60Z" fill="' + h + '"/>'; break;
+      case "short": front = short; break;
+      case "quiff": front = short + '<path d="M36 36 Q46 2 90 18 Q76 22 64 36Z" fill="' + h + '"/>'; break;
+      case "messy": front = short + '<path d="M30 44 L34 18 L44 30 L50 10 L58 28 L67 8 L73 28 L84 14 L88 40Z" fill="' + h + '"/>'; break;
+      case "comb": front = short + '<path d="M42 25 Q47 32 41 44" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/>'; break;
+      case "bald": front = '<path d="M30 66 Q27 48 35 42 L36 66Z M90 66 Q93 48 85 42 L84 66Z" fill="' + h + '"/><ellipse cx="50" cy="34" rx="9" ry="4" fill="#fff" opacity=".25"/>'; break;
+      case "cap": front = short + '<path d="M27 48 Q27 14 60 14 Q93 14 93 48Z" fill="' + L.cap + '"/><path d="M60 42 Q92 38 110 48 Q92 54 60 49Z" fill="' + L.cap + '"/><circle cx="60" cy="15" r="3" fill="' + L.cap + '"/>'; break;
+      case "hijab": back = '<path d="M20 72 Q18 14 60 14 Q102 14 100 72 L110 134 L10 134Z" fill="' + h + '"/>'; front = '<path d="M26 66 Q24 20 60 20 Q96 20 94 66 Q92 34 60 32 Q28 34 26 66Z" fill="' + h + '"/><path d="M28 70 Q30 98 60 100 Q90 98 92 70 Q94 104 60 108 Q26 104 28 70Z" fill="' + h + '"/>'; break;
+    }
+    var eyes, brow, mouth;
+    var bw = function (a, b) { return '<path d="M42 ' + a + ' L54 ' + b + ' M66 ' + b + ' L78 ' + a + '" stroke="' + (L.hair === "bald" ? "#9CA3AF" : (L.hair === "hijab" ? "#3F2A1D" : h)) + '" stroke-width="3" stroke-linecap="round"/>'; };
+    if (m === "h") { eyes = '<path d="M44 63 Q49 57 54 63 M66 63 Q71 57 76 63" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round"/>'; brow = bw(50, 49); mouth = '<path d="M49 75 Q60 89 71 75Z" fill="#7F1D1D"/><path d="M53 76 H67" stroke="#fff" stroke-width="2"/>'; }
+    else if (m === "w") { eyes = '<ellipse cx="49" cy="63" rx="3.3" ry="4.2" fill="#111"/><ellipse cx="71" cy="63" rx="3.3" ry="4.2" fill="#111"/>'; brow = bw(53, 48); mouth = '<path d="M51 80 Q55 76 60 80 Q65 84 69 80" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>'; }
+    else if (m === "a") { eyes = '<ellipse cx="49" cy="63" rx="3.3" ry="3.4" fill="#111"/><ellipse cx="71" cy="63" rx="3.3" ry="3.4" fill="#111"/>'; brow = bw(48, 55); mouth = '<path d="M51 81 Q60 75 69 81" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>'; }
+    else if (m === "s") { eyes = '<circle cx="49" cy="62" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="71" cy="62" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="49" cy="62" r="1.8" fill="#111"/><circle cx="71" cy="62" r="1.8" fill="#111"/>'; brow = bw(48, 45); mouth = '<ellipse cx="60" cy="80" rx="5" ry="6" fill="#7F1D1D"/>'; }
+    else { eyes = '<ellipse cx="49" cy="63" rx="3.3" ry="4.2" fill="#111"/><ellipse cx="71" cy="63" rx="3.3" ry="4.2" fill="#111"/><circle cx="50.2" cy="61.5" r="1.1" fill="#fff"/><circle cx="72.2" cy="61.5" r="1.1" fill="#fff"/>'; brow = bw(51, 50); mouth = '<path d="M52 77 Q60 82 68 77" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>'; }
+    var a = "";
+    if (acc.indexOf("beard") >= 0) a += '<path d="M31 64 Q32 98 60 98 Q88 98 89 64 Q84 88 60 90 Q36 88 31 64Z" fill="' + (L.beard || h) + '"/>';
+    if (acc.indexOf("mustache") >= 0) a += '<path d="M47 73 Q54 68 60 71 Q66 68 73 73 Q66 76 60 74 Q54 76 47 73Z" fill="' + (L.hair === "bald" ? h : h) + '"/>';
+    if (acc.indexOf("glasses") >= 0) a += '<g fill="rgba(255,255,255,.15)" stroke="#111" stroke-width="2.4"><circle cx="49" cy="63" r="8.5"/><circle cx="71" cy="63" r="8.5"/><path d="M57.5 63 H62.5" fill="none"/></g>';
+    if (acc.indexOf("shades") >= 0) a += '<g fill="#0B0F17"><path d="M38 57 H58 L56 68 Q48 72 40 68Z"/><path d="M62 57 H82 L80 68 Q72 72 64 68Z"/><rect x="56" y="58" width="8" height="2.5"/></g><path d="M42 60 L47 60" stroke="#fff" stroke-width="1.6" opacity=".6"/>';
+    if (acc.indexOf("beret") >= 0) a += '<ellipse cx="52" cy="24" rx="31" ry="11" fill="#111" transform="rotate(-12 52 24)"/><circle cx="50" cy="13" r="3" fill="#111"/>';
+    if (acc.indexOf("earrings") >= 0 && ears) a += '<circle cx="30" cy="72" r="3" fill="#FACC15" stroke="#111" stroke-width="1"/><circle cx="90" cy="72" r="3" fill="#FACC15" stroke="#111" stroke-width="1"/>';
+    var body = '<path d="M12 140 Q14 103 60 99 Q106 103 108 140Z" fill="' + L.shirt + '"/><path d="M46 101 L60 116 L74 101" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3"/>';
+    var b2 = "";
+    if (acc.indexOf("pearls") >= 0) b2 += '<g fill="#fff" stroke="#9CA3AF" stroke-width=".8"><circle cx="45" cy="104" r="2.8"/><circle cx="51" cy="109" r="2.8"/><circle cx="60" cy="111" r="2.8"/><circle cx="69" cy="109" r="2.8"/><circle cx="75" cy="104" r="2.8"/></g>';
+    if (acc.indexOf("tie") >= 0) b2 += '<path d="M56.5 104 H63.5 L66 128 L60 136 L54 128Z" fill="' + (L.tie || "#FF5900") + '" stroke="#111" stroke-width="1.2"/>';
+    if (acc.indexOf("whistle") >= 0) b2 += '<path d="M50 101 L60 124 L70 101" stroke="#E5E7EB" stroke-width="1.8" fill="none"/><rect x="55" y="122" width="12" height="7" fill="#D1D5DB" stroke="#111" stroke-width="1.2"/>';
+    if (acc.indexOf("phone") >= 0) b2 += '<g transform="rotate(-10 88 122)"><rect x="80" y="108" width="15" height="26" rx="2" fill="#111"/><rect x="82" y="111" width="11" height="19" fill="#60A5FA"/></g><circle cx="86" cy="132" r="6" fill="' + L.skin + '" stroke="#111" stroke-width="1"/>';
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + back + body + b2 +
+      '<rect x="51" y="84" width="18" height="18" fill="' + s + '"/><rect x="51" y="84" width="18" height="6" fill="rgba(0,0,0,.12)"/>' +
+      (ears ? '<circle cx="30" cy="63" r="6.5" fill="' + s + '"/><circle cx="90" cy="63" r="6.5" fill="' + s + '"/>' : "") +
+      '<ellipse cx="60" cy="60" rx="30" ry="32" fill="' + s + '"/>' + front + brow + eyes +
+      '<path d="M58 66 Q60 72 62 66" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none"/>' + mouth +
+      '<ellipse cx="41" cy="73" rx="5" ry="3" fill="#F87171" opacity=".28"/><ellipse cx="79" cy="73" rx="5" ry="3" fill="#F87171" opacity=".28"/>' + a + "</svg>";
+  }
+
+  // ═════════ STATE & HUD ═════════
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function hud() {
+    $("#hud").hidden = false;
+    $("#hq").textContent = qlabel(Math.min(S.q, QN - 1));
+    $("#hk").textContent = rp(S.kas);
+    $("#hr").textContent = "★★★★★".slice(0, S.rep) + "☆☆☆☆☆".slice(0, 5 - S.rep);
+    $("#hf").textContent = S.films.filter(function (f) { return f.st === "prod"; }).length;
+  }
+  function money(d) {
+    if (!d) return;
+    S.kas = Math.round((S.kas + d) * 100) / 100; hud();
+    var el = $("#hk"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+    var f = document.createElement("div"); f.className = "float " + (d < 0 ? "m" : "p"); f.textContent = (d > 0 ? "+" : "") + rp(d);
+    $("#app").appendChild(f); setTimeout(function () { f.remove(); }, 1700);
+  }
+  function rep(d) { S.rep = Math.max(0, Math.min(5, S.rep + d)); hud(); }
+
+  // ═════════ SCENE / DIALOG ═════════
+  var SETS = {
+    office: '<div class="win"></div><div class="poster-w p1">Arwah Kos Putri 2</div><div class="poster-w p2">Senja di Pelabuhan</div><div class="clock" id="clk"></div><div class="plant"></div><div class="desk"><span class="lap"></span><span class="mug"></span></div>',
+    cinema: '<div class="stars"></div><div class="fac"><div class="mq"><b id="mqn">LAYAR EMAS CINEMAS</b><strong id="mqt"></strong></div><div class="doors"></div></div>',
+    board: '<div style="position:absolute;top:7%;left:0;right:0;text-align:center"><div style="display:inline-block;border:3px solid var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);padding:8px 14px;font:800 12px var(--mono);letter-spacing:.18em">RAPAT KUARTAL</div></div>', "title-s": ""
+  };
+  function scene(n) { $("#scene").className = "scene " + n; $("#set").innerHTML = SETS[n.split(" ")[0]] || ""; if (n === "office" && S) { var c = $("#clk"); if (c) c.textContent = qlabel(Math.min(S.q, QN - 1)); } }
+  function cast(list) {
+    $("#actors").innerHTML = list.map(function (a) { return '<div class="actor p-' + (a.p || "c") + '" data-id="' + a.id + '">' + avatar(CH[a.id].L, a.m) + "</div>"; }).join("");
+  }
+  function face(id, m) { var el = document.querySelector('.actor[data-id="' + id + '"]'); if (el) el.innerHTML = avatar(CH[id].L, m); }
+  function hideDlg() { $("#dlg").hidden = true; }
+  function say(id, html, m) {
+    if (id) {
+      if (!document.querySelector('.actor[data-id="' + id + '"]')) cast([{ id: id, m: m }]); else face(id, m || "n");
+      document.querySelectorAll(".actor").forEach(function (e) { e.classList.toggle("dim", e.dataset.id !== id); e.classList.toggle("talk", e.dataset.id === id); });
+    }
+    return dialog(id ? CH[id].n : "", id ? CH[id].r : "", html);
+  }
+  function narr(html) { document.querySelectorAll(".actor").forEach(function (e) { e.classList.add("dim"); }); return dialog("", "", html); }
+  function dialog(name, role, html) {
+    var box = $("#dlg"), t = $("#dt");
+    $("#dn").innerHTML = name ? esc(name) + "<small>" + esc(role) + "</small>" : "Narasi";
+    box.classList.toggle("narr", !name); box.hidden = false; $("#dm").hidden = true;
+    var txt = html.replace(/<[^>]+>/g, ""), i = 0, done = false, timer;
+    return new Promise(function (res) {
+      function finish() { clearInterval(timer); t.innerHTML = html; done = true; $("#dm").hidden = false; }
+      function tap(e) { if (e) e.stopPropagation(); if (!done) return finish(); cleanup(); res(); }
+      function key(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } }
+      function cleanup() { box.removeEventListener("click", tap); document.removeEventListener("keydown", key); }
+      box.addEventListener("click", tap); document.addEventListener("keydown", key);
+      if (RM) finish(); else { t.textContent = ""; timer = setInterval(function () { i += 2; t.textContent = txt.slice(0, i); if (i >= txt.length) finish(); }, 16); }
+    });
+  }
+  function news(html, cls, who) {
+    var n = document.createElement("div"); n.className = "nw " + (cls || ""); n.innerHTML = "<small>" + esc(who || "Kabar") + "</small>" + html;
+    var box = $("#news"); box.appendChild(n); while (box.children.length > 3) box.firstChild.remove();
+  }
+  function clearNews() { $("#news").innerHTML = ""; }
+  function splash(big, small, sub) {
+    var d = document.createElement("div"); d.className = "qsplash"; d.innerHTML = "<div><b>" + small + "</b><strong>" + big + "</strong><span>" + (sub || "") + "</span></div>";
+    $("#scene").appendChild(d);
+    return sleep(1300).then(function () { d.remove(); });
+  }
+
+  // ═════════ KARTU GESER (gaya Reigns) ═════════
+  function swipe(c) {
+    hideDlg();
+    var who = CH[c.who];
+    var host = document.createElement("div"); host.className = "swl"; $("#scene").appendChild(host);
+    host.innerHTML = '<div class="shade"></div><div class="sw"><div class="sw-hint"><span>← geser</span><span>geser →</span></div>' +
+      '<div class="card" id="card"><div class="hd"><div class="pt">' + avatar(who.L, c.m || "n") + '</div><div><small>' + esc(who.r) + '</small><b>' + esc(who.n) + '</b>' + (c.film ? '<em>Film: ' + esc(c.film) + '</em>' : "") + '</div></div>' +
+      '<div class="bd"><div class="tag">' + esc(c.tag) + '</div><h4>' + esc(c.title) + '</h4><p class="qt">' + c.text + '</p>' + (c.doc ? '<div class="doc">' + c.doc + '</div>' : "") + '</div>' +
+      '<div class="stamp l">' + esc(c.L.t) + '</div><div class="stamp r">' + esc(c.R.t) + '</div></div>' +
+      '<div class="opts"><button class="opt" data-s="L"><span class="ar">← </span><b>' + esc(c.L.t) + '</b><span>' + esc(c.L.h || "") + '</span></button><button class="opt" data-s="R" style="text-align:right"><span class="ar"> →</span><b>' + esc(c.R.t) + '</b><span>' + esc(c.R.h || "") + '</span></button></div></div>';
+    var card = $("#card"), x0 = null, dx = 0, sl = $(".stamp.l"), sr = $(".stamp.r"), oL = $('.opt[data-s="L"]'), oR = $('.opt[data-s="R"]');
+    return new Promise(function (res) {
+      var over = false;
+      function show(d) { card.style.transform = "translateX(" + d + "px) rotate(" + d / 18 + "deg)"; sl.style.opacity = Math.max(0, -d / 90); sr.style.opacity = Math.max(0, d / 90); oL.classList.toggle("hl", d < -40); oR.classList.toggle("hl", d > 40); }
+      function done(s) {
+        if (over) return; over = true; document.removeEventListener("keydown", key);
+        card.style.transition = "transform .3s"; show(s === "L" ? -500 : 500);
+        setTimeout(function () { host.remove(); var o = c[s]; if (o.fx) o.fx(); res(s); }, RM ? 0 : 280);
+      }
+      function key(e) { if (e.key === "ArrowLeft") done("L"); if (e.key === "ArrowRight") done("R"); }
+      document.addEventListener("keydown", key);
+      oL.onclick = function () { done("L"); }; oR.onclick = function () { done("R"); };
+      card.addEventListener("pointerdown", function (e) { x0 = e.clientX; card.setPointerCapture(e.pointerId); card.style.transition = "none"; });
+      card.addEventListener("pointermove", function (e) { if (x0 === null) return; dx = e.clientX - x0; show(dx); });
+      card.addEventListener("pointerup", function () { if (x0 === null) return; x0 = null; if (dx < -90) done("L"); else if (dx > 90) done("R"); else { card.style.transition = "transform .2s"; dx = 0; show(0); } });
+      card.addEventListener("pointercancel", function () { x0 = null; dx = 0; show(0); });
+    });
+  }
+
+  // ═════════ DATA ═════════
+  function rev(adm, pre) { return adm * NPA / 1e9 + pre; }
+  function payPerM(adm, f) { // pengembalian per Rp 1 M dana: balik modal dulu, sisanya bagi hasil
+    var r = rev(adm, f.pre * (f.preMul || 1)), b = f.budget;
+    return r <= b ? r / b : (b + (r - b) * f.share / 100) / b;
+  }
+  function baseRate(g, ip, budget, pre) {
+    var pool = FILMS.filter(function (x) { return x.g === g && x.ip === ip; });
+    if (pool.length < 8) pool = FILMS.filter(function (x) { return x.g === g; });
+    var ok = pool.filter(function (x) { return rev(x.a, pre) >= budget; }).length;
+    return { p: ok / pool.length, n: pool.length, med: median(pool.map(function (x) { return x.a; })), ipUsed: pool.length && pool[0].ip === ip && pool.every(function (x) { return x.ip === ip; }) };
+  }
+  function makeProposal(q) {
+    var year = 2023 + Math.floor((q + 1) / 4);
+    var pool = FILMS.filter(function (x) { return x.y === year && !S.used[x.i]; });
+    if (!pool.length) pool = FILMS.filter(function (x) { return !S.used[x.i]; });
+    var real = pick(pool); S.used[real.i] = 1;
+    var tier = Math.min(5, S.rep), cands = [];
+    Object.keys(PH).forEach(function (id) { if (S.gone[id]) return; for (var j = 0; j < PH[id].w[tier]; j++) cands.push(id); });
+    var ph = pick(cands.length ? cands : ["vivi"]);
+    var dirs = Object.keys(DIR).filter(function (d) { return DIR[d].g.indexOf(real.g) >= 0; });
+    var dir = pick(dirs);
+    var list = TITLES[real.g].filter(function (t) { return !S.titles[t]; });
+    var title = list.length ? pick(list) : pick(TITLES[real.g]) + " 2"; S.titles[title] = 1;
+    var r = BUD[real.g], budget = Math.round((r[0] + R() * (r[1] - r[0])) * (real.ip === "Sekuel/franchise" ? 1.25 : 1) * 2) / 2;
+    var pre = Math.round(budget * (.2 + R() * .14) * 10) / 10;
+    return { id: "f" + (S.seq++), title: title, g: real.g, ip: real.ip, real: { t: real.t, a: real.a, y: real.y }, dir: dir, ph: ph, budget: budget, pre: pre, share: PH[ph].share, q: 1, promo: 1, scr: PH[ph].big ? 1.08 : 1, boy: 1, payMul: 1, preMul: 1, fl: {}, relQ: q + 1, st: "offer" };
+  }
+
+  // ═════════ ALUR ═════════
+  async function intro() {
+    scene("office"); cast([{ id: "hartono", p: "c" }]); hud();
+    await say("hartono", "Jadi kamu investor baru itu? Selamat datang di <b>Republik Layar Lebar</b>.", "h");
+    await say("hartono", "Modalmu <b>Rp 20 miliar</b>. Tiga tahun ke depan, produser dan sutradara akan antre di depan mejamu minta dana.");
+    await say("hartono", "Kebanyakan film rugi, Bos. Tugasmu memilih yang tidak, lalu menjaganya dari drama sampai hari tayang.", "w");
+    cast([{ id: "hartono", p: "l" }, { id: "sari", p: "r" }]);
+    await say("sari", "Saya Sari, asisten Bos. Tiap kuartal saya antar tamu ke sini. Kalau ada masalah produksi, kartunya muncul di meja Bos.", "h");
+    await say("sari", "Kartu bisa <b>digeser ke kiri atau kanan</b>, atau tinggal ketuk pilihannya.");
+    await say("hartono", "Satu lagi. Semua orang di kantor ini fiktif. Tapi jumlah penonton tiap proyek mengikuti <b>pola film Indonesia sungguhan</b> 2023–2025. Jadi data tidak bisa dibohongi.");
+  }
+  async function proposals() {
+    scene("office"); cast([{ id: "sari", p: "c" }]);
+    var n = S.kas < 1 ? 0 : 3;
+    if (!n) { await say("sari", "Kas kita sudah tipis, Bos. Tidak ada produser yang mau datang kuartal ini.", "w"); return; }
+    await say("sari", "Ada " + n + " tamu hari ini, Bos. Semua minta dana untuk film yang tayang <b>" + qlabel(S.q + 1) + "</b>.");
+    for (var i = 0; i < n; i++) {
+      if (S.kas < 1) break;
+      var f = makeProposal(S.q); S.offered.push({ g: f.g, m: payPerM(f.real.a, f) });
+      var pc = PH[f.ph];
+      cast([{ id: f.ph, p: "l" }, { id: f.dir, p: "r" }]);
+      await say(f.ph, ({ ratna: "Selamat siang, Bos. Proyek kami <b>" + esc(f.title) + "</b>. Budgetnya wajar kok, laporan keuangan nanti menyusul ya.", broto: "Kami Pocong Raya Pictures. <b>" + esc(f.title) + "</b> sudah pegang jadwal Layar Emas. Tinggal Bos mau masuk atau tidak.", vivi: "Halo, Bos. Kami bawa <b>" + esc(f.title) + "</b>. RAB bisa Bos cek per item, kami terbuka.", kevin: "Peluang emas, Bos! <b>" + esc(f.title) + "</b>. Investor lain sudah antre, tinggal satu slot!" })[f.ph], f.ph === "kevin" ? "h" : "n");
+      await say(f.dir, pick(DIR[f.dir].line), f.dir === "rendra" || f.dir === "ucup" ? "h" : "n");
+      var dana = await sheet(f);
+      if (!dana) { await say(f.ph, pick(["Sayang sekali, Bos. Investor lain pasti mau.", "Baik, Bos. Lain kali kami datang lagi.", "Bos akan menyesal waktu filmnya laris."]), "w"); continue; }
+      f.dana = dana; f.st = "prod"; S.films.push(f); money(-dana);
+      if (f.ph === "kevin") {
+        await swipe({ who: "kevin", m: "h", film: f.title, tag: "Transfer dana", title: "Rekening Pribadi", text: "\"Transfer langsung ke rekening pribadi saya ya, Bos. Biar cepat. Akta perusahaan masih di notaris, nanti menyusul.\"",
+          L: { t: "Transfer sekarang", h: "Cepat. Risiko tinggi.", fx: function () { if (R() < PH.kevin.scam) f.fl.scam = 1; } },
+          R: { t: "Minta akta & rekening penampungan", h: "Kas −20 jt", fx: function () { money(-.02); f.fl.escrow = 1; S.cut++; } } });
+        if (f.fl.escrow && R() < .35) { await say("kevin", "Waduh, Bos terlalu ribet. Kami cari investor lain saja.", "a"); money(f.dana); f.st = "cancel"; await say("hartono", "Bagus. Investor yang ditinggal penipu itu investor yang selamat.", "h"); continue; }
+      }
+      await say(f.ph, "Deal! Bos tidak akan menyesal.", "h");
+    }
+  }
+  function sheet(f) {
+    hideDlg();
+    var br = baseRate(f.g, f.ip, f.budget, f.pre), pct = Math.round(br.p * 100), cap = Math.min(PH[f.ph].max || 3, f.budget * .5, Math.floor(S.kas));
+    var cls = pct < 20 ? "lo" : pct < 40 ? "md" : "";
+    $("#layer").innerHTML = '<div class="shade"></div><div class="sheet"><div class="prop"><div class="poster g-' + f.g + '"><span class="gi">' + GI[f.g] + '</span><b>' + esc(f.title) + '</b><small>Sebuah film ' + esc(CH[f.dir].n) + '</small></div><div>' +
+      '<div class="chips"><span class="chip k">' + f.g + '</span><span class="chip">' + esc(f.ip) + '</span>' + (PH[f.ph].neu ? '<span class="chip w">PH baru</span>' : "") + (DIR[f.dir].sin ? '<span class="chip w">0 film</span>' : "") + '</div>' +
+      '<h3>' + esc(f.title) + '</h3><p class="who">' + esc(CH[f.dir].n) + ' · ' + esc(PH[f.ph].n) + '</p>' +
+      '<div class="kv"><span>Budget</span><b>' + rp(f.budget) + '</b><span>Pra-jual OTT/TV/sponsor</span><b>' + rp(f.pre) + '</b><span>Bagi hasil setelah balik modal</span><b>' + f.share + '%</b><span>Butuh penonton</span><b>' + k(Math.max(0, (f.budget - f.pre) * 1e9 / NPA)) + '</b></div>' +
+      '</div></div><div class="odds">Peluang balik modal ≈ ' + pct + '%<div class="bar"><i class="' + cls + '" style="width:' + Math.max(3, pct) + '%"></i></div></div>' +
+      '<p class="datab">Data nyata: ' + br.n + ' film ' + f.g.toLowerCase() + (br.ipUsed ? ' ' + esc(f.ip.toLowerCase()) : "") + ' 2023–2025, median ' + k(br.med) + ' penonton. Hanya ' + pct + '% yang cukup untuk menutup budget ini.</p>' +
+      '<div class="fund"><button class="btn" data-d="0">Tolak</button>' + [1, 2, 3].map(function (d) { return '<button class="btn ' + (d === 1 ? "volt" : d === 2 ? "ora" : "ink") + '" data-d="' + d + '"' + (d > cap ? " disabled" : "") + '>' + rp(d) + '</button>'; }).join("") + '</div></div>';
+    return new Promise(function (res) {
+      $("#layer").querySelectorAll("[data-d]").forEach(function (b) { b.onclick = function () { $("#layer").innerHTML = ""; res(+b.dataset.d); }; });
+    });
+  }
+
+  // kartu drama per film (kitab satir kartu 1–24)
+  function deckFor(f) {
+    var ph = PH[f.ph], d = DIR[f.dir], out = [], who = f.ph;
+    if (R() < ph.mk) out.push({ who: who, m: "h", tag: "Penggelembungan biaya", title: "Genset Rp 400 Juta", text: "\"RAB final sudah jadi ya, Bos. Naik sedikit, biasa, harga-harga di lapangan.\"",
+      doc: 'Sewa genset 30 hari  Rp 400 jt <span class="x">← pasar ±60 jt</span>\nKonsumsi kru         Rp 1,2 M\nBiaya koordinasi     Rp 650 jt <span class="x">← tanpa rincian</span>\n<b>Total: +35%</b>',
+      L: { t: "Setujui saja", h: "Hubungan baik. Kualitas ↓", fx: function () { f.q *= .78; f.fl.markup = 1; } },
+      R: { t: "Minta RAB per item", h: "Kas −50 jt", fx: function () { money(-.05); f.fl.markupCut = 1; S.cut++; } } });
+    if (d.sin) out.push({ who: "joni", m: "h", tag: "Sutradara sinetron", title: "Sutradara 1.200 Episode", text: "\"Syuting selesai 9 hari, Bos! Saya pakai teknik andalan: zoom ke wajah kaget, musik jeng-jeng, dan adegan menangis tujuh menit.\"",
+      L: { t: "Biarkan, hemat waktu", h: "Film bergaya sinetron", fx: function () { f.q *= .6; f.fl.sinetron = 1; } },
+      R: { t: "Pasang editor & DOP film", h: "Kas −200 jt", fx: function () { money(-.2); f.q *= .92; f.fl.sinCut = 1; S.cut++; } } });
+    if (d.hype) out.push({ who: "rendra", m: "h", tag: "Janji di media sosial", title: "Sejuta atau Hapus Akun", text: "\"Saya sudah posting: kalau film ini tidak tembus sejuta penonton, saya hapus akun Instagram! Promosi gratis, Bos!\"",
+      L: { t: "Biarkan dia koar-koar", h: "Buzz ↑, risiko malu", fx: function () { f.promo *= 1.15; f.fl.hype = 1; } },
+      R: { t: "Minta fokus ke film", h: "Kualitas ↑", fx: function () { f.q *= 1.05; } } });
+    if (R() < ph.pr) out.push({ who: who, m: "n", tag: "Dana promosi", title: "Satu Pintu Saja", text: "\"Dana promosi Rp 2 M dicairkan lewat kami saja ya, Bos. Biar satu pintu, lebih rapi.\"",
+      L: { t: "Cairkan lewat PH", h: "Praktis", fx: function () { f.promo *= .3; f.fl.promo = 1; } },
+      R: { t: "Bayar agensi langsung", h: "Kas −100 jt", fx: function () { money(-.1); f.fl.promoCut = 1; S.cut++; } } });
+    if (d.debut && (f.g === "Laga" || f.g === "Animasi" || R() < .4)) out.push({ who: "dimas", m: "w", tag: "Pascaproduksi", title: "Efek Visual Belum Rapi", text: "\"Bos, efek visualnya masih kasar. Boleh mundur enam minggu? Saya tidak mau penonton tertawa di adegan serius.\"",
+      L: { t: "Tayang sesuai jadwal", h: "Kualitas ↓", fx: function () { f.q *= .85; } },
+      R: { t: "Setujui mundur", h: "Kas −150 jt, kualitas ↑", fx: function () { money(-.15); f.q *= 1.1; } } });
+    if (d.art) out.push({ who: "bayu", m: "n", tag: "Durasi", title: "Tiga Jam Tidak Bisa Ditawar", text: "\"Versi final 178 menit, Bos. Kalau dipotong, jiwa film ini hilang.\"",
+      L: { t: "Hormati visinya", h: "Festival senang, jadwal tayang sedikit", fx: function () { f.q *= .8; f.fl.art = 1; rep(1); } },
+      R: { t: "Minta versi 110 menit", h: "Mas Bayu ngambek", fx: function () { f.q *= 1.05; } } });
+    if (R() < .15) out.push({ who: "sisca", m: "h", tag: "Tawaran promosi", title: "Produser Eksekutif Selebgram", text: "\"Aku promosiin ke 4 juta followers ya, Bos. Imbalannya cuma kredit produser eksekutif dan 5% laba.\"",
+      L: { t: "Tolak halus", h: "Tidak ada perubahan" },
+      R: { t: "Terima", h: "Buzz ↑ sedikit, laba −5%", fx: function () { f.promo *= 1.05; f.payMul *= .95; f.fl.sisca = 1; } } });
+    if (R() < .12) out.push({ who: "tono", m: "s", tag: "Krisis", title: "Aktor Salah Bicara di Podcast", text: "\"Gawat, Bos! Pemeran utama bilang di podcast: 'Yang nggak suka, nggak usah nonton.' Netizen mulai serukan boikot.\"",
+      L: { t: "Diam saja", h: "Nanti juga reda…", fx: function () { f.boy = .4; f.fl.boikot = 1; } },
+      R: { t: "Minta maaf resmi", h: "Kas −50 jt", fx: function () { money(-.05); f.boy = .8; } } });
+    return out.slice(0, 3);
+  }
+  async function production(f) {
+    scene("office"); cast([{ id: "sari", p: "c" }]);
+    if (f.fl.scam) {
+      await say("sari", "Bos… kantor <b>PT Centang Sinema Mandiri</b> kosong. Nomor Bang Kevin tidak aktif. Dana <b>" + esc(f.title) + "</b> hilang.", "s");
+      await say("hartono", "Rekening pribadi, akta menyusul, investor lain antre. Tiga bendera merah dalam satu kalimat, Bos.", "a");
+      f.st = "lost"; f.pay = 0; S.badges.korban = 1; S.gone.kevin = 1; return;
+    }
+    await say("sari", "Kabar produksi <b>" + esc(f.title) + "</b>, Bos. Rencananya tayang kuartal ini.");
+    var deck = deckFor(f);
+    for (var i = 0; i < deck.length; i++) { deck[i].film = f.title; await swipe(deck[i]); }
+    var ph = PH[f.ph];
+    if (!ph.big && ((f.fl.promo && R() < .8) || (ph.neu && R() < .5))) {
+      cast([{ id: "andi", p: "c" }]);
+      await swipe({ who: "andi", m: "a", film: f.title, tag: "Jadwal tayang", title: "\"PH-nya Siapa?\"", text: "\"Trailer belum ada, promosi belum jalan, PH-nya belum punya rekam jejak. Maaf, belum bisa kami jadwalkan di Layar Emas.\"",
+        L: { t: "Tayang di bioskop kecil", h: "Gemilang Cineplex, layar sedikit", fx: function () { f.scr *= .22; f.fl.small = 1; } },
+        R: { t: "Gandeng Pocong Raya Pictures", h: "Dapat layar, bagi hasilmu −35%", fx: function () { f.payMul *= .65; f.fl.copro = 1; } } });
+    }
+  }
+  async function worldEvent() {
+    if (S.q < 2 || R() > .4) return;
+    scene("office");
+    if (!S.fl.wa) {
+      S.fl.wa = 1; cast([{ id: "gun", p: "c", m: "h" }]);
+      await swipe({ who: "gun", m: "h", tag: "Pesan WhatsApp", title: "SinemaCuan: Untung 3% per Hari", text: "\"Bos, ikut SinemaCuan! Beli hak royalti film, untung 3% per hari, cukup nonton trailer. Saya sudah dapat iPhone baru!\"",
+        L: { t: "Abaikan", h: "Om Gun kecewa", fx: function () { S.badges.kebal = 1; } },
+        R: { t: "Setor Rp 1 M", h: "Untung pasti?", fx: function () { money(-1); S.fl.waLost = 1; } } });
+      if (S.fl.waLost) { await say("sari", "Bos, berita: <b>satgas investasi menghentikan SinemaCuan</b>. Tidak berizin. Uang anggota tidak bisa ditarik.", "s"); await say("hartono", "Imbal hasil pasti dan harian bukan investasi film, Bos. Itu dongeng.", "a"); }
+    } else if (!S.fl.tax && S.paid > 0) {
+      S.fl.tax = 1; cast([{ id: "sari", p: "c" }]);
+      await say("sari", "Surat dari kantor pajak, Bos. PPN ditagih waktu dana masuk ke produksi, lalu <b>ditagih lagi</b> waktu bagi hasil.", "w");
+      money(-.15); await say("hartono", "Selamat datang di industri kreatif. Hitung pajak sebelum menghitung untung.", "n");
+    }
+  }
+  async function premiere(f, sameQ) {
+    clearNews(); cast([]); hideDlg();
+    scene("cinema" + (f.fl.small ? " small" : ""));
+    $("#mqn").textContent = f.fl.small ? "GEMILANG CINEPLEX" : "LAYAR EMAS CINEMAS"; $("#mqt").textContent = f.title;
+    var glut = f.g === "Horor" && sameQ.filter(function (x) { return x.g === "Horor"; }).length > 1 ? .9 : 1;
+    var adm = f.real.a * f.q * f.promo * f.scr * f.boy * glut;
+    var early = adm < 12000 || (f.fl.small && f.fl.promo) || (f.q < .55 && f.promo < .5);
+    if (early) adm = Math.min(adm, 2500 + R() * 9500);
+    var bepAdm = Math.max(1, (f.budget - f.pre) * 1e9 / NPA);
+    var W = [.12, .13, .12, .25, .18, .2], LB = ["H1", "H2", "H3", "Pkn 2", "Pkn 3", "Pkn 4+"];
+    if (early) W = [.5, .32, .18, 0, 0, 0];
+    $("#layer").innerHTML = '<div class="pp"><small>Malam premiere · ' + esc(f.title) + '</small><div class="big" id="pc">0</div><div class="sub" id="ps">penonton · butuh ' + k(bepAdm) + ' untuk balik modal</div><div class="bars" id="pb">' + LB.map(function (l) { return '<div><span>' + l + '</span></div>'; }).join("") + '</div><div id="pr"></div></div>';
+    if (glut < 1) news("Tiga film horor tayang minggu yang sama. Penonton terbagi.", "bad", "Box office");
+    if (f.fl.boikot) news("#BoikotFilmIni trending. Aktor utama belum minta maaf.", "bad", "Media sosial");
+    if (f.fl.promo) news("\"Ada film ini? Kok nggak pernah lihat trailernya?\"", "bad", "Media sosial");
+    if (f.fl.hype) news(CH.rendra.n + ": \"Sejuta penonton atau saya hapus akun!\"", "", "Instagram");
+    var cur = 0, shown = 0, bars = document.querySelectorAll("#pb div"), mx = Math.max.apply(null, W) * Math.max(adm, bepAdm * .5);
+    for (var i = 0; i < 6; i++) {
+      if (!W[i]) { bars[i].classList.add("off"); bars[i].style.height = "6%"; continue; }
+      var add = adm * W[i]; cur += add;
+      bars[i].classList.add("on"); bars[i].style.height = Math.max(6, Math.min(100, add / mx * 100)) + "%";
+      await countTo($("#pc"), shown, cur, 600); shown = cur;
+      if (i === 0) {
+        if (f.fl.sinetron) news("\"Zoom ke wajah kaget 14 kali. Kayak nonton sinetron jam 7.\"", "bad", "Ulasan");
+        else if (f.q >= 1) news("\"Rapi, beda dari biasanya. Layak tonton.\"", "good", "Ulasan");
+        var proj = cur / W[0];
+        if (proj < bepAdm * .35 && S.kas >= .3 && !f.fl.bomb) {
+          f.fl.bomb = 1;
+          var s = await swipe({ who: "tono", m: "w", film: f.title, tag: "Hari pertama sepi", title: "Borong Tiket Sendiri?", text: "\"Bos, hari pertama sepi. Kita borong tiket sendiri? Rp 300 juta, layar aman seminggu lagi, harga jual ke OTT naik. Semua PH juga begitu.\"",
+            L: { t: "Biarkan pasar bicara", h: "Jujur" }, R: { t: "Borong tiket", h: "Kas −300 jt, bisa ketahuan", fx: function () { money(-.3); } } });
+          if (s === "R") {
+            f.preMul = 1.15; adm += 20000; f.fl.bombed = 1; S.badges.borong = 1;
+            if (early) { early = false; adm = Math.max(adm, cur + 20000 + adm * .3); W = [W[0], W[1], W[2], .2, .1, .08]; }
+            if (R() < .3) { f.fl.caught = 1; rep(-2); news("Netizen unggah video studio kosong padahal status 'SOLD OUT'.", "bad", "Investigasi netizen"); }
+            else news("Status SOLD OUT diunggah akun resmi film.", "", "Media sosial");
+          }
+        }
+      }
+      if (early && i === 2) { news("<b>Turun layar.</b> Jadwal diganti film Hollywood.", "bad", "Hari ke-3"); }
+      await sleep(350);
+    }
+    f.adm = Math.round(cur);
+    var m = payPerM(f.adm, f) * f.payMul; f.moic = m; f.pay = Math.round(f.dana * m * 100) / 100; f.st = "done"; f.early = early;
+    var nm = f.fl.copro ? "co-produksi −35%" : "";
+    $("#pr").innerHTML = '<div class="res"><div><span>Danamu</span><b>' + rp(f.dana) + '</b></div><div><span>Kembali</span><b class="' + (m >= 1 ? "up" : "dn") + '">' + rp(f.pay) + '</b></div><div><span>MOIC</span><b class="' + (m >= 1 ? "up" : "dn") + '">' + m.toFixed(2).replace(".", ",") + '×</b></div></div>' + (nm ? '<div class="sub" style="margin-top:6px">' + nm + '</div>' : "") + '<button class="btn volt" id="pgo" style="width:100%;margin-top:12px">Lanjut</button>';
+    money(f.pay); S.paid += f.pay;
+    if (f.fl.hype && f.adm < 1e6) news(CH.rendra.n + " menghapus akun… lalu bikin akun baru sejam kemudian.", "", "Instagram");
+    await new Promise(function (r) { $("#pgo").onclick = r; });
+    $("#layer").innerHTML = ""; clearNews();
+  }
+  function countTo(el, a, b, ms) {
+    return new Promise(function (res) {
+      if (RM) { el.textContent = fmt(b); return res(); }
+      var t0 = performance.now();
+      (function st(t) { var p = Math.min(1, (t - t0) / ms); el.textContent = fmt(a + (b - a) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); else res(); })(t0);
+    });
+  }
+  function chainOf(f) {
+    var c = [];
+    if (f.fl.markup) c.push(["Mark-up disetujui", 0]); else if (f.fl.markupCut) c.push(["Mark-up dipotong", 1]);
+    if (f.fl.sinetron) c.push(["Gaya sinetron", 0]); else if (f.fl.sinCut) c.push(["Editor film dipasang", 1]);
+    if (f.fl.promo) c.push(["Promosi ditilep", 0]); else if (f.fl.promoCut) c.push(["Promosi diamankan", 1]);
+    if (f.fl.small) c.push(["Ditolak Layar Emas", 0]); if (f.fl.copro) c.push(["Co-produksi", 0]);
+    if (f.fl.boikot) c.push(["Boikot", 0]); if (f.fl.bombed) c.push([f.fl.caught ? "Borong tiket, ketahuan" : "Borong tiket", 0]);
+    if (f.early) c.push(["Turun layar hari ke-3", 0]);
+    return c;
+  }
+  async function report(list) {
+    scene("board"); cast([]); hideDlg();
+    var tot = 0, back = 0;
+    var rows = list.map(function (f) {
+      if (f.st === "lost") { tot += f.dana; return '<tr><td><b>' + esc(f.title) + '</b><div class="chain"><span>Penipuan</span></div></td><td class="n">' + rp(f.dana) + '</td><td class="n r">0×</td></tr>'; }
+      tot += f.dana; back += f.pay;
+      var ch = chainOf(f);
+      return '<tr><td><b>' + esc(f.title) + '</b> <span style="color:#64748B;font-size:11.5px">' + k(f.adm) + ' penonton</span>' + (ch.length ? '<div class="chain">' + ch.map(function (c) { return '<span class="' + (c[1] ? "ok" : "") + '">' + c[0] + '</span>'; }).join("→") + '</div>' : "") + '</td><td class="n">' + rp(f.dana) + '</td><td class="n ' + (f.moic >= 1 ? "g" : "r") + '">' + f.moic.toFixed(2).replace(".", ",") + '×</td></tr>';
+    }).join("");
+    $("#layer").innerHTML = '<div class="sheet" style="max-height:62%"><h3>Laporan ' + qlabel(S.q) + '</h3><table class="rp"><tr><th>Film</th><th class="n">Dana</th><th class="n">MOIC</th></tr>' + rows + '</table><p style="margin:6px 0 0;font:800 12px var(--mono)">Kuartal ini: ' + rp(tot) + ' → ' + rp(back) + '</p><button class="btn ink" id="rgo" style="width:100%;margin-top:10px">Dengar Om Hartono</button></div>';
+    await new Promise(function (r) { $("#rgo").onclick = r; });
+    $("#layer").innerHTML = ""; cast([{ id: "hartono", p: "c" }]);
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i]; if (f.st === "lost") continue;
+      var line;
+      if (f.early) line = "Bioskop bukan museum, Bos. Kalau tiga hari pertama sepi, <b>" + esc(f.title) + "</b> dianggap tidak pernah ada.";
+      else if (f.fl.caught) line = "Netizen lebih teliti dari auditor mana pun, Bos. Reputasimu ikut kebeli bersama tiket itu.";
+      else if (f.fl.markup && f.moic < 1) line = "Genset Rp 400 juta, Bos? Genset itu bisa menyalakan satu kecamatan.";
+      else if (f.fl.sinetron) line = "Penonton bayar tiket bioskop, bukan langganan TV. Rekam jejak di format yang sama itu penting.";
+      else if (f.fl.promo) line = "Film tanpa promosi bukan sepi karena jelek. Tidak ada yang tahu filmnya ada.";
+      else if (f.moic >= 1.5) line = "Nah! <b>" + esc(f.title) + "</b> memberi " + f.moic.toFixed(1).replace(".", ",") + "× lipat. Kadang pasar memberi hadiah.";
+      else if (f.moic >= 1) line = "Balik modal itu sudah prestasi di industri ini, Bos. Kebanyakan film tidak sampai sana.";
+      else line = "Rugi itu biasa, Bos. Yang penting kamu tahu kenapa.";
+      await say("hartono", line, f.moic >= 1 ? "h" : (f.early || f.fl.caught ? "a" : "w"));
+      var br = baseRate(f.g, f.ip, f.budget, f.pre);
+      await narr("Di balik layar: pola penonton <b>" + esc(f.title) + "</b> dipinjam dari film nyata <b>" + esc(f.real.t) + "</b> (" + f.real.y + ", " + k(f.real.a) + " penonton). Median film " + f.g.toLowerCase() + " sejenis: " + k(br.med) + ".");
+      if (f.moic >= 1.2) rep(1); else if (f.moic < .4 && !f.fl.art) rep(-1);
+    }
+  }
+  async function ending() {
+    S.done = 1; save();
+    scene("board"); cast([{ id: "hartono", p: "l", m: "h" }, { id: "sari", p: "r", m: "h" }]); hideDlg();
+    var w = S.kas, gain = (w / START - 1) * 100;
+    var idx = S.offered.length ? START * S.offered.reduce(function (a, o) { return a + o.m; }, 0) / S.offered.length : START;
+    var t = w < 8 ? "Bangkrut Terhormat" : w < 16 ? "Investor Pemula" : w < 22 ? "Angel Investor" : w < 30 ? "Produser Eksekutif" : "Mogul Layar Lebar";
+    var funded = S.films.filter(function (f) { return f.st === "done" || f.st === "lost"; }), win = funded.filter(function (f) { return f.moic >= 1; }).length;
+    var genres = {}; funded.forEach(function (f) { genres[f.g] = 1; });
+    var B = [["Pemutus Rantai", S.cut >= 3], ["Kebal Hype", !!S.badges.kebal], ["Diversifikasi", Object.keys(genres).length >= 3], ["Kalahkan Indeks", w > idx], ["Tukang Borong", !!S.badges.borong], ["Korban Centang", !!S.badges.korban]];
+    var best = funded.filter(function (f) { return f.moic != null; }).sort(function (a, b) { return b.moic - a.moic; })[0];
+    var mx = Math.max(w, idx, START) * 1.05;
+    await say("hartono", "Tiga tahun berlalu, Bos. Mari kita lihat hasilnya.", "h");
+    hideDlg();
+    $("#layer").innerHTML = '<div class="shade"></div><div class="sheet"><div class="endc"><small>Gelar akhir</small><h3>' + t + '</h3><div class="w">' + rp(w) + '</div><div style="font:700 11px var(--mono);color:#94A3B8">dari modal Rp 20 M · ' + (gain >= 0 ? "+" : "") + Math.round(gain) + '% dalam 3 tahun</div><div class="bdg">' + B.map(function (b) { return '<span class="' + (b[1] ? "" : "off") + '">' + b[0] + '</span>'; }).join("") + '</div></div>' +
+      '<div class="cmp"><div><span><b style="font-family:inherit;text-align:left">Kamu</b></span><i style="width:' + (w / mx * 100) + '%;background:var(--orange)"></i><b>' + rp(w) + '</b></div><div><span>Investor indeks</span><i style="width:' + (idx / mx * 100) + '%;background:var(--ink)"></i><b>' + rp(idx) + '</b></div><div><span>Modal awal</span><i style="width:' + (START / mx * 100) + '%;background:#fff;border-style:dashed"></i><b>' + rp(START) + '</b></div></div>' +
+      '<p style="font-size:12.5px;color:#475569;margin:0">Investor indeks = mendanai rata semua ' + S.offered.length + ' proposal yang datang, tanpa drama apa pun.</p>' +
+      '<table class="rp"><tr><td>Film didanai</td><td class="n">' + funded.length + '</td></tr><tr><td>Balik modal</td><td class="n">' + win + ' dari ' + funded.length + '</td></tr><tr><td>Bendera merah dicegah</td><td class="n">' + S.cut + '</td></tr>' + (best ? '<tr><td>Film terbaik</td><td class="n">' + esc(best.title) + ' · ' + best.moic.toFixed(1).replace(".", ",") + '×</td></tr>' : "") + '</table>' +
+      '<p class="real">Semua tokoh, film, rumah produksi dan bioskop fiktif. Penonton tiap proyek meminjam pola film nasional nyata 2023–2025 (Cinepoint); angka keuangan adalah simulasi.</p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn ora" id="share">Bagikan</button><button class="btn ink" id="again">Main lagi</button></div><a href="/cinema/investor" class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:8px;text-decoration:none">Coba Fantasy Investor (film 2027) →</a><p id="smsg" style="font:700 11px var(--mono);color:#64748B;margin:8px 0 0"></p></div>';
+    $("#share").onclick = function () {
+      var txt = "Juragan Film 🎬 Gelar: " + t + " · " + rp(w) + " (" + (gain >= 0 ? "+" : "") + Math.round(gain) + "%) · " + win + "/" + funded.length + " film balik modal\ntrekkr.online/cinema/karier";
+      if (navigator.share) navigator.share({ text: txt }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { $("#smsg").textContent = "Hasil disalin."; });
+    };
+    $("#again").onclick = function () { localStorage.removeItem(KEY); location.reload(); };
+  }
+
+  async function run() {
+    hud();
+    if (!S.intro) { await intro(); S.intro = 1; save(); }
+    while (S.q < QN) {
+      hud(); hideDlg(); cast([]);
+      await splash(qlabel(S.q), "KUARTAL " + (S.q + 1) + " / " + QN, "Kas " + rp(S.kas));
+      var rel = S.films.filter(function (f) { return f.st === "prod" && f.relQ === S.q; });
+      for (var i = 0; i < rel.length; i++) await production(rel[i]);
+      await worldEvent();
+      var live = rel.filter(function (f) { return f.st === "prod"; });
+      for (var j = 0; j < live.length; j++) await premiere(live[j], live);
+      if (rel.length) await report(rel);
+      if (S.q < QN - 1) await proposals();
+      S.q++; hud(); save();
+    }
+    await ending();
+  }
+  function newGame() { return { v: 1, q: 0, kas: START, rep: 2, films: [], offered: [], used: {}, titles: {}, gone: {}, badges: {}, fl: {}, cut: 0, paid: 0, seq: 1 }; }
+  function title() {
+    scene("title-s"); $("#hud").hidden = true;
+    var sv = load(), can = sv && !sv.done && sv.intro;
+    var line = ["kevin", "ucup", "ratna", "hartono", "sari", "rendra", "joni", "sisca"];
+    $("#set").innerHTML = '<div class="ttl"><div class="logo">CINEMA TREKKR</div><h1>Juragan<br/>Film</h1><p>Kamu punya Rp 20 M dan tiga tahun. Produser, sutradara sinetron, dan selebgram sudah antre di depan mejamu.</p>' +
+      '<div class="go"><button class="btn volt" id="bn">Mulai karier</button>' + (can ? '<button class="btn" id="bc" style="background:#fff">Lanjutkan · ' + qlabel(Math.min(sv.q, QN - 1)) + '</button>' : "") + '<a class="btn" href="/cinema" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:transparent;color:#fff;border-color:#475569;box-shadow:none">← Cinema Trekkr</a></div>' +
+      '<div class="fine">Semua tokoh & film fiktif · pola penonton nyata</div><div class="lineup">' + line.map(function (id, i) { return '<div style="z-index:' + (i < 4 ? i : 8 - i) + '">' + avatar(CH[id].L, i % 3 ? "n" : "h") + "</div>"; }).join("") + "</div></div>";
+    $("#set").style.pointerEvents = "auto";
+    $("#bn").onclick = function () { $("#set").style.pointerEvents = ""; S = newGame(); save(); run(); };
+    if (can) $("#bc").onclick = function () { $("#set").style.pointerEvents = ""; S = sv; run(); };
+  }
+  $("#quit").onclick = function () { if (confirm("Keluar? Progres tersimpan sampai kuartal terakhir yang selesai.")) location.href = "/cinema"; };
+
+  fetch("/cinema/data/films.json").then(function (r) { return r.json(); }).then(function (d) {
+    FILMS = d.rows.map(function (r, i) { return { i: i, y: r[0], t: r[1], g: r[2], a: r[5], ip: r[6] }; }).filter(function (x) { return BUD[x.g] && x.a >= 2000; });
+    title();
+    window.__JF = { state: function () { return S; } };
+  }).catch(function () { $("#set").innerHTML = '<div class="ttl"><h1>Juragan Film</h1><p>Gagal memuat data film. Muat ulang halaman.</p></div>'; });
+})();
+</script>
+</body>
+</html>
