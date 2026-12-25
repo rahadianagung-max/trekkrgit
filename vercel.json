@@ -50,7 +50,6 @@
     { "source": "/biz", "destination": "/kalkulator-bisnis.html" },
     { "source": "/akun", "destination": "/akun.html" },
     { "source": "/klaim-admin", "destination": "/klaim-admin.html" },
-    { "source": "/chess", "destination": "/chess/index.html" },
     { "source": "/cinema", "destination": "/cinema/index.html" },
     { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" },
     { "source": "/cinema/investor", "destination": "/cinema/investor/index.html" },
@@ -112,6 +111,7 @@
     { "source": "/tourney/:path*", "destination": "https://turnamenpadel.com", "permanent": false },
     { "source": "/chess", "destination": "https://banta.web.id/", "permanent": false },
     { "source": "/chess/", "destination": "https://banta.web.id/", "permanent": false },
-    { "source": "/chess/index.html", "destination": "https://banta.web.id/", "permanent": false }
+    { "source": "/chess/index.html", "destination": "https://banta.web.id/", "permanent": false },
+    { "source": "/chess/:path*", "destination": "https://banta.web.id/:path*", "permanent": false }
   ]
 }
