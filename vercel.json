@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "claude/*": false } },
   "regions": ["syd1"],
   "functions": { "api/seo.js": { "includeFiles": "player/index.html" } },
   "rewrites": [
