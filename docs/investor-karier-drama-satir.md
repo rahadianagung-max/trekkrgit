@@ -23,6 +23,10 @@ Status: draf konsep, 25 Des 2026. Belum ada kode.
 | Bu Ratna Sukmawati | Produser senior | Laporan keuangan "menyusul", pos "biaya lain-lain" selalu membengkak |
 | Tante Sisca Glow | Selebgram 4 juta pengikut | Ingin kredit produser eksekutif, pengikut ≠ penonton |
 | Om Hartono | Investor kawakan, mentor pemain | Memberi nasihat sinis tiap akhir kuartal |
+| Pak Joni Mahkota | "Sutradara 1.200 episode" | Belum pernah membuat film layar lebar, tapi CV sinetronnya tebal; produser menganggapnya sama saja |
+| Koh Andi | Programmer jadwal jaringan bioskop | Memutuskan nasib film dalam satu rapat dengan satu pertanyaan: "PH-nya siapa?" |
+
+**Jaringan bioskop fiktif:** Layar Emas Cinemas (jaringan terbesar, ± 60% layar) · Gemilang Cineplex · Bioskop Rakyat Nusantara. Tidak memakai nama atau logo jaringan bioskop nyata.
 
 **Rumah produksi fiktif:** Pocong Raya Pictures · Lentera Senja Films · PT Centang Sinema Mandiri · Kuntilanak Kreatif Abadi · Layar Tancap Digital.
 
@@ -155,6 +159,49 @@ Platform urun dana berizin menawarkan membuka sebagian slate-mu ke investor rite
 - Buka → kas bertambah; setiap kerugian mengundang "komentar investor ritel" (reputasi −1 per film rugi).
 Pelajaran: proyeksi ROI di materi promosi bukan hasil.
 Asal situasi: urun dana efek untuk film dengan contoh proyeksi return ± 48%.
+
+### Kartu masukan pemilik: jalur "film yang hancur pelan-pelan"
+
+Lima kartu ini berantai. Keputusan di kartu awal menentukan apakah kartu berikutnya muncul.
+
+**20. Genset Rp 400 Juta (penggelembungan biaya produksi)**
+RAB dari PH datang: "sewa genset 30 hari Rp 400 jt", "konsumsi kru Rp 1,2 M", "biaya koordinasi" tanpa rincian. Total budget naik 35% dari saat pitching.
+- Setujui → kas keluar penuh; diam-diam 25–35% budget tidak sampai ke layar (kualitas turun, peluang ulasan bagus turun).
+- Minta RAB per item dan bandingkan dengan harga pasar → biaya kecil; mark-up terpotong separuh, hubungan dengan PH −1.
+- Tunjuk line producer independen → biaya tetap per film, mark-up hampir hilang; PH tersinggung, 30% peluang menolak.
+Pelajaran: uang yang tidak sampai ke layar tidak menghasilkan penonton.
+
+**21. Sutradara 1.200 Episode (sutradara sinetron)**
+Produser menyodorkan Pak Joni Mahkota: "Sudah 1.200 episode, Pak. Film kan sama saja, cuma lebih panjang."
+- Setujui → murah dan cepat. Film keluar **bergaya sinetron**: zoom dramatis ke wajah kaget, musik "jeng-jeng", dialog yang menjelaskan perasaan, adegan menangis 7 menit. Ulasan "kayak nonton TV": penonton minggu ke-2 −40%.
+- Minta showreel layar lebar → yang datang kompilasi cuplikan sinetron; pemain kini tahu risikonya.
+- Ganti dengan sutradara debutan dari festival film pendek → biaya sedikit naik, hasil acak tapi tidak bergaya sinetron.
+Pelajaran: pengalaman di format lain tidak otomatis pindah ke layar lebar. Lihat rekam jejak di format yang sama.
+
+**22. Tiga Baliho dan Satu Akun Gosip (dana promosi ditilep)**
+Dana promosi Rp 2 M sudah cair. Laporan realisasi: 3 baliho di jalan tol, 1 unggahan akun gosip, dan konferensi pers di restoran milik saudara produser.
+- Tidak diaudit → hampir tidak ada yang tahu filmnya tayang; penonton hari pertama −70%; kartu 24 hampir pasti muncul.
+- Minta bukti tayang iklan dan invoice media sebelum pencairan tahap 2 → separuh dana promosi terselamatkan.
+- Bayar agensi promosi langsung, bukan lewat PH → biaya admin kecil, promosi berjalan penuh.
+Pelajaran: film tanpa promosi bukan sepi karena jelek, tapi karena tidak ada yang tahu.
+
+**23. "PH-nya Siapa?" (ditolak jaringan bioskop)**
+Film sudah jadi dan lulus sensor. Koh Andi dari Layar Emas Cinemas menolak memberi jadwal: PH baru, tanpa rekam jejak, trailer belum rilis, materi promosi belum ada.
+- Tayang di Gemilang Cineplex dan Bioskop Rakyat Nusantara saja → layar maksimum sangat kecil.
+- Gandeng PH besar sebagai co-producer/distributor → jadwal didapat, porsi bagi hasilmu dipotong 30–40%.
+- Tunda satu kuartal untuk membangun promosi → bunga berjalan, peluang diterima naik.
+- Langsung ke OTT → uang kecil tapi pasti (kartu 18).
+Pelajaran: kepercayaan jaringan bioskop dibangun oleh rekam jejak PH dan kesiapan promosi, bukan filmnya saja.
+
+**24. Dua Hari, Tiga Studio (tayang lalu turun layar)**
+Film tayang di 3 studio. Hari pertama terisi 6%, hari kedua 4%. Hari ketiga jadwalnya hilang, diganti film Hollywood.
+- Kartu kejadian (biasanya akibat kartu 21, 22 atau 23): penonton akhir terkunci di ribuan; sisa opsi hanya OTT murah atau "simpan untuk festival".
+- Om Hartono: "Bioskop bukan museum. Kalau tiga hari pertama sepi, filmmu dianggap tidak pernah ada."
+Pelajaran: hari-hari pertama adalah ujian sesungguhnya. Promosi dan jadwal yang buruk tidak bisa diperbaiki setelah turun layar.
+
+Asal situasi 20–24: masukan pemilik Trekkr tentang pola yang sering terjadi di industri, sejalan dengan pemberitaan soal anggaran tertutup, ketimpangan layar, dan nasib film yang ditentukan 3–4 hari pertama (lihat sumber).
+
+**Rantai:** mark-up disetujui (20) → sutradara sinetron (21) → dana promosi ditilep (22) → ditolak Layar Emas (23) → tayang 2 hari di 3 studio (24) → OTT murah (18). Pemain yang waspada sejak kartu 20 bisa memutus rantai ini.
 
 ## Penghubung ke data nyata
 
