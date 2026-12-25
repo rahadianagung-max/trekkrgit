@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Lebih Laris Mana? — Game film Indonesia · Cinema Trekkr</title>
+<meta name="description" content="Dua film Indonesia, satu pertanyaan: mana yang ditonton lebih banyak orang di bioskop? Tantangan harian 10 duel dari data penonton nyata."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+<style>
+/* Lebih Laris Mana? — game tebak penonton film nasional (PlayRank League theme).
+   Data: cinema/data/films.json (total penonton film nasional 2023–2025, Cinepoint). */
+:root{color-scheme:light}
+.lx-top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.lx-modes{display:flex;border:2px solid var(--ink);box-shadow:var(--shadow);background:#fff}
+.lx-modes button{border:0;background:#fff;font:800 13px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:0 16px;min-height:44px;cursor:pointer;color:var(--ink)}
+.lx-modes button+button{border-left:2px solid var(--ink)}
+.lx-modes button[aria-pressed=true]{background:var(--ink);color:var(--volt)}
+.lx-hud{display:flex;gap:0;border:2px solid var(--ink);background:#fff;margin-top:18px}
+.lx-hud div{flex:1;padding:8px 12px;border-right:1px solid #E2E8F0;min-width:0}
+.lx-hud div:last-child{border:0}
+.lx-hud span{display:block;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lx-hud b{font:800 20px var(--mono);white-space:nowrap}
+.lx-pips{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.lx-pips i{width:22px;height:10px;border:1.5px solid var(--ink);background:#fff}
+.lx-pips i.y{background:var(--green)}.lx-pips i.n{background:var(--red)}.lx-pips i.c{background:var(--volt)}
+.lx-q{font:700 clamp(22px,3.4vw,32px)/1.1 var(--disp,'Space Grotesk');margin:22px 0 4px;letter-spacing:-.02em}
+.lx-sub{color:var(--muted);font-size:14px;margin:0}
+.lx-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:16px}
+.lx-vs{display:grid;place-items:center;font:800 18px var(--mono);color:var(--orange)}
+.lx-card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;border:3px solid var(--ink);background:#fff;box-shadow:6px 6px 0 var(--ink);padding:18px;cursor:pointer;font:inherit;color:var(--ink);min-height:230px;transition:transform .08s}
+.lx-card:hover:not([disabled]){transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.lx-card:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.lx-card[disabled]{cursor:default}
+.lx-card.win{box-shadow:6px 6px 0 var(--green);border-color:var(--green)}
+.lx-card.lose{opacity:.75}
+.lx-card.pick::after{content:'PILIHANMU';position:absolute;top:-12px;right:12px;font:800 10px var(--mono);letter-spacing:.08em;background:var(--ink);color:#fff;padding:3px 7px}
+.lx-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lx-chip{font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border:1.5px solid var(--ink);background:#fff;white-space:nowrap}
+.lx-chip.k{background:var(--ink);color:var(--volt)}.lx-chip.g{background:#F1F5F9;color:var(--muted);border-color:#CBD5E1}
+.lx-card h3{font:700 clamp(20px,2.6vw,26px)/1.1 var(--disp,'Space Grotesk');margin:4px 0 0;text-transform:none;letter-spacing:-.01em}
+.lx-meta{font-size:13px;color:var(--muted)}
+.lx-num{margin-top:auto;border-top:2px dashed #CBD5E1;padding-top:10px}
+.lx-num span{display:block;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lx-num b{font:800 clamp(24px,3.6vw,34px) var(--mono);font-variant-numeric:tabular-nums}
+.lx-num b.hid{color:#CBD5E1}
+.lx-res{margin-top:18px;border:2px solid var(--ink);background:#fff;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.lx-res.ok{border-left:8px solid var(--green)}.lx-res.no{border-left:8px solid var(--red)}
+.lx-res p{margin:0;font-size:14.5px;max-width:720px}
+.lx-res p b.t{font:800 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px}
+.lx-end{margin-top:18px}
+.lx-grid{font:800 22px/1.2 var(--mono);letter-spacing:2px;margin:8px 0}
+.lx-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.lx-tbl td{padding:7px 6px;border-bottom:1px solid #E2E8F0;vertical-align:top}
+.lx-tbl td.n{text-align:right;font-family:var(--mono);font-weight:700;white-space:nowrap}
+.lx-next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+.lx-next a{display:block;border:2px solid var(--ink);padding:12px 14px;text-decoration:none;color:var(--ink);background:#fff;box-shadow:var(--shadow)}
+.lx-next a b{display:block;font:700 17px var(--disp,'Space Grotesk')}
+.lx-next a span{font-size:13px;color:var(--muted)}
+.lx-key{font:700 11px var(--mono);color:var(--muted);margin-top:10px}
+@media(max-width:700px){.lx-duel{grid-template-columns:1fr;gap:10px}.lx-vs{padding:0}.lx-card{min-height:0}.lx-key{display:none}.lx-hud b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.lx-card{transition:none}}
+</style>
+</head>
+<body>
+<div id="tk-nav"></div>
+<div id="c-nav" data-back="/cinema"></div>
+<main class="pm">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / Game</p>
+  <div class="lx-top">
+    <div>
+      <h1>Lebih Laris Mana?</h1>
+      <p class="pm-lede" style="margin-bottom:0">Dua film Indonesia, satu pertanyaan: mana yang ditonton lebih banyak orang di bioskop? Semua angka adalah total penonton nyata (Cinepoint) dari 262 film nasional 2023–2025.</p>
+    </div>
+    <div class="lx-modes" role="group" aria-label="Mode permainan">
+      <button type="button" data-mode="daily" aria-pressed="true">Harian</button>
+      <button type="button" data-mode="run" aria-pressed="false">Beruntun</button>
+    </div>
+  </div>
+  <div id="game" aria-live="polite"><div class="pm-box" style="margin-top:18px">Memuat data film…</div></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var KEY = "cinema_laris_v1", ROUNDS = 10, EPOCH = Date.UTC(2026, 11, 25); // #1 = 25 Des 2026
+  var BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var films = [], med = {}, medAll = 0, mode = "daily", st = null;
+
+  // ── util ──
+  function fmt(n) { return Math.round(n).toLocaleString("id-ID"); }
+  function k(n) { return n >= 1e6 ? (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt" : n >= 1e3 ? Math.round(n / 1e3).toLocaleString("id-ID") + " rb" : fmt(n); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  // tanggal kalender WIB hari ini, mis. "2026-12-25"
+  function todayWIB() { return new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); }
+  function dayNo(d) { return Math.round((Date.parse(d + "T00:00:00Z") - EPOCH) / 864e5) + 1; }
+
+  // ── pasangan film ──
+  // Rasio penonton 1,3×–12× supaya tidak terlalu mudah atau mustahil; film tidak muncul dua kali dalam satu permainan.
+  function okPair(a, b) { var r = Math.max(a.adm, b.adm) / Math.min(a.adm, b.adm); return a !== b && r >= 1.3 && r <= 12; }
+  function pickPair(r, used, fixed) {
+    for (var t = 0; t < 4000; t++) {
+      var a = fixed || films[Math.floor(r() * films.length)], b = films[Math.floor(r() * films.length)];
+      if (used[a.id] && a !== fixed) continue;
+      if (used[b.id] || !okPair(a, b)) continue;
+      return r() < .5 ? [a, b] : [b, a];
+    }
+    return null;
+  }
+  function dailyRounds(d) {
+    var r = rng(dayNo(d) * 7919 + 17), used = {}, out = [];
+    while (out.length < ROUNDS) { var p = pickPair(r, used); if (!p) break; used[p[0].id] = used[p[1].id] = 1; out.push(p); }
+    return out;
+  }
+
+  // ── wawasan data setelah menjawab ──
+  function insight(w, l) {
+    var ratio = w.adm / l.adm, g = med[w.genre + "|" + w.year], gm = g ? g.m : medAll;
+    var s = "<b>" + esc(w.title) + "</b> ditonton " + fmt(w.adm) + " orang, " + ratio.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "× lipat " + esc(l.title) + " (" + fmt(l.adm) + "). ";
+    if (g && g.n >= 5) s += "Sebagai pembanding, median film " + w.genre.toLowerCase() + " " + w.year + " = " + k(gm) + " penonton (" + g.n + " film)";
+    else s += "Median semua film nasional 2023–2025 = " + k(medAll) + " penonton";
+    var x = w.adm / gm;
+    s += x >= 1 ? ", jadi film ini " + x.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "× di atasnya." : ", jadi film ini masih di bawah median.";
+    if (w.ip !== "Orisinal" && l.ip === "Orisinal") s += " Pola umum: film " + w.ip.toLowerCase() + " cenderung lebih laris daripada cerita orisinal.";
+    else if (l.ip !== "Orisinal" && w.ip === "Orisinal") s += " Kejutan: cerita orisinal mengalahkan film " + l.ip.toLowerCase() + ".";
+    return s;
+  }
+
+  // ── tampilan ──
+  function card(f, i, reveal, cls) {
+    var who = f.ph && f.ph.length ? f.ph.slice(0, 2).join(", ") : "";
+    var dir = f.dir && f.dir.length ? f.dir.slice(0, 2).join(", ") : "";
+    return '<button type="button" class="lx-card ' + (cls || "") + '" data-i="' + i + '"' + (reveal === "all" ? " disabled" : "") + ' aria-label="' + esc(f.title) + (reveal === "all" || (reveal === "a" && i === 0) ? ", " + fmt(f.adm) + " penonton" : "") + '">' +
+      '<span class="lx-chips"><span class="lx-chip k">' + esc(f.genre) + '</span><span class="lx-chip g">' + esc(f.ip) + '</span><span class="lx-chip g">' + f.year + '</span></span>' +
+      '<h3>' + esc(f.title) + '</h3>' +
+      '<span class="lx-meta">' + (dir ? "Sutradara " + esc(dir) : "") + (who ? (dir ? " · " : "") + esc(who) : "") + '</span>' +
+      '<span class="lx-num"><span>Total penonton</span>' + (reveal === "all" || (reveal === "a" && i === 0) ? '<b data-n="' + f.adm + '">' + fmt(f.adm) + '</b>' : '<b class="hid">? ? ?</b>') + '</span>' +
+      '</button>';
+  }
+  function countUp(el) {
+    var n = +el.dataset.n, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+    if (!dur) { el.textContent = fmt(n); return; }
+    (function step(t) { var p = Math.min(1, (t - t0) / dur); el.textContent = fmt(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
+  }
+
+  // ── mode harian ──
+  function startDaily() {
+    var d = todayWIB(), all = load(), rec = (all.daily || {})[d];
+    st = { mode: "daily", date: d, no: dayNo(d), rounds: dailyRounds(d), i: 0, res: [], answered: false };
+    if (rec && rec.done) { st.res = rec.res; st.i = ROUNDS; return renderDailyEnd(); }
+    if (rec && rec.res) { st.res = rec.res; st.i = rec.res.length; }
+    renderDaily();
+  }
+  function hudDaily() {
+    var score = st.res.filter(Boolean).length;
+    return '<div class="lx-hud"><div><span>Tantangan</span><b>#' + st.no + '</b></div><div><span>Duel</span><b>' + Math.min(st.i + 1, ROUNDS) + '/' + ROUNDS + '</b></div><div><span>Benar</span><b>' + score + '</b></div><div><span>Hari beruntun</span><b>' + streakDays() + '</b></div></div>' +
+      '<div class="lx-pips" aria-hidden="true">' + Array.apply(null, Array(ROUNDS)).map(function (_, j) { return '<i class="' + (j < st.res.length ? (st.res[j] ? "y" : "n") : j === st.i ? "c" : "") + '"></i>'; }).join("") + '</div>';
+  }
+  function renderDaily() {
+    var p = st.rounds[st.i];
+    $("#game").innerHTML = hudDaily() + '<p class="lx-q">Mana yang lebih banyak penontonnya?</p><p class="lx-sub">Ketuk salah satu film. Soal harian sama untuk semua orang dan berganti tiap 00.00 WIB.</p>' +
+      '<div class="lx-duel">' + card(p[0], 0) + '<div class="lx-vs">VS</div>' + card(p[1], 1) + '</div><p class="lx-key">Keyboard: ← film kiri · → film kanan</p>';
+  }
+  function answerDaily(pick) {
+    if (st.answered) return; st.answered = true;
+    var p = st.rounds[st.i], win = p[0].adm > p[1].adm ? 0 : 1, ok = pick === win;
+    st.res.push(ok);
+    var all = load(); all.daily = all.daily || {}; all.daily[st.date] = { res: st.res, done: st.res.length >= ROUNDS }; save(all);
+    $("#game").innerHTML = hudDaily() + '<p class="lx-q">' + (ok ? "Benar!" : "Meleset.") + '</p><p class="lx-sub">&nbsp;</p>' +
+      '<div class="lx-duel">' + card(p[0], 0, "all", (win === 0 ? "win" : "lose") + (pick === 0 ? " pick" : "")) + '<div class="lx-vs">VS</div>' + card(p[1], 1, "all", (win === 1 ? "win" : "lose") + (pick === 1 ? " pick" : "")) + '</div>' +
+      '<div class="lx-res ' + (ok ? "ok" : "no") + '"><p><b class="t">' + (ok ? "Tebakanmu benar" : "Tebakanmu meleset") + '</b>' + insight(p[win], p[1 - win]) + '</p>' +
+      '<button class="pm-btn ink" id="next" type="button">' + (st.res.length >= ROUNDS ? "Lihat hasil" : "Duel berikutnya →") + '</button></div>';
+    document.querySelectorAll(".lx-num b[data-n]").forEach(countUp);
+    $("#next").focus();
+  }
+  function streakDays() {
+    var all = load().daily || {}, d = new Date(todayWIB() + "T00:00:00Z"), n = 0;
+    if (!(all[todayWIB()] && all[todayWIB()].done)) d.setUTCDate(d.getUTCDate() - 1);
+    while (true) { var key = d.toISOString().slice(0, 10); if (all[key] && all[key].done) { n++; d.setUTCDate(d.getUTCDate() - 1); } else break; }
+    return n;
+  }
+  function verdict(s) {
+    return s >= 10 ? "Sempurna. Kamu membaca pasar seperti produser." : s >= 8 ? "Movie expert sejati." : s >= 6 ? "Insting yang bagus, masih bisa diasah." : s >= 4 ? "Separuh benar: pasar film memang sulit ditebak." : "Hari yang berat. Coba lihat pola datanya di Cinema Trekkr.";
+  }
+  function renderDailyEnd() {
+    var s = st.res.filter(Boolean).length, grid = st.res.map(function (x) { return x ? "🟩" : "🟥"; }).join("");
+    var rows = st.rounds.map(function (p, j) { var w = p[0].adm > p[1].adm ? p[0] : p[1], l = w === p[0] ? p[1] : p[0];
+      return '<tr><td>' + (st.res[j] ? "✓" : "✕") + '</td><td><b>' + esc(w.title) + '</b> &gt; ' + esc(l.title) + '</td><td class="n">' + k(w.adm) + ' vs ' + k(l.adm) + '</td></tr>'; }).join("");
+    $("#game").innerHTML = hudDaily() +
+      '<div class="pm-box lx-end"><h2 style="margin-top:0">Tantangan #' + st.no + ': ' + s + '/' + ROUNDS + '</h2><p>' + verdict(s) + '</p>' +
+      '<div class="lx-grid" aria-label="' + s + ' benar dari ' + ROUNDS + '">' + grid + '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pm-btn ora" id="share" type="button">Bagikan hasil</button><button class="pm-btn" type="button" data-mode="run">Main mode beruntun</button></div>' +
+      '<p class="pm-msg" id="shareMsg" role="status" style="margin:8px 0 0;font-size:13px">Tantangan berikutnya muncul besok pukul 00.00 WIB.</p>' +
+      '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Lihat semua jawaban</summary><table class="lx-tbl">' + rows + '</table></details></div>' + nextLinks();
+    $("#share").onclick = function () {
+      var txt = "Lebih Laris Mana? #" + st.no + " · " + s + "/" + ROUNDS + "\n" + grid + "\ntrekkr.online/cinema/laris";
+      if (navigator.share) navigator.share({ text: txt }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { $("#shareMsg").textContent = "Hasil disalin. Tempel di chat atau media sosial."; });
+    };
+  }
+
+  // ── mode beruntun ──
+  function startRun() {
+    st = { mode: "run", r: rng((Date.now() ^ (Math.random() * 1e9)) >>> 0), used: {}, run: 0, cur: null, answered: false };
+    st.cur = pickPair(st.r, st.used); st.used[st.cur[0].id] = st.used[st.cur[1].id] = 1;
+    // film kiri sudah terbuka angkanya
+    renderRun();
+  }
+  function hudRun() {
+    var best = load().best || 0;
+    return '<div class="lx-hud"><div><span>Beruntun</span><b>' + st.run + '</b></div><div><span>Rekor kamu</span><b>' + Math.max(best, st.run) + '</b></div></div>';
+  }
+  function renderRun() {
+    var p = st.cur;
+    $("#game").innerHTML = hudRun() + '<p class="lx-q">Apakah film kanan lebih laris?</p><p class="lx-sub">Angka film kiri sudah terbuka. Ketuk film yang menurutmu penontonnya lebih banyak. Pemenang bertahan ke duel berikutnya.</p>' +
+      '<div class="lx-duel">' + card(p[0], 0, "a") + '<div class="lx-vs">VS</div>' + card(p[1], 1) + '</div><p class="lx-key">Keyboard: ← film kiri · → film kanan</p>';
+  }
+  function answerRun(pick) {
+    if (st.answered) return; st.answered = true;
+    var p = st.cur, win = p[0].adm > p[1].adm ? 0 : 1, ok = pick === win;
+    if (ok) st.run++;
+    var all = load(); if (st.run > (all.best || 0)) { all.best = st.run; save(all); }
+    $("#game").innerHTML = hudRun() + '<p class="lx-q">' + (ok ? "Benar! Lanjut." : "Rangkaianmu berhenti di " + st.run + ".") + '</p><p class="lx-sub">&nbsp;</p>' +
+      '<div class="lx-duel">' + card(p[0], 0, "all", (win === 0 ? "win" : "lose") + (pick === 0 ? " pick" : "")) + '<div class="lx-vs">VS</div>' + card(p[1], 1, "all", (win === 1 ? "win" : "lose") + (pick === 1 ? " pick" : "")) + '</div>' +
+      '<div class="lx-res ' + (ok ? "ok" : "no") + '"><p><b class="t">' + (ok ? "Benar" : "Meleset") + '</b>' + insight(p[win], p[1 - win]) + '</p>' +
+      '<button class="pm-btn ink" id="next" type="button">' + (ok ? "Duel berikutnya →" : "Main lagi") + '</button></div>' + (ok ? "" : nextLinks());
+    document.querySelectorAll(".lx-num b[data-n]").forEach(countUp);
+    st.lastOk = ok; st.winner = p[win];
+    $("#next").focus();
+  }
+  function nextRun() {
+    if (!st.lastOk) return startRun();
+    var p = pickPair(st.r, st.used, st.winner);
+    if (!p) { st.used = {}; p = pickPair(st.r, st.used, st.winner); }
+    if (p[1] === st.winner) p = [p[1], p[0]]; // pemenang selalu di kiri dengan angka terbuka
+    st.used[p[1].id] = 1; st.cur = p; st.answered = false; renderRun();
+  }
+
+  function nextLinks() {
+    return '<section class="pm-sec"><h2>Naik level</h2><div class="lx-next">' +
+      '<a href="/prediksi"><b>Prediksi Box Office →</b><span>Tebak film yang belum tayang dengan poin Tiket, berhadapan dengan Model Trekkr.</span></a>' +
+      '<a href="/cinema/investor"><b>Fantasy Investor Film →</b><span>Danai slate film Musim 2027-A dengan dana virtual Rp 10 M.</span></a>' +
+      '<a href="/cinema#ph"><b>Pelajari polanya →</b><span>Genre, asal cerita dan musim tayang mana yang paling laris.</span></a></div></section>';
+  }
+
+  // ── kontrol ──
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll(".lx-modes button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === m)); });
+    if (m === "daily") startDaily(); else startRun();
+  }
+  document.addEventListener("click", function (e) {
+    var mb = e.target.closest("[data-mode]"); if (mb) { setMode(mb.dataset.mode); return; }
+    var c = e.target.closest(".lx-card:not([disabled])"); if (c) { (st.mode === "daily" ? answerDaily : answerRun)(+c.dataset.i); return; }
+    if (e.target.id === "next") {
+      if (st.mode === "daily") { st.i++; st.answered = false; if (st.i >= ROUNDS) renderDailyEnd(); else renderDaily(); }
+      else nextRun();
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!st || st.answered || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (st.mode === "daily" && st.i >= ROUNDS) return;
+    if (e.key === "ArrowLeft") (st.mode === "daily" ? answerDaily : answerRun)(0);
+    if (e.key === "ArrowRight") (st.mode === "daily" ? answerDaily : answerRun)(1);
+  });
+
+  fetch("/cinema/data/films.json").then(function (r) { return r.json(); }).then(function (d) {
+    films = d.rows.map(function (r, i) { return { id: i, year: r[0], title: r[1], genre: r[2], dir: r[3], ph: r[4], adm: r[5], ip: r[6] }; })
+      .filter(function (f) { return f.adm >= 5000; });
+    var groups = {};
+    films.forEach(function (f) { (groups[f.genre + "|" + f.year] = groups[f.genre + "|" + f.year] || []).push(f.adm); });
+    Object.keys(groups).forEach(function (g) { med[g] = { m: median(groups[g]), n: groups[g].length }; });
+    medAll = median(films.map(function (f) { return f.adm; }));
+    var m = /mode=(run|daily)/.exec(location.search); setMode(m ? m[1] : "daily");
+  }).catch(function () { $("#game").innerHTML = '<div class="pm-box" style="margin-top:18px">Gagal memuat data film. Muat ulang halaman.</div>'; });
+})();
+</script>
+<script src="/trekkr-nav.js" defer></script>
+<script src="/cinema/cnav.js" defer></script>
+</body>
+</html>
