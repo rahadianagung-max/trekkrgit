@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Mockup · Investor Film: Mode Karier · Cinema Trekkr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/trekkr-theme.css"/>
+<link rel="stylesheet" href="/prediksi/pm.css"/>
+<style>
+/* MOCKUP statis Mode Karier: semua film, sutradara, PH dan bioskop fiktif. Belum ada logika game. */
+:root{color-scheme:light}
+.mk-label{display:inline-block;font:800 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--orange);color:#fff;padding:4px 9px;margin:42px 0 4px}
+.mk-label+h2{margin-top:6px}
+.mk-why{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:760px}
+.mk-screen{border:3px solid var(--ink);background:#fff;box-shadow:8px 8px 0 var(--ink);padding:18px}
+/* HUD */
+.hud{display:grid;grid-template-columns:repeat(5,1fr);border:2px solid var(--ink);margin-bottom:16px}
+.hud div{padding:8px 12px;border-right:1px solid #E2E8F0;min-width:0}.hud div:last-child{border:0}
+.hud span{display:block;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hud b{font:800 19px var(--mono);white-space:nowrap}
+.hud .rep i{display:inline-block;width:10px;height:10px;border:1.5px solid var(--ink);margin-right:2px}.hud .rep i.on{background:var(--volt)}
+.tl{display:flex;gap:3px;margin:-6px 0 16px}
+.tl i{flex:1;height:8px;border:1.5px solid var(--ink);background:#fff}.tl i.d{background:var(--ink)}.tl i.c{background:var(--orange)}
+.tl-l{display:flex;justify-content:space-between;font:700 10px var(--mono);color:var(--muted);margin:-12px 0 14px}
+/* proposal */
+.desk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.prop{border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column}
+.prop .poster{height:96px;background:repeating-linear-gradient(135deg,#0F172A 0 12px,#1E293B 12px 24px);color:#fff;display:flex;align-items:flex-end;padding:10px;font:700 18px/1.05 var(--disp)}
+.prop .poster.h{background:repeating-linear-gradient(135deg,#1a0505 0 12px,#3b0a0a 12px 24px)}
+.prop .poster.k{background:repeating-linear-gradient(135deg,#0b3d2e 0 12px,#0f5132 12px 24px)}
+.prop .bd{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:3px 6px;border:1.5px solid var(--ink);white-space:nowrap}
+.chip.k{background:var(--ink);color:var(--volt)}.chip.g{border-color:#CBD5E1;color:var(--muted);background:#F8FAFC}.chip.w{background:#FEF2F2;border-color:var(--red);color:var(--red)}
+.who{font-size:12.5px;color:var(--muted);line-height:1.45}
+.who b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px;border-top:1px dashed #CBD5E1;padding-top:8px}
+.kv span{color:var(--muted)}.kv b{font-family:var(--mono);text-align:right}
+.odds{font:700 11px var(--mono);color:var(--muted)}
+.odds .bar{height:8px;border:1.5px solid var(--ink);margin-top:4px;background:linear-gradient(90deg,var(--red) 0 62%,var(--amber) 62% 84%,var(--green) 84%)}
+.acts{display:flex;gap:6px;margin-top:auto}
+.acts .pm-btn{flex:1;padding:0 8px;min-height:40px;font-size:12px}
+.prop.sel{box-shadow:5px 5px 0 var(--orange);border-color:var(--orange)}
+/* kartu drama */
+.drama{display:grid;grid-template-columns:260px 1fr;gap:0;border:3px solid var(--ink)}
+.drama .who-card{background:var(--ink);color:#fff;padding:18px;display:flex;flex-direction:column;gap:10px}
+.avatar{width:96px;height:96px;background:var(--volt);color:var(--ink);display:grid;place-items:center;font:800 34px var(--disp);border:2px solid #fff}
+.drama .who-card small{font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--volt)}
+.drama .who-card h3{margin:0;font:700 20px var(--disp);color:#fff;text-transform:none}
+.drama .body{padding:18px}
+.drama .tag{font:800 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.drama h3.t{font:700 26px/1.1 var(--disp);margin:4px 0 10px;text-transform:none}
+.quote{border-left:4px solid var(--orange);padding:6px 12px;background:#FFF7EE;font-size:15px;margin:0 0 12px}
+.doc{font:500 12.5px/1.6 var(--mono);border:1.5px dashed #94A3B8;padding:10px 12px;background:#F8FAFC;margin-bottom:14px}
+.doc .x{color:var(--red);font-weight:800}
+.choices{display:grid;gap:8px}
+.ch{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;border:2px solid var(--ink);padding:10px 12px;background:#fff;text-align:left;font:inherit;cursor:pointer}
+.ch:hover{background:#F8FAFC}
+.ch .n{font:800 14px var(--mono);background:var(--ink);color:var(--volt);width:28px;height:28px;display:grid;place-items:center}
+.ch b{display:block;font-size:14.5px}.ch span{font-size:12.5px;color:var(--muted)}
+.cost{font:800 11px var(--mono);white-space:nowrap;text-align:right}
+.cost .m{color:var(--red)}.cost .p{color:var(--green)}
+/* premiere */
+.prem{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.ticker{border:2px solid var(--ink);background:var(--ink);color:#fff;padding:14px}
+.ticker small{font:700 10px var(--mono);letter-spacing:.08em;color:var(--volt);text-transform:uppercase}
+.ticker .big{font:800 44px var(--mono);color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:120px;margin-top:10px}
+.days div{background:var(--volt);position:relative}
+.days div.off{background:#334155}
+.days div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font:700 9.5px var(--mono);color:#94A3B8}
+.news{border:2px solid var(--ink);padding:12px;display:flex;flex-direction:column;gap:10px}
+.news .it{border-bottom:1px solid #E2E8F0;padding-bottom:8px;font-size:13.5px}
+.news .it:last-child{border:0}
+.news .it small{display:block;font:700 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.news .bad{color:var(--red)}.news .good{color:var(--green)}
+.scr{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.scr i{width:14px;height:10px;background:var(--volt)}.scr i.x{background:#334155}
+/* laporan */
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pm-tbl td.n,.pm-tbl th.n{text-align:right;font-family:var(--mono)}
+.up{color:var(--green);font-weight:800}.dn{color:var(--red);font-weight:800}
+.mentor{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start;border:2px solid var(--ink);padding:12px;background:#FFFBEB}
+.mentor .avatar{width:56px;height:56px;font-size:20px}
+.lesson{border:2px solid var(--ink);padding:12px;margin-top:12px}
+.lesson small{font:800 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font:700 11px var(--mono)}
+.chain span{border:1.5px solid var(--ink);padding:4px 7px;background:#fff}.chain span.hit{background:var(--red);color:#fff;border-color:var(--red)}.chain span.cut{background:var(--green);color:#fff;border-color:var(--green)}
+/* akhir karier */
+.end{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+.title-card{background:var(--ink);color:#fff;padding:22px;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--volt)}
+.title-card small{font:700 11px var(--mono);letter-spacing:.08em;color:var(--volt);text-transform:uppercase}
+.title-card h3{font:700 34px/1 var(--disp);color:#fff;margin:6px 0 10px;text-transform:none}
+.title-card .w{font:800 30px var(--mono);color:var(--volt)}
+.vs{display:grid;gap:8px}
+.vs .row{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px}
+.vs .row .b{height:18px;border:1.5px solid var(--ink)}
+.vs .row b{font-family:var(--mono);text-align:right}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{border:2px solid var(--ink);padding:6px 9px;font:800 10.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;background:#fff}
+.badge.on{background:var(--volt)}.badge.off{opacity:.35}
+.real{border:2px dashed var(--ink);padding:12px;margin-top:14px;font-size:13.5px;background:#F8FAFC}
+.note-mock{background:#FFF7EE;border:2px solid var(--orange);padding:10px 14px;font-size:13.5px;margin-top:10px}
+@media(max-width:860px){.desk,.prem,.rep-grid,.end{grid-template-columns:1fr}.drama{grid-template-columns:1fr}.drama .who-card{flex-direction:row;align-items:center}.avatar{width:64px;height:64px;font-size:24px}.hud{grid-template-columns:repeat(3,1fr)}.hud div:nth-child(n+4){border-top:1px solid #E2E8F0}.vs .row{grid-template-columns:110px 1fr 70px}}
+</style>
+</head>
+<body>
+<div id="tk-nav"></div>
+<div id="c-nav" data-back="/cinema"></div>
+<main class="pm">
+  <p class="pm-crumb"><a href="/cinema">Cinema Trekkr</a> / Mockup</p>
+  <h1>Investor Film: Mode Karier</h1>
+  <p class="pm-lede">Kamu investor baru di Republik Layar Lebar dengan modal Rp 20 M. Jalani 12 kuartal: danai proyek, hadapi drama produksi, lalu lihat penontonnya. Semua film, sutradara, rumah produksi, dan bioskop di game ini <b>fiktif</b>; pola penontonnya diambil dari 262 film nasional nyata.</p>
+  <div class="note-mock"><b>Ini mockup tampilan.</b> Angka dan tombol belum berfungsi. Halaman ini menunjukkan 5 layar utama dalam satu putaran.</div>
+
+  <!-- 1 -->
+  <span class="mk-label">Layar 1 · Meja proposal</span>
+  <h2>Proyek yang masuk kuartal ini</h2>
+  <p class="mk-why">Tiap kuartal datang 3–5 proposal. Pemain bisa mendanai, menawar porsi, atau melewati. Peluang balik modal dihitung dari pola data nyata film sejenis.</p>
+  <div class="mk-screen">
+    <div class="hud">
+      <div><span>Kuartal</span><b>Q2 · 2024</b></div>
+      <div><span>Kas</span><b>Rp 14,5 M</b></div>
+      <div><span>Kekayaan</span><b>Rp 21,2 M</b></div>
+      <div><span>Film berjalan</span><b>3</b></div>
+      <div class="rep"><span>Reputasi</span><b><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></b></div>
+    </div>
+    <div class="tl"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="tl-l"><span>Q1 2023</span><span>Q4 2025</span></div>
+    <div class="desk">
+      <div class="prop">
+        <div class="poster h">Pabrik Gaib: Shift Malam</div>
+        <div class="bd">
+          <div class="chips"><span class="chip k">Horor</span><span class="chip g">Viral/kisah nyata</span><span class="chip g">Tayang Lebaran</span></div>
+          <div class="who"><b>Coach Ucup</b> (sutradara, 14 film horor) · Pocong Raya Pictures</div>
+          <div class="kv"><span>Budget</span><b>Rp 9 M</b><span>Pra-jual OTT/TV/sponsor</span><b>Rp 3,1 M</b><span>Minimum ikut</span><b>Rp 1 M</b><span>Bagi hasil</span><b>60% setelah BEP</b></div>
+          <div class="odds">Peluang balik modal ≈ 38%<div class="bar"></div></div>
+          <div class="acts"><button class="pm-btn ink">Danai</button><button class="pm-btn">Tawar</button><button class="pm-btn">Lewati</button></div>
+        </div>
+      </div>
+      <div class="prop sel">
+        <div class="poster">Ibu, Maafkan Aku (Lagi)</div>
+        <div class="bd">
+          <div class="chips"><span class="chip k">Drama</span><span class="chip g">Orisinal</span><span class="chip w">PH baru</span></div>
+          <div class="who"><b>Pak Joni Mahkota</b> (1.200 episode sinetron, 0 film) · Layar Tancap Digital</div>
+          <div class="kv"><span>Budget</span><b>Rp 6 M</b><span>Pra-jual OTT/TV/sponsor</span><b>Rp 0,8 M</b><span>Danamu</span><b>Rp 3 M</b><span>Bagi hasil</span><b>50% setelah BEP</b></div>
+          <div class="odds">Peluang balik modal ≈ 12%<div class="bar"></div></div>
+          <div class="acts"><button class="pm-btn ora">✓ Didanai Rp 3 M</button></div>
+        </div>
+      </div>
+      <div class="prop">
+        <div class="poster k">Bapak Ojol Juara</div>
+        <div class="bd">
+          <div class="chips"><span class="chip k">Komedi</span><span class="chip g">Orisinal</span><span class="chip g">Libur sekolah</span></div>
+          <div class="who"><b>Rendra Kalbu</b> (sutradara-aktor, 2,1 jt pengikut) · Lentera Senja Films</div>
+          <div class="kv"><span>Budget</span><b>Rp 8 M</b><span>Pra-jual OTT/TV/sponsor</span><b>Rp 2,4 M</b><span>Minimum ikut</span><b>Rp 1 M</b><span>Bagi hasil</span><b>55% setelah BEP</b></div>
+          <div class="odds">Peluang balik modal ≈ 21%<div class="bar"></div></div>
+          <div class="acts"><button class="pm-btn ink">Danai</button><button class="pm-btn">Tawar</button><button class="pm-btn">Lewati</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <span class="mk-label">Layar 2 · Kartu drama</span>
+  <h2>Drama muncul selama produksi</h2>
+  <p class="mk-why">Kartu drama muncul untuk film yang kamu danai. Setiap pilihan punya biaya dan akibat yang jelas. Pilihan yang kamu abaikan bisa memicu kartu berikutnya.</p>
+  <div class="mk-screen" style="padding:0;border:0;box-shadow:none;background:none">
+    <div class="drama" style="box-shadow:8px 8px 0 var(--ink);background:#fff">
+      <div class="who-card">
+        <div class="avatar">BR</div>
+        <div><small>Produser · Layar Tancap Digital</small><h3>Bu Ratna Sukmawati</h3><p style="margin:6px 0 0;font-size:13px;color:#CBD5E1">Film: <i>Ibu, Maafkan Aku (Lagi)</i><br/>Tahap: pra-produksi</p></div>
+      </div>
+      <div class="body">
+        <div class="tag">Kartu 20 · Penggelembungan biaya</div>
+        <h3 class="t">Genset Rp 400 Juta</h3>
+        <p class="quote">"Pak, RAB final sudah jadi ya. Naik sedikit, biasa, harga-harga di lapangan."</p>
+        <div class="doc">
+          Sewa genset 30 hari ........ Rp 400.000.000 <span class="x">← harga pasar ± Rp 60 jt</span><br/>
+          Konsumsi kru ............... Rp 1.200.000.000<br/>
+          Biaya koordinasi ........... Rp 650.000.000 <span class="x">← tanpa rincian</span><br/>
+          <b>Total budget: Rp 6 M → Rp 8,1 M (+35%)</b>
+        </div>
+        <div class="choices">
+          <button class="ch"><span class="n">1</span><span><b>Setujui saja</b><span>Cepat, hubungan baik. Sebagian budget tidak sampai ke layar.</span></span><span class="cost"><span class="m">Kas −Rp 1 M</span><br/>Kualitas ↓</span></button>
+          <button class="ch"><span class="n">2</span><span><b>Minta RAB per item, bandingkan harga pasar</b><span>Mark-up terpotong separuh. Bu Ratna sedikit tersinggung.</span></span><span class="cost"><span class="m">Kas −Rp 50 jt</span><br/>Hubungan −1</span></button>
+          <button class="ch"><span class="n">3</span><span><b>Tunjuk line producer independen</b><span>Mark-up hampir hilang. 30% peluang PH mundur dari proyek.</span></span><span class="cost"><span class="m">Kas −Rp 200 jt</span><br/><span class="p">Risiko ↓↓</span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <span class="mk-label">Layar 3 · Malam premiere</span>
+  <h2>Angka penonton dibuka hari demi hari</h2>
+  <p class="mk-why">Momen paling tegang. Penonton naik hari demi hari, layar bisa dicabut, dan berita bermunculan dari keputusanmu sebelumnya.</p>
+  <div class="mk-screen">
+    <div class="prem">
+      <div class="ticker">
+        <small>Ibu, Maafkan Aku (Lagi) · hari ke-2</small>
+        <div class="big">4.812</div>
+        <div style="font:700 12px var(--mono);color:#94A3B8">penonton · okupansi 4% · target BEP 412.000</div>
+        <div class="days"><div style="height:40%"><span>K</span></div><div style="height:22%"><span>J</span></div><div class="off" style="height:4%"><span>S</span></div><div class="off" style="height:4%"><span>M</span></div><div class="off" style="height:4%"><span>S</span></div><div class="off" style="height:4%"><span>S</span></div><div class="off" style="height:4%"><span>R</span></div></div>
+        <div style="margin-top:28px;font:700 11px var(--mono);color:#94A3B8">Layar: Gemilang Cineplex 3 studio</div>
+        <div class="scr"><i></i><i></i><i></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i></div>
+      </div>
+      <div class="news">
+        <div class="it"><small>Kamis · Layar Emas Cinemas</small><span class="bad">Koh Andi: "PH-nya siapa? Belum bisa kami jadwalkan."</span></div>
+        <div class="it"><small>Kamis · Media sosial</small><span class="bad">"Ada film ini? Kok nggak pernah lihat trailernya?" — 3 baliho di jalan tol tidak cukup.</span></div>
+        <div class="it"><small>Jumat · Ulasan</small><span class="bad">"Zoom ke wajah kaget 14 kali. Kayak nonton sinetron jam 7."</span></div>
+        <div class="it"><small>Sabtu · Gemilang Cineplex</small><span class="bad"><b>Turun layar.</b> Jadwal diganti film Hollywood.</span></div>
+        <div class="it"><small>Tawaran masuk</small><span>Platform streaming menawar lisensi Rp 600 jt. <button class="pm-btn" style="min-height:32px;font-size:11px;padding:0 8px;margin-top:4px">Terima</button> <button class="pm-btn" style="min-height:32px;font-size:11px;padding:0 8px">Simpan untuk festival</button></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <span class="mk-label">Layar 4 · Laporan kuartal</span>
+  <h2>Untung, rugi, dan satu pelajaran</h2>
+  <p class="mk-why">Setiap akhir kuartal ada rekap portofolio, komentar mentor Om Hartono, dan pelajaran dari data. Rantai drama ditampilkan agar pemain melihat di mana film bisa diselamatkan.</p>
+  <div class="mk-screen">
+    <div class="rep-grid">
+      <div>
+        <table class="pm-tbl" style="width:100%">
+          <thead><tr><th>Film</th><th class="n">Dana</th><th class="n">Kembali</th><th class="n">MOIC</th></tr></thead>
+          <tbody>
+            <tr><td>Arwah Kos Putri 3</td><td class="n">Rp 2 M</td><td class="n">Rp 3,4 M</td><td class="n up">1,70×</td></tr>
+            <tr><td>Senja di Pelabuhan Ratu</td><td class="n">Rp 1,5 M</td><td class="n">Rp 0,6 M</td><td class="n dn">0,40×</td></tr>
+            <tr><td>Ibu, Maafkan Aku (Lagi)</td><td class="n">Rp 3 M</td><td class="n">Rp 0,7 M</td><td class="n dn">0,23×</td></tr>
+            <tr><td><b>Kuartal ini</b></td><td class="n"><b>Rp 6,5 M</b></td><td class="n"><b>Rp 4,7 M</b></td><td class="n dn"><b>0,72×</b></td></tr>
+          </tbody>
+        </table>
+        <div class="lesson"><small>Rantai drama: Ibu, Maafkan Aku (Lagi)</small>
+          <div class="chain"><span class="hit">Mark-up disetujui</span>→<span class="hit">Sutradara sinetron</span>→<span class="hit">Promosi ditilep</span>→<span class="hit">Ditolak Layar Emas</span>→<span class="hit">2 hari, 3 studio</span>→<span>OTT Rp 600 jt</span></div>
+          <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Rantai bisa diputus di kartu pertama: minta RAB per item (−Rp 50 jt).</p>
+        </div>
+      </div>
+      <div>
+        <div class="mentor"><div class="avatar">OH</div><div><b>Om Hartono</b><p style="margin:4px 0 0;font-size:14px">"Bioskop bukan museum. Kalau tiga hari pertama sepi, filmmu dianggap tidak pernah ada. Dan kamu menandatangani genset 400 juta tanpa bertanya."</p></div></div>
+        <div class="lesson"><small>Pelajaran dari data</small><p style="margin:4px 0 0;font-size:14px">Dari 262 film nasional 2023–2025, median drama orisinal hanya <b>± 26 rb penonton</b>, sementara BEP proyek ini butuh 412 rb. Hanya 7 dari 52 drama orisinal yang melewati angka itu.</p></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="pm-btn ink">Lanjut ke Q3 2024 →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <span class="mk-label">Layar 5 · Akhir karier</span>
+  <h2>Gelar, perbandingan, dan hasil untuk dibagikan</h2>
+  <p class="mk-why">Setelah 12 kuartal, kekayaan akhir dibandingkan dengan investor indeks (mendanai semua film secara rata) dan investor sempurna. Terakhir, pemain melihat film nyata yang menjadi dasar proyek-proyeknya.</p>
+  <div class="mk-screen">
+    <div class="end">
+      <div class="title-card">
+        <small>Gelar akhir</small>
+        <h3>Produser Eksekutif</h3>
+        <div class="w">Rp 27,8 M</div>
+        <div style="font:700 12px var(--mono);color:#94A3B8;margin-top:4px">dari modal Rp 20 M · +39% dalam 3 tahun</div>
+        <div class="badges">
+          <span class="badge on">Pemutus Rantai</span><span class="badge on">Diversifikasi</span><span class="badge on">Kebal Hype</span><span class="badge off" style="background:#1E293B;color:#fff;border-color:#475569">Mogul</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="pm-btn ora">Bagikan hasil</button><button class="pm-btn" style="background:#fff">Main lagi</button></div>
+      </div>
+      <div>
+        <div class="vs">
+          <div class="row"><span>Investor sempurna</span><div class="b" style="width:100%;background:#CBD5E1"></div><b>Rp 61 M</b></div>
+          <div class="row"><span><b>Kamu</b></span><div class="b" style="width:46%;background:var(--orange)"></div><b>Rp 27,8 M</b></div>
+          <div class="row"><span>Investor indeks</span><div class="b" style="width:30%;background:var(--ink)"></div><b>Rp 18,2 M</b></div>
+          <div class="row"><span>Modal awal</span><div class="b" style="width:33%;background:#fff;border-style:dashed"></div><b>Rp 20 M</b></div>
+        </div>
+        <table class="pm-tbl" style="width:100%;margin-top:14px">
+          <thead><tr><th>Ringkasan karier</th><th class="n"></th></tr></thead>
+          <tbody>
+            <tr><td>Film didanai</td><td class="n">14</td></tr>
+            <tr><td>Balik modal</td><td class="n">5 dari 14</td></tr>
+            <tr><td>Rantai drama berhasil diputus</td><td class="n">4 dari 6</td></tr>
+            <tr><td>Film terbaik</td><td class="n">Pabrik Gaib: Shift Malam · 3,1×</td></tr>
+          </tbody>
+        </table>
+        <div class="real"><b>Di balik layar:</b> <i>Pabrik Gaib: Shift Malam</i> memakai pola penonton sebuah horor kisah nyata 2024 yang meraih 1,7 jt penonton. Proyek dan tokohnya fiktif; angka keuangan adalah simulasi.</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="pm-sec">
+    <h2>Catatan mockup</h2>
+    <ul style="font-size:14px;max-width:820px">
+      <li>Satu sesi ± 10–15 menit (12 kuartal). Progres disimpan di browser; papan peringkat dengan akun Trekkr menyusul.</li>
+      <li>Kartu drama mengikuti kitab satir (24 kartu, 8 tokoh fiktif, 3 jaringan bioskop fiktif).</li>
+      <li>Mobile: kartu proposal bertumpuk satu kolom, kartu drama menampilkan tokoh di atas.</li>
+    </ul>
+  </section>
+</main>
+<script src="/trekkr-nav.js" defer></script>
+<script src="/cinema/cnav.js" defer></script>
+</body>
+</html>
