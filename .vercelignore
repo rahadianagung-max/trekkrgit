@@ -1,2 +1,5 @@
 # Not served on the site
 tests/
+# Berkas internal: skema database dan catatan, tidak untuk publik
+/supabase
+/docs
