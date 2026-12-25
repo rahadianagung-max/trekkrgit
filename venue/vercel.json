@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "claude/*": false } },
+  "git": { "deploymentEnabled": false },
   "rewrites": [
     { "source": "/:venue/tv", "destination": "/tv.html" },
     { "source": "/(.*)", "destination": "/index.html" }

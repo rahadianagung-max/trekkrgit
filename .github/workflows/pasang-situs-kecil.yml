@@ -1,0 +1,72 @@
+name: pasang-situs-kecil
+
+# Hemat kuota Vercel (100 pemasangan per 24 jam untuk satu akun).
+# Dulu setiap push ke main memasang 4 proyek: trekkr.online, venue, admin, superadmin.
+# Sekarang venue, admin, dan superadmin tidak dipasang otomatis (git.deploymentEnabled: false
+# di vercel.json masing-masing). Workflow ini memasangnya lewat Deploy Hook, hanya kalau
+# isi foldernya berubah. trekkr.online tetap otomatis seperti biasa.
+#
+# Butuh 3 secret repo berisi URL Deploy Hook (branch main) dari tiap proyek Vercel:
+#   HOOK_VENUE (trekkr-venue), HOOK_ADMIN (trekkr-admin), HOOK_SUPERADMIN (superadmin)
+# Pasang manual: Actions → pasang-situs-kecil → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: ['venue/**', 'admin/**', 'superadmin/**']
+  workflow_dispatch:
+    inputs:
+      situs:
+        description: 'Situs yang dipasang'
+        type: choice
+        options: [venue, admin, superadmin, semua]
+        default: venue
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pasang-situs-kecil
+  cancel-in-progress: false
+
+jobs:
+  pasang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pasang situs yang berubah
+        env:
+          SITUS: ${{ inputs.situs }}
+          SEBELUM: ${{ github.event.before }}
+          SESUDAH: ${{ github.sha }}
+          HOOK_VENUE: ${{ secrets.HOOK_VENUE }}
+          HOOK_ADMIN: ${{ secrets.HOOK_ADMIN }}
+          HOOK_SUPERADMIN: ${{ secrets.HOOK_SUPERADMIN }}
+        run: |
+          gagal=0
+          for s in venue admin superadmin; do
+            if [ -n "$SITUS" ]; then
+              [ "$SITUS" = "$s" ] || [ "$SITUS" = semua ] || continue
+            # semua commit dalam satu push dibandingkan; kalau riwayatnya tidak ada, anggap berubah
+            elif git diff --quiet "$SEBELUM" "$SESUDAH" -- "$s/" 2>/dev/null; then
+              echo "$s: tidak berubah, dilewati"
+              continue
+            fi
+            nama="HOOK_$(echo "$s" | tr a-z A-Z)"
+            url="${!nama}"
+            if [ -z "$url" ]; then
+              echo "::error::$s berubah tapi secret $nama belum diisi, jadi belum dipasang"
+              gagal=1
+              continue
+            fi
+            if curl -fsS --max-time 30 -o /dev/null -X POST "$url"; then
+              echo "$s: pemasangan diminta"
+            else
+              echo "::error::$s gagal dipasang, cek Deploy Hook di Vercel"
+              gagal=1
+            fi
+          done
+          exit $gagal

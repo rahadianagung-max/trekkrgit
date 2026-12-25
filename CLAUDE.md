@@ -21,6 +21,10 @@ that bridges to a **Google Sheet** used as the database.
   `admin.`, `superadmin.`) are served as separate Vercel projects on the same
   repo (each pointed at its subdirectory). Stack is GitHub + Vercel + Supabase
   only (Netlify has been retired).
+  A push to `main` auto-deploys only `trekkr.online`. The three subdomain
+  projects have `git.deploymentEnabled: false` to save the daily deployment
+  quota; `.github/workflows/pasang-situs-kecil.yml` deploys each one through a
+  Deploy Hook, only when its own folder changes.
 
 Note: much of the code, comments, and commit history is in **Indonesian**.
 Match the surrounding language when editing comments; keep code identifiers
