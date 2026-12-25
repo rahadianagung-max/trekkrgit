@@ -50,8 +50,6 @@
     { "source": "/biz", "destination": "/kalkulator-bisnis.html" },
     { "source": "/akun", "destination": "/akun.html" },
     { "source": "/klaim-admin", "destination": "/klaim-admin.html" },
-    { "source": "/game", "destination": "https://juragan-padel.vercel.app/game" },
-    { "source": "/game/:path*", "destination": "https://juragan-padel.vercel.app/game/:path*" },
     { "source": "/chess", "destination": "/chess/index.html" },
     { "source": "/cinema", "destination": "/cinema/index.html" },
     { "source": "/cinema/simulasi", "destination": "/cinema/simulasi/index.html" },
@@ -92,6 +90,8 @@
     { "source": "/supabase/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ],
   "redirects": [
+    { "source": "/game", "destination": "https://juragan.trekkr.online", "permanent": false },
+    { "source": "/game/:path*", "destination": "https://juragan.trekkr.online/game/:path*", "permanent": false },
     { "source": "/liga-trekkr", "destination": "https://liga.trekkr.online", "permanent": false },
     { "source": "/liga-trekkr.html", "destination": "https://liga.trekkr.online", "permanent": false },
     { "source": "/season", "destination": "https://liga.trekkr.online", "permanent": false },
