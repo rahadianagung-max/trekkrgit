@@ -10,3 +10,4 @@ Disallow: /venue-reset
 Disallow: /index-legacy
 
 Sitemap: https://trekkr.online/sitemap.xml
+Sitemap: https://trekkr.online/sitemap-lain.xml
