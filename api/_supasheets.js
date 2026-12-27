@@ -25,6 +25,9 @@
 //    (USER_ENTERED semantics; our columns are all text).
 // ============================================================
 
+// Pengaman data pemain (placeholder, nama pasangan, angka mirip NIK, pemain ganda).
+const { guardInsert, makeLookup } = require("./_playerguard");
+
 // Sheet title -> { table, cols[] } where cols[] is the sheet's A,B,C… order.
 const SHEET_MAP = {
   Players:            { table: "players",             cols: ["name","ig","verified","display_name","gender","region","photo_url","clubs","created_at","winner_at","tournaments","claim_email","seed_estimate"] },
@@ -165,6 +168,8 @@ function makeRest(baseUrl, key) {
       return out;
     },
     insert(table, objs) { return req("POST", `/${table}`, objs, { Prefer: "return=minimal" }); },
+    // Dipakai _playerguard: nama mana (dari daftar) yang sudah ada di tabel.
+    lookupNames: makeLookup(req),
     patchById(table, id, obj) { return req("PATCH", `/${table}?id=eq.${id}`, obj, { Prefer: "return=minimal" }); },
     deleteById(table, id) { return req("DELETE", `/${table}?id=eq.${id}`, null, { Prefer: "return=minimal" }); },
     deleteAll(table, venue) {
@@ -254,12 +259,13 @@ function buildClient(rest) {
       const info = resolve(r.title);
       if (!info) return { data: {} };
       const rowsIn = (requestBody && requestBody.values) || [];
-      const objs = rowsIn.map((vals) => {
+      let objs = rowsIn.map((vals) => {
         const o = {};
         info.cols.forEach((c, i) => { o[c] = i < vals.length ? s(vals[i]) : ""; });
         if (info.venue != null) o.venue = info.venue;
         return o;
       });
+      objs = await guardInsert(info.table, objs, rest.lookupNames);
       invalidateTable(info.table);
       if (objs.length) await rest.insert(info.table, objs);
       invalidateTable(info.table);
