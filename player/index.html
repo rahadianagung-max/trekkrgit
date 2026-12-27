@@ -1798,7 +1798,7 @@ function renderPlayerV2(p,s,history,bestPartner,historyTable,badges,playedVenues
     else A('Play Liga Trekkr · Open', 'Weekly league nights against the strongest players.', 'JOIN', 'https://liga.trekkr.online','player_league_cta_click');
     var tn=(st.next||st.name); A('Enter '+(/^[AEIOU]/i.test(tn)?'an ':'a ')+tn+' tournament','Tournament categories by level on TurnamenPadel.','FIND','https://www.turnamenpadel.com','player_tournament_cta_click');
     var isStellar=/stellar/i.test(String(p.clubs||''));
-    A('Train at Trekkr Academy', isStellar?'Your club. Coaching built around your level.':'Coaching built around your level.','EXPLORE','https://stellarsquadacademy.com','player_academy_cta_click');
+    A('Train at Trekkr Academy', isStellar?'Your club. Coaching built around your level.':'Coaching built around your level.','EXPLORE','https://academy.trekkr.online/daftar?ref=passport','player_academy_cta_click');
     h+='<div class="pp3-sec'+late+'"><div class="pp3-q"><h3>Your next goal</h3></div>'+gh+'<div class="pp3-acts">'+acts.join('')+'</div></div>';
     h+=ppLockCta(alias, bestRank);
   } else {
