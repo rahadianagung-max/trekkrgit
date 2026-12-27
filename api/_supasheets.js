@@ -275,6 +275,13 @@ function buildClient(rest) {
       invalidateTable(info.table);
       const ids = await rest.selectIds(info.table, info.venue);
       let dataPos = (r.startRow || 2) - 2; // 0-based index into data rows
+      // Google Sheets `values.update` menulis sel baik barisnya sudah ada maupun
+      // belum. Kita tiru: baris yang ada di posisi itu di-PATCH, selebihnya (bila
+      // menulis baris penuh dari kolom A) di-INSERT. Tanpa ini, pola "clear() lalu
+      // update(A2, semuaBaris)" — dipakai hitung ulang ELO turnamen, rewrite grup &
+      // match turnamen, dan log venue — menghapus seluruh tabel tanpa menulis
+      // apa pun kembali. Sama dengan perbaikan di adapter turnamenpadel.
+      const toInsert = [];
       for (const vals of rowsIn) {
         const id = ids[dataPos];
         if (id != null) {
@@ -284,9 +291,17 @@ function buildClient(rest) {
             if (colIdx < info.cols.length) o[info.cols[colIdx]] = s(vals[i]);
           }
           if (Object.keys(o).length) await rest.patchById(info.table, id, o);
+        } else if (r.startCol === 0) {
+          const o = {};
+          info.cols.forEach((c, i) => { o[c] = i < vals.length ? s(vals[i]) : ""; });
+          if (info.venue != null) o.venue = info.venue;
+          toInsert.push(o);
         }
         dataPos++;
       }
+      // Insert berurutan per 1000 baris supaya urutan id = urutan baris dan
+      // payload tiap request tetap kecil (elo_log ±17 ribu baris).
+      for (let i = 0; i < toInsert.length; i += 1000) await rest.insert(info.table, toInsert.slice(i, i + 1000));
       invalidateTable(info.table);
       return { data: {} };
     },
