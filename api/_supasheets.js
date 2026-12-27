@@ -126,6 +126,18 @@ function makeRest(baseUrl, key) {
     return text ? JSON.parse(text) : null;
   }
   return {
+    // Versi tabel yang murah: id terbesar + jumlah baris (header Content-Range).
+    // Insert mengubah id terbesar, delete mengubah jumlah baris.
+    async version(table, venue) {
+      let p = `/${table}?select=id&order=id.desc&limit=1`;
+      if (venue != null) p += `&venue=eq.${encodeURIComponent(venue)}`;
+      const resp = await fetch(root + p, { method: "GET", headers: { ...H, Prefer: "count=exact" } });
+      const text = await resp.text();
+      if (!resp.ok) throw new Error(`Supabase version ${table} -> ${resp.status}: ${text.slice(0, 200)}`);
+      const rows = text ? JSON.parse(text) : [];
+      const total = String(resp.headers.get("content-range") || "").split("/")[1] || "";
+      return `${(rows && rows[0] && rows[0].id) || 0}/${total}`;
+    },
     // read all rows (paginated), ordered by id
     async selectAll(table, selectCols, venue) {
       const sel = encodeURIComponent(selectCols.join(",") + ",id");
@@ -163,6 +175,40 @@ function makeRest(baseUrl, key) {
   };
 }
 
+// ---- Cache baca (hemat kuota Supabase egress + CPU Vercel) ----
+// Halaman publik memanggil API berulang kali dan setiap panggilan membaca SELURUH
+// tabel (elo_log ±17 ribu baris = 17 request). Hasil selectAll disimpan sebentar
+// di memori instance dan dipakai bersama request lain di instance yang sama.
+//  - Hanya untuk request GET (runRequest dipasang di adapter Vercel pada file API
+//    utama). Request tulis (POST/PUT/DELETE) — termasuk hitung ELO — selalu
+//    membaca data segar, jadi perhitungan tidak pernah memakai cache.
+//  - Sebelum memakai cache, versi tabel dicek dulu (1 request kecil): baris baru
+//    atau terhapus langsung terdeteksi; perubahan isi baris dari instance lain
+//    paling lama terlambat sebesar TTL.
+//  - Setiap tulis lewat client ini mengosongkan cache tabel tersebut.
+const { AsyncLocalStorage } = require("async_hooks");
+const reqCtx = new AsyncLocalStorage();
+const READ_CACHE = { elo_log: 10 * 60e3, venue_matches: 10 * 60e3, players: 60e3 };
+const readCache = new Map(); // key -> { at, ver, rows | promise }
+function runRequest(ctx, fn) { return reqCtx.run(ctx || {}, fn); }
+function cacheReadsOn() { const st = reqCtx.getStore(); return !!(st && st.cacheReads); }
+function invalidateTable(table) {
+  for (const k of readCache.keys()) if (k.startsWith(table + "|")) readCache.delete(k);
+}
+async function cachedSelectAll(rest, table, cols, venue) {
+  const ttl = READ_CACHE[table];
+  if (!ttl || !cacheReadsOn() || typeof rest.version !== "function") return rest.selectAll(table, cols, venue);
+  const key = `${table}|${venue == null ? "" : venue}|${cols.join(",")}`;
+  let ver;
+  try { ver = await rest.version(table, venue); } catch (e) { return rest.selectAll(table, cols, venue); }
+  const hit = readCache.get(key);
+  if (hit && hit.ver === ver && Date.now() - hit.at < ttl) return hit.rows || hit.promise;
+  const entry = { at: Date.now(), ver, promise: rest.selectAll(table, cols, venue) };
+  readCache.set(key, entry);
+  try { entry.rows = await entry.promise; return entry.rows; }
+  catch (e) { if (readCache.get(key) === entry) readCache.delete(key); throw e; }
+}
+
 // Build the fake "sheets" client. `rest` is the PostgREST layer above (real or a
 // mock for tests). Returns an object shaped like google.sheets({version:"v4"}).
 function buildClient(rest) {
@@ -183,7 +229,7 @@ function buildClient(rest) {
     const r = parseRange(range);
     const info = resolve(r.title);
     if (!info) return { values: [] }; // unknown tab -> empty (e.g. League_Series)
-    const rows = await rest.selectAll(info.table, info.cols, info.venue);
+    const rows = await cachedSelectAll(rest, info.table, info.cols, info.venue);
     const dataArrs = rows.map((o) => rowToArr(info.cols, o));
     // If the range starts at row 1 (or a whole-column A:M), the caller expects a
     // header row at index 0 (it will slice(1) it off). Otherwise (A2:…) return
@@ -214,7 +260,9 @@ function buildClient(rest) {
         if (info.venue != null) o.venue = info.venue;
         return o;
       });
+      invalidateTable(info.table);
       if (objs.length) await rest.insert(info.table, objs);
+      invalidateTable(info.table);
       return { data: { updates: { updatedRows: objs.length } } };
     },
     async update({ range, requestBody }) {
@@ -224,6 +272,7 @@ function buildClient(rest) {
       const info = resolve(r.title);
       if (!info) return { data: {} };
       const rowsIn = (requestBody && requestBody.values) || [];
+      invalidateTable(info.table);
       const ids = await rest.selectIds(info.table, info.venue);
       let dataPos = (r.startRow || 2) - 2; // 0-based index into data rows
       for (const vals of rowsIn) {
@@ -238,6 +287,7 @@ function buildClient(rest) {
         }
         dataPos++;
       }
+      invalidateTable(info.table);
       return { data: {} };
     },
     async batchUpdate({ requestBody }) {
@@ -248,7 +298,7 @@ function buildClient(rest) {
     async clear({ range }) {
       const r = parseRange(range);
       const info = resolve(r.title);
-      if (info) await rest.deleteAll(info.table, info.venue);
+      if (info) { invalidateTable(info.table); await rest.deleteAll(info.table, info.venue); invalidateTable(info.table); }
       return { data: {} };
     },
   };
@@ -260,7 +310,7 @@ function buildClient(rest) {
       // stable sheetId. Venue tabs are discovered from distinct venue values.
       const sheetsMeta = titleList.map((t) => ({ properties: { title: t, sheetId: titleToId[t] } }));
       try {
-        const venueRows = await rest.selectAll(VENUE_TABLE, ["venue"], null);
+        const venueRows = await cachedSelectAll(rest, VENUE_TABLE, ["venue"], null);
         const seen = new Set();
         for (const row of venueRows) {
           const v = s(row.venue).trim();
@@ -291,7 +341,9 @@ function buildClient(rest) {
             const id = ids[sheetRow - 1];
             if (id != null) victims.push(id);
           }
+          invalidateTable(info.table);
           for (const id of victims) await rest.deleteById(info.table, id);
+          invalidateTable(info.table);
         }
       }
       return { data: {} };
@@ -308,4 +360,4 @@ function makeSupabaseSheets() {
   return buildClient(makeRest(url, key));
 }
 
-module.exports = { makeSupabaseSheets, buildClient, parseRange, colToIdx, resolve, SHEET_MAP, VENUE_COLS };
+module.exports = { makeSupabaseSheets, runRequest, buildClient, parseRange, colToIdx, resolve, SHEET_MAP, VENUE_COLS };

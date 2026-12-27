@@ -2897,7 +2897,9 @@ module.exports = async (req, res) => {
   };
 
   try {
-    const result = await netlifyHandler(event);
+    // GET boleh memakai cache baca singkat di adapter Supabase (hemat kuota);
+    // request tulis selalu membaca data segar.
+    const result = await require("./_supasheets").runRequest({ cacheReads: req.method === "GET" }, () => netlifyHandler(event));
     if (result.headers) {
       for (const [key, value] of Object.entries(result.headers)) {
         res.setHeader(key, value);
