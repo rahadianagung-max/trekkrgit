@@ -614,6 +614,15 @@ const CAT_CODE = {
 function catCode(s) {
   return CAT_CODE[normName(s)] || String(s || "").toUpperCase().trim();
 }
+// Gender pemain BARU dari kategori turnamen: Women's/WD -> F, Men's/MD -> M.
+// Mixed atau kategori lain (mis. Celebrity Open) -> "" (tidak ditebak).
+function catGenderOf(category) {
+  const u = String(category || "").toUpperCase();
+  if (!u || /MIX|XD|CAMPUR/.test(u)) return "";
+  if (/WOMEN|LADIES|PUTRI|WANITA|GIRL|^WD\b/.test(u)) return "F";
+  if (/\bMEN\b|PUTRA|PRIA|BOY|^MD\b/.test(u)) return "M";
+  return "";
+}
 const T_HEADERS = {
   [TABS.t_events]: ["Event_ID", "Name", "Venue", "Date", "Start_Time", "Num_Courts", "Match_Minutes", "Created_At"],
   [TABS.t_tournaments]: ["Tournament_ID", "Event_ID", "Category", "Level", "Format", "Group_Size_Target", "Advancers_Per_Group", "Status", "Admin_Username", "Created_At"],
@@ -5257,7 +5266,7 @@ async function tImport(id) {
     const cleanName = String(rawName).trim();
     created++;
     createdThisRun.add(nm);
-    newPlayerRows.push([cleanName, ig || "", ig ? "TRUE" : "FALSE", cleanName, "", "", "", "", now]);
+    newPlayerRows.push([cleanName, ig || "", ig ? "TRUE" : "FALSE", cleanName, catGenderOf(category), "", "", "", now]);
     newEloRows.push(["INITIAL", cleanName, startElo, 0, 0, 0, now]);
     eloByName.set(nm, startElo);
     playerByName.set(nm, { name: cleanName, displayName: cleanName });
