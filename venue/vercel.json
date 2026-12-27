@@ -1,5 +1,6 @@
 {
   "git": { "deploymentEnabled": { "claude/*": false } },
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
   "rewrites": [
     { "source": "/:venue/tv", "destination": "/tv.html" },
     { "source": "/(.*)", "destination": "/index.html" }
